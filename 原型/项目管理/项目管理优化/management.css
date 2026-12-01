@@ -160,3 +160,5 @@ dialog.analysis-team-dialog{width:min(900px,calc(100vw - 36px));border-radius:4p
 .project-stop .project-case-stats{grid-template-columns:1fr}
 
 .consultant-account-trigger{width:100%;text-align:left}.consultant-account-trigger:disabled{cursor:not-allowed;background:#f5f7fa;color:#909399}.analysis-person-node:disabled{color:#b0b8c3;cursor:not-allowed;background:transparent}
+
+.project-delay .project-case-stats{grid-template-columns:repeat(2,minmax(0,1fr))}

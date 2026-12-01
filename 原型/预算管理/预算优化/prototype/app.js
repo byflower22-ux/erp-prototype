@@ -4,8 +4,8 @@
 const M=window.BudgetModel, $=s=>document.querySelector(s), money=v=>Number(v).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let latest=M.createData(), view=structuredClone(latest), toastTimer;
-const S={page:['overview','execute','budget','actual','frozen','import','rules','approval','adjustment','application','request','reimbursement','empty'].includes(location.hash.slice(1))?location.hash.slice(1):'execute',team:'t1',approvalId:'adj1',month:'2026-10',mode:'monthly',annualMetric:'actual',collapsed:new Set(),search:'',overviewSearch:'',overviewTeam:'',onlyFrozen:false,pending:'',refreshFail:false,empty:false,denied:false,ctx:null,history:[],filter:{origin:'',source:'',subject:'',month:'',keyword:'',status:'',person:''},pageNo:1,sortDesc:true,editing:{},dirty:false};
-const titles={overview:'财务预算概览',execute:'团队预算执行',budget:'团队预算编制',actual:'实际使用明细',frozen:'在途冻结明细',import:'实际值导入',rules:'预算管控规则',approval:'审批',adjustment:'团队预算调整申请单详情',application:'申请',request:'申请团队预算调整申请单',reimbursement:'报销申请审批详情'};
+const S={page:['overview','execute','budget','actual','frozen','import','rules','approval','adjustment','contract','application','request','reimbursement','empty'].includes(location.hash.slice(1))?location.hash.slice(1):'execute',team:'t1',approvalId:'adj1',month:'2026-10',mode:'monthly',annualMetric:'actual',collapsed:new Set(),search:'',overviewSearch:'',overviewTeam:'',onlyFrozen:false,pending:'',refreshFail:false,empty:false,denied:false,ctx:null,history:[],filter:{origin:'',source:'',subject:'',month:'',keyword:'',status:'',person:''},pageNo:1,sortDesc:true,editing:{},dirty:false};
+const titles={overview:'财务预算概览',execute:'团队预算执行',budget:'团队预算编制',actual:'实际使用明细',frozen:'在途冻结明细',import:'实际值导入',rules:'预算管控规则',approval:'审批',adjustment:'团队预算调整申请单详情',contract:'合同申请单详情',application:'申请',request:'申请团队预算调整申请单',reimbursement:'报销申请审批详情'};
 const team=()=>M.teams.find(t=>t.id===S.team), groupRule=g=>view.ruleOverrides[g.id]||g.rule;
 const link=(text,action,attrs='',cls='')=>`<button type="button" class="link ${cls}" data-action="${action}" ${attrs}>${text}</button>`;
 const options=(items,value)=>items.map(([v,t])=>`<option value="${esc(v)}" ${v===value?'selected':''}>${esc(t)}</option>`).join('');
@@ -14,10 +14,17 @@ function notify(text){$('#toast').textContent=text;$('#toast').hidden=false;clea
 const workspaceKeys=['page','approvalId','team','month','mode','annualMetric','collapsed','search','ctx','history','filter','pageNo','sortDesc','editing','dirty'];
 function captureWorkspace(){return structuredClone(Object.fromEntries(workspaceKeys.map(k=>[k,S[k]])));}
 function freshWorkspace(page,teamId=S.team){return {page,team:teamId,approvalId:'adj1',month:'2026-10',mode:'monthly',annualMetric:'actual',collapsed:new Set(),search:'',ctx:null,history:[],filter:{origin:'',source:'',subject:'',month:'',keyword:'',status:'',person:''},pageNo:1,sortDesc:true,editing:{},dirty:false};}
-function workspaceKey(page,teamId){return page==='adjustment'?`adjustment-${S.approvalId}`:['budget','request'].includes(page)?`${page}-${teamId}`:page;}
+function workspaceKey(page,teamId){return ['adjustment','contract'].includes(page)?`${page}-${S.approvalId}`:['budget','request'].includes(page)?`${page}-${teamId}`:page;}
 function openAdjustment(id){
   const key=`adjustment-${id}`;
   if(!workspace.tabs.some(t=>t.key===key))workspace.tabs.push({key,page:'adjustment',team:S.team,state:{...freshWorkspace('adjustment'),approvalId:id},scroll:0});
+  activateWorkspace(key);
+}
+function openContract(id){
+  const key=`contract-${id}`,returnKey=workspace.active;
+  let tab=workspace.tabs.find(t=>t.key===key);
+  if(!tab){tab={key,page:'contract',team:S.team,state:{...freshWorkspace('contract'),approvalId:id},scroll:0};workspace.tabs.push(tab);}
+  if(returnKey!==key)tab.returnKey=returnKey;
   activateWorkspace(key);
 }
 function openReimbursement(){
@@ -54,7 +61,7 @@ function closeWorkspace(key,discard=false){
   const wasActive=workspace.active===key;workspace.tabs.splice(index,1);closeDrawer();
   if(wasActive){const next=workspace.tabs.find(t=>t.key===tab.returnKey)||workspace.tabs[Math.max(0,index-1)];workspace.active=next?.key||null;Object.assign(S,next?structuredClone(next.state):freshWorkspace('empty',S.team));history.replaceState(null,'',`#${S.page}`);render();window.scrollTo(0,next?.scroll||0);}else render();
 }
-function workspaceLabel(t){return t.page==='overview'?'财务预算':t.page==='execute'?'预算执行':t.page==='budget'?`年度预算 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='request'?`调整申请 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='adjustment'?`预算调整 · ${approvalUI.record(t.state.approvalId)?.person||''}`:titles[t.page];}
+function workspaceLabel(t){return t.page==='overview'?'财务预算':t.page==='execute'?'预算执行':t.page==='budget'?`年度预算 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='request'?`调整申请 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='contract'?(approvalUI.record(t.state.approvalId)?.contractKind==='training'?'培训合同上传申请单详情':'（项目合同）合同录入申请详情'):t.page==='adjustment'?`预算调整 · ${approvalUI.record(t.state.approvalId)?.person||''}`:titles[t.page];}
 function renderWorkspace(){
   $('.workspace-tabs').innerHTML=workspace.tabs.map(t=>{
     const label=workspaceLabel(t);
@@ -66,7 +73,7 @@ function renderWorkspace(){
 function erpSnapshot(){
   return {active:workspace.active,tabs:workspace.tabs.map(t=>{
     const page=t.key===workspace.active?S.page:t.state.page;
-    const nav=['request','application'].includes(page)?'application':['approval','adjustment'].includes(page)?'approval':page==='rules'?'rules':'overview';
+    const nav=['request','application'].includes(page)?'application':['approval','adjustment','contract'].includes(page)?'approval':page==='rules'?'rules':'overview';
     const label=workspaceLabel(t);
     return {key:t.key,label,nav,dirty:t.key===workspace.active?S.dirty:t.state.dirty};
   })};
@@ -178,21 +185,24 @@ function renderImport(){
   return header('实际值导入','财务预算 / 批量操作 / 导入实际 · 复用已有导入功能',true)+`<div class="panel"><div class="import-hero"><div><h2>实际数据批量导入</h2><p class="notice-text">通过已有入口导入系统外实际金额，按团队、预算科目及归属月归集。</p></div><span class="tag">既有功能示意</span></div><div class="upload-box">已有实际值导入流程<br><span class="batch-note">本原型不提交文件，不修改真实数据</span></div></div><div class="panel"><div class="section-heading"><h2>导入记录 · ${team().name}</h2></div><div class="table-wrap"><table><thead><tr><th>导入批次</th><th>归属月份</th><th>导入人</th><th>导入时间</th><th>导入明细数</th><th class="right">导入金额</th><th>操作</th></tr></thead><tbody>${batches.map(b=>`<tr><td>${b.number}</td><td>${b.month}</td><td>${esc(M.importerLabel(b))}</td><td>${b.imported}</td><td>${b.count}</td><td class="right money">${money(b.total)}</td><td>${link('查看导入实际','import-actual',`data-month="${b.month}"`)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function renderRules(){return header('预算管控规则','复用现有配置 · 当前展示生效规则，不在执行页面编辑')+`<div class="rule-grid">${M.groups.filter(g=>!g.income).map(g=>`<div class="rule-card"><span class="tag">${groupRule(g)[0]==='1'?'一级科目管控':'二级科目管控'}</span><h2>${g.name}</h2><div>${M.ruleNames[groupRule(g)]}</div><p>管控科目：${groupRule(g)[0]==='1'?g.name:g.children.map(c=>c.name).join('、')}<br>期间范围：${groupRule(g)[1]==='c'?'财年起始月至预算归属月':'仅预算归属月'}<br>${groupRule(g)[0]==='1'?'下属科目共享一级额度，不重复累计。':'各二级科目独立计算可用额度。'}</p>${link('查看执行','nav',`data-page="execute"`)}</div>`).join('')}</div><div class="mapping">原型演示：使用顶部“行政办公管控方式变更”场景切换四种规则。触发后先提示变化，刷新才应用新规则及重算结果。</div>`;}
-const approvalUI=window.createApprovalPage({esc,drawer,closeDrawer,notify,render,openAdjustment});
+const approvalUI=window.createApprovalPage({esc,drawer,closeDrawer,notify,render,openAdjustment,openContract});
 const applicationUI=window.createApplicationPage({esc,money,model:M,getData:()=>latest,getTeam:()=>S.team,render,dirty:value=>{S.dirty=value;renderWorkspace();},openRequest:id=>openWorkspace('request',id),openAdjustment,submitRecord:record=>approvalUI.add(record),close:()=>closeWorkspace(workspace.active),drawer,confirmDialog,closeDrawer,notify});
 const adjustmentUI=window.createAdjustmentPage({esc,money,model:M,record:id=>approvalUI.record(id),getId:()=>S.approvalId,render,close:()=>closeWorkspace(workspace.active),drawer,closeDrawer,notify});
+const contractUI=window.createContractApprovalPage({esc,record:id=>approvalUI.record(id),getId:()=>S.approvalId,render,close:()=>closeWorkspace(workspace.active),drawer,closeDrawer,notify});
 function renderSidebar(page=S.page){
-  const office=['approval','application','request','adjustment'].includes(page),active=page==='request'?'application':page==='adjustment'?'approval':['execute','budget','actual','frozen','import','reimbursement'].includes(page)?'overview':page;
+  const office=['approval','application','request','adjustment','contract'].includes(page),active=page==='request'?'application':['adjustment','contract'].includes(page)?'approval':['execute','budget','actual','frozen','import','reimbursement'].includes(page)?'overview':page;
   document.querySelectorAll('.sidebar .subnav button').forEach(b=>{const selected=(b.dataset.page||b.dataset.navKey)===active;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('.budget-menu>summary').classList.toggle('selected',!office&&page!=='empty');
   $('.office-menu>summary').classList.toggle('selected',office);
 }
 function render(){
   renderWorkspace();
-  $('#content').classList.toggle('approval-content-page',['approval','adjustment','application','request','reimbursement'].includes(S.page));
+  document.getElementById('contract-ai-tools').hidden=true;
+  $('#content').classList.toggle('approval-content-page',['approval','adjustment','contract','application','request','reimbursement'].includes(S.page));
   renderSidebar();
   $('#content').dataset.erpPage=S.page;
-  $('#content').innerHTML=({overview,execute,budget:budgetPage,actual:details,frozen:details,import:renderImport,rules:renderRules,approval:approvalUI.render,adjustment:adjustmentUI.render,application:applicationUI.entry,request:applicationUI.render,reimbursement:window.renderReimbursementExample,empty:()=>'<div class="empty workspace-empty"><div class="empty-symbol">▤</div><b>暂无打开的页面</b><span>请从左侧菜单打开页面</span></div>'}[S.page])();
+  $('#content').innerHTML=({overview,execute,budget:budgetPage,actual:details,frozen:details,import:renderImport,rules:renderRules,approval:approvalUI.render,adjustment:adjustmentUI.render,contract:contractUI.render,application:applicationUI.entry,request:applicationUI.render,reimbursement:window.renderReimbursementExample,empty:()=>'<div class="empty workspace-empty"><div class="empty-symbol">▤</div><b>暂无打开的页面</b><span>请从左侧菜单打开页面</span></div>'}[S.page])();
+  if(S.page==='contract')contractUI.sync();
 }
 function drawer(title,subtitle,body,foot='',wide=false){$('#overlay').hidden=false;$('#overlay').innerHTML=`<section class="drawer ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><div class="drawer-head"><div><h2>${title}</h2><p>${subtitle}</p></div><button class="close" data-action="close" aria-label="关闭">×</button></div><div class="drawer-body">${body}</div><div class="drawer-foot">${foot}<button data-action="close">关闭</button></div></section>`;document.body.style.overflow='hidden';$('#overlay .drawer').focus();}
 function confirmDialog(title,body,foot){drawer(title,'',body);$('#overlay .drawer').classList.add('confirmation-modal');$('#overlay .drawer-foot').innerHTML=foot;}
@@ -243,9 +253,10 @@ document.addEventListener('click',e=>{
   const batch=document.querySelector('.legacy-batch[open]');if(batch&&(!batch.contains(e.target)||e.target.closest('.legacy-batch-menu button')))batch.open=false;
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.id==='simulate'){simulate();return;}
-  if(b.id==='reset-demo'){adjustmentUI.reset();applicationUI.reset();approvalUI.reset();latest=M.createData();view=structuredClone(latest);Object.assign(S,{pending:'',refreshFail:false,empty:false,denied:false,editing:{},dirty:false});render();closeDrawer();notify('演示已恢复初始数据');return;}
+  if(b.id==='reset-demo'){adjustmentUI.reset();contractUI.reset();applicationUI.reset();approvalUI.reset();latest=M.createData();view=structuredClone(latest);Object.assign(S,{pending:'',refreshFail:false,empty:false,denied:false,editing:{},dirty:false});render();closeDrawer();notify('演示已恢复初始数据');return;}
   const action=b.dataset.action||(b.dataset.page?'nav':'');previousFocus=b;
   if(action.startsWith('application-')){applicationUI.click(b);return;}
+  if(action.startsWith('contract-')){contractUI.click(b);return;}
   if(action.startsWith('adjustment-')){adjustmentUI.click(b);return;}
   if(action.startsWith('approval-')){approvalUI.click(b);return;}
   switch(action){
@@ -297,6 +308,7 @@ window.addEventListener('resize',hideExecutionNote);
 document.addEventListener('focusin',e=>{if(e.target.closest('.execution-note-trigger'))showExecutionNote();const row=e.target.closest('.cascader-parent');if(row)showSubjectBranch(row.dataset.cascaderGroup);});
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.id==='contract-ai-state'){contractUI.setReviewState(el.value);return;}
   if(el.id?.startsWith('approval-')||el.dataset.approvalCheck){approvalUI.change(el);return;}
   if(el.id==='team-select'){openWorkspace(S.page,el.value);return;}
   if(el.id==='month-select'){S.month=el.value;render();return;}

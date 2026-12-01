@@ -1,0 +1,122 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const base=path.resolve(__dirname,'..');
+function setup(){
+  const window={},routes=[];
+  const context=vm.createContext({window,structuredClone,console,Set,Date});
+  vm.runInContext(fs.readFileSync(path.join(base,'contract-review-demo.js'),'utf8'),context);
+  window.ERPAIReview=require('../../../../公共/ai-review.js');
+  const helper=path.join(base,'contract-approval.js');
+  if(fs.existsSync(helper))vm.runInContext(fs.readFileSync(helper,'utf8'),context);
+  vm.runInContext(fs.readFileSync(path.join(base,'approval.js'),'utf8'),context);
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ui=window.createApprovalPage({esc,drawer(){},closeDrawer(){},notify(){},render(){},openAdjustment:id=>routes.push(['budget',id]),openContract:id=>routes.push(['contract',id])});
+  const click=(action,attrs={})=>ui.click({dataset:{action,...attrs}});
+  return {window,ui,click,routes,esc};
+}
+test('审批默认显示两种合同单据与原预算单据',()=>{
+  const {ui}=setup(),html=ui.render();
+  assert.match(html,/吴极客（B04141）的培训合同上传申请/);
+  assert.match(html,/项目合同申请单/);
+  assert.match(html,/吴极客发起的团队预算调整申请单/);
+  assert.match(html,/审批中/);
+});
+test('单据类型筛选能分别定位培训合同与项目合同',()=>{
+  const {ui,click}=setup();
+  click('approval-filter',{key:'type',value:'培训合同上传申请单'});
+  assert.match(ui.render(),/20251216174521236342/);
+  assert.doesNotMatch(ui.render(),/20250903104448032224/);
+  click('approval-filter',{key:'type',value:'（项目合同）合同录入申请'});
+  assert.match(ui.render(),/20250903104448032224/);
+  assert.doesNotMatch(ui.render(),/20251216174521236342/);
+});
+test('合同详情与预算详情分流，重置后两种合同仍保留',()=>{
+  const {ui,click,routes}=setup();
+  click('approval-detail',{id:'contract-training'});
+  click('approval-detail',{id:'contract-project'});
+  click('approval-detail',{id:'adj1'});
+  assert.deepEqual(routes,[['contract','contract-training'],['contract','contract-project'],['budget','adj1']]);
+  ui.reset();
+  assert.ok(ui.record('contract-training'));
+  assert.ok(ui.record('contract-project'));
+});
+test('培训合同详情包含订单、合同金额、双方及附件，项目详情包含交付和分期字段',()=>{
+  const {window,ui,esc}=setup();
+  assert.equal(typeof window.createContractApprovalPage,'function');
+  let id='contract-training';
+  const detail=window.createContractApprovalPage({esc,record:key=>ui.record(key),getId:()=>id,render(){},close(){},drawer(){},closeDrawer(){},notify(){}});
+  let html=detail.render();
+  assert.match(html,/培训合同上传申请单详情/);
+  assert.match(html,/BS2512161723548078/);
+  assert.match(html,/value="100"/);
+  assert.match(html,/999\.00/);
+  assert.match(html,/深圳市博商管理科学研究院股份有限公司/);
+  assert.match(html,/25449165865000007998-电子发票\.pdf/);
+  id='contract-project';html=detail.render();
+  assert.match(html,/（项目合同）合同录入申请详情/);
+  assert.match(html,/ZX202508251420518025/);
+  assert.match(html,/交付开始时间/);
+  assert.match(html,/2025-08-01/);
+  assert.match(html,/合同成交金额/);
+  assert.match(html,/2000/);
+  assert.match(html,/分期信息/);
+  assert.match(html,/20250903001/);
+  assert.doesNotMatch(html,/<erp-ai-review/);
+});
+test('两张合同的详情子页状态隔离，返回保留各自审批记录页',()=>{
+  const {window,ui,esc}=setup();
+  assert.equal(typeof window.createContractApprovalPage,'function');
+  let id='contract-training';
+  const detail=window.createContractApprovalPage({esc,record:key=>ui.record(key),getId:()=>id,render(){},close(){},drawer(){},closeDrawer(){},notify(){}});
+  detail.click({dataset:{action:'contract-section',section:'history'}});
+  assert.match(detail.render(),/class="contract-history/);
+  id='contract-project';
+  assert.doesNotMatch(detail.render(),/class="contract-history/);
+  id='contract-training';
+  assert.match(detail.render(),/class="contract-history/);
+});
+
+test('演示结果与当前表单金额一致，资料版本变化且单据之间独立',()=>{
+  const {window,ui}=setup();
+  vm.runInNewContext(fs.readFileSync(path.join(base,'contract-review-demo.js'),'utf8'),{window,Date});
+  const api=require('../../../../公共/ai-review.js');
+  const training=ui.record('contract-training'),project=ui.record('contract-project');
+  const tr=window.ContractReviewDemo.createResult(training),pr=window.ContractReviewDemo.createResult(project);
+  assert.equal(tr.checks.length,9);assert.equal(pr.checks.length,7);
+  assert.equal(api.aggregate(tr),'不通过');assert.equal(api.aggregate(pr),'通过');
+  assert.match(tr.checks.find(c=>c.id==='V1.0:11').reason,/899\.00/);
+  assert.equal(tr.document_id,training.id);assert.equal(pr.document_id,project.id);
+  assert.equal(tr.demo,true);assert.equal(pr.demo,true);
+  assert.notEqual(tr.revision,pr.revision);
+  const oldRevision=window.ContractReviewDemo.revisionFor(training);
+  training.form.amount='200';assert.notEqual(window.ContractReviewDemo.revisionFor(training),oldRevision);
+  assert.equal(api.statusOf(tr,window.ContractReviewDemo.revisionFor(training),training.id),'stale');
+});
+
+test('AI意见归入审批记录，表单详情保持原结构，不虚构流程动作',()=>{
+  const {window,ui,esc}=setup();
+  let id='contract-training';
+  const detail=window.createContractApprovalPage({esc,record:key=>ui.record(key),getId:()=>id,render(){},close(){},drawer(){},closeDrawer(){},notify(){}});
+  assert.doesNotMatch(detail.render(),/<erp-ai-review/);
+  detail.click({dataset:{action:'contract-section',section:'history'}});
+  let html=detail.render();
+  assert.match(html,/AI审单助手/);
+  assert.match(html,/AI建议：驳回/);
+  assert.match(html,/未执行审批操作/);
+  assert.match(html,/<erp-ai-review><\/erp-ai-review>/);
+  assert.match(html,/审批意见/);
+  assert.equal(ui.record(id).status,'待审批');
+  detail.setReviewState('stale');html=detail.render();
+  assert.match(html,/上次AI建议：驳回/);
+  assert.match(html,/资料已变更/);
+  detail.setReviewState('running');html=detail.render();
+  assert.doesNotMatch(html,/AI建议：驳回/);
+  assert.match(html,/审单中/);
+  id='contract-project';
+  detail.click({dataset:{action:'contract-section',section:'history'}});
+  assert.match(detail.render(),/AI建议：通过/);
+  assert.equal(ui.record(id).status,'审批中');
+});

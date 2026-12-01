@@ -115,6 +115,7 @@
 .approval-pagination select,.approval-pagination input{height:29px;border:1px solid #e1e4e9;border-radius:2px;background:#fff;padding:3px 8px;width:55px;color:#9099a6;font-size:12px;margin:0 4px}
 .approval-pagination span{padding:0 3px}
 .approval-empty{text-align:center;padding:35px;color:#9aa3b0}
+.approval-status.pending:before{content:'';display:inline-block;width:7px;height:7px;background:#ef625c;border-radius:50%;margin-right:5px;vertical-align:middle}
 .approval-dialog-field{display:flex;flex-direction:column;gap:12px;color:#6f7e92;font-size:12px}
 .approval-dialog-field input,.approval-dialog-field select,.approval-dialog-field textarea{width:100%;border:1px solid #dce2ec;border-radius:4px;background:#fff;padding:9px;color:#40506a;font:inherit}
 .approval-print-sheet{border:1px solid #ddd;padding:16px;margin-bottom:18px;break-after:page}
@@ -237,3 +238,81 @@
 .application-matrix .subject-mark{margin-right:8px;display:inline-block}
 .application-save-status{color:#8792a3;font-size:12px}
 @media(max-width:900px){.application-team-options{grid-template-columns:repeat(2,minmax(0,1fr))}.application-matrix .application-reason-col{position:static}.application-summary{gap:12px}}
+
+/* Existing Office > Approval contract forms. */
+#contract-ai-tools{align-items:center;gap:7px;display:inline-flex;margin-right:14px;padding-right:14px;border-right:1px solid #e3ded3}
+#contract-ai-tools[hidden]{display:none!important}
+.contract-approval-page{font-size:12px;color:#101a28}
+.contract-actionbar{margin-bottom:10px;padding:9px 15px;min-height:46px;border:0;border-radius:2px}
+.contract-actionbar .primary{background:#ef625c;border-color:#ef625c;color:#fff;border-radius:2px;min-width:70px;font-size:12px}
+.contract-actionbar .primary:hover{background:#e4524c}
+.contract-sections{margin-bottom:10px}
+.contract-form,.contract-history{background:#fff;padding:15px;min-height:440px}
+.contract-required{color:#f14f48;margin-right:2px}
+.contract-field{display:flex;gap:8px;align-items:baseline;min-width:0;line-height:1.7}
+.contract-field dt{font-weight:600;flex-shrink:0;white-space:nowrap}
+.contract-field dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.contract-approval-page .link{color:#7398c2;background:transparent;border:0;padding:0;font-size:12px;line-height:inherit;text-align:left}
+.contract-training{min-height:435px}
+.contract-training-meta{display:grid;grid-template-columns:1.9fr 1fr 1.6fr 1.4fr;gap:15px;max-width:1200px;margin-bottom:10px}
+.contract-training-meta .contract-field{gap:6px}
+.contract-order{max-width:1200px;border:1px solid #dce1e8}
+.contract-order-summary{display:flex;align-items:center;flex-wrap:wrap;gap:18px 40px;background:#f5f6fa;padding:10px;border-bottom:1px solid #dce1e8;min-height:50px}
+.contract-order-summary label{display:flex;align-items:center;white-space:nowrap}
+.contract-order-summary input{width:200px;height:30px;padding:5px 8px;margin-left:5px;border:1px solid #ddd;border-radius:2px;background:#eee;color:#101a28;font-size:12px;opacity:1;-webkit-text-fill-color:#101a28}
+.contract-order-table{padding:10px}
+.contract-order-table table{width:100%;min-width:0;table-layout:fixed;white-space:normal;border-collapse:collapse}
+.contract-order-table th,.contract-order-table td{border:1px solid #ddd;padding:10px;font-size:12px;line-height:1.6;text-align:left;vertical-align:middle;position:static;overflow-wrap:anywhere;color:#101a28}
+.contract-order-table th{background:#f5f6fa;font-weight:400;width:10%}
+.contract-order-table td:nth-child(2){width:30%}
+.contract-order-table td:nth-child(4){width:25%}
+.contract-order-table th:nth-child(5){width:13%}
+.contract-order-table td:nth-child(6){width:12%}
+.contract-remark{display:flex;align-items:flex-start;gap:8px;margin:10px 0;line-height:1.7}
+.contract-remark textarea{width:500px;max-width:calc(100% - 50px);height:100px;resize:vertical;border:1px solid #ddd;border-radius:3px;background:#eee;padding:8px;color:#101a28;font-size:12px}
+.contract-upload{display:flex;flex-wrap:wrap;align-items:center;gap:5px;line-height:1.8;margin-top:7px}
+.contract-upload .link{margin-left:25px}
+.contract-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 30px;margin:0}
+.contract-project-note{margin-top:20px;line-height:1.8}
+.contract-project-note p{margin:3px 0;min-height:12px;white-space:pre-wrap}
+.contract-installments{margin-top:22px}
+.contract-approval-page h2{font-size:12px;font-weight:600;margin:0 0 9px}
+.contract-installments table,.contract-files table{min-width:0;white-space:normal;table-layout:fixed;border-collapse:collapse;font-size:12px}
+.contract-installments th,.contract-installments td,.contract-files th,.contract-files td{padding:9px 8px;line-height:1.6;text-align:left;color:#101a28;font-size:12px;position:static;overflow-wrap:anywhere}
+.contract-installments th,.contract-installments td{border:1px solid #ddd}
+.contract-installments th{background:#fff;font-weight:600}
+.contract-installments th:first-child{width:40%}
+.contract-installments .contract-no-data{text-align:center;background:#f8f8f8}
+.contract-files{margin-top:28px}
+.contract-files th{background:#fff;border-bottom:2px solid #ddd;font-weight:600}
+.contract-files td{border-bottom:1px solid #edf0f4}
+.contract-files th:first-child{width:36%}
+.contract-files th:last-child{width:12%}
+.contract-files .link{border:1px solid #dce1e8;padding:1px 4px;background:#fff}
+.contract-history{padding:25px}
+.contract-history{padding:0;min-height:570px}
+.contract-record-legend{display:flex;align-items:center;gap:17px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #edf0f4;color:#718096;font-size:12px}
+.contract-record-legend>span{display:inline-flex;gap:7px;align-items:center}
+.contract-record-legend i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:17px;font-weight:600;line-height:1}
+.contract-record-legend .agree{background:#4fc6b3}.contract-record-legend .reject{background:#e44b50}.contract-record-legend .pending{background:#ff9b08;font-size:12px}.contract-record-legend .waiting{background:#ffca77}.contract-record-legend .copied{background:#4699fb}.contract-record-legend .transfer{background:#4ac2ef}.contract-record-legend .added{background:#ffb53c}
+.contract-records{list-style:none;padding:25px 22px 40px 27px;margin:0;max-width:1100px}
+.contract-record{position:relative;padding:0 0 32px 54px;min-height:88px}
+.contract-record:before{content:'';position:absolute;left:17px;top:38px;bottom:0;border-left:1px solid #e6e9ee}
+.contract-record:last-child:before{display:none}
+.contract-record .record-icon{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:#8bacc8;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:500;line-height:1}
+.contract-record .record-icon.ai{background:#648caf;font-size:12px;letter-spacing:1px}
+.contract-record .record-icon.note{width:15px;height:15px;left:10px;top:4px;background:#d8dce3;font-size:0}
+.contract-record .record-icon.pending{background:#ff9b08;font-size:15px;letter-spacing:1px}
+.record-content>time{display:block;color:#8f9bad;font-size:11px;margin:1px 0 6px;line-height:1.6}
+.record-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#30425d;line-height:1.8;font-size:13px}
+.record-heading>strong{font-weight:500}.record-action{color:#678eaf;font-size:12px}.record-example{border:1px solid #e1e5eb;font-size:10px;color:#929baa;border-radius:2px;padding:0 5px;line-height:1.7}.record-pending{color:#ee950b}
+.record-opinion{background:#f6f7f9;border:1px solid #eceff3;padding:14px 16px;margin-top:10px;border-radius:2px}
+.opinion-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}.opinion-title>strong{font-weight:500;color:#8490a1}
+.ai-suggestion{font-weight:500}.ai-suggestion.fail{color:#bd5a50}.ai-suggestion.pass{color:#438568}.ai-suggestion.manual{color:#ae843d}.record-stale{font-size:11px;color:#ae843d}
+.opinion-summary{margin:8px 0;color:#5d80a7;line-height:1.9;font-size:12px}
+.opinion-execution{margin:7px 0 12px;color:#909baa;font-size:11px;line-height:1.8}
+.record-opinion erp-ai-review{margin:0}
+.record-tab-hint{display:inline-block;margin-left:6px;font-size:10px;color:#8099b4;border:1px solid #e2e8ef;border-radius:2px;line-height:1.5;padding:0 4px}
+@media(max-width:650px){.contract-records{padding:20px 10px 30px 15px}.contract-record{padding-left:45px}.record-opinion{padding:12px}.contract-record-legend{gap:10px}.contract-record-legend i{width:20px;height:20px;font-size:14px}}
+@media(max-width:1050px){.contract-training-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.contract-order-summary{gap:12px 20px}.contract-order-summary input{width:175px}.contract-project-grid{gap:16px 20px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.contract-training-meta,.contract-project-grid{grid-template-columns:1fr}.contract-order-table{overflow-x:auto}.contract-order-table table{min-width:720px}.contract-form{padding:12px}.contract-actionbar .adjustment-status{width:100%}.contract-upload{overflow-wrap:anywhere}.contract-upload .link{margin-left:8px}}

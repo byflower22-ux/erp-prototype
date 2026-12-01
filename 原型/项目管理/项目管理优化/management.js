@@ -134,12 +134,11 @@
     ].filter(x=>demoProject(x.projectId));
     const events=(d.s.projectAnalysisEvents||exampleEvents).filter(x=>d.rows.some(r=>r.id===x.projectId)&&x.date<=asof&&(d.projectCumulative|| (d.cumulative?x.date>=d.periodStart+'-01':x.date.startsWith(d.month))));
     const projectLink=x=>{const project=d.rows.find(r=>r.id===x.projectId)?.entity;return project?b(project.name,'project-detail',`data-id="${e(x.projectId)}"`,'link')+projectOverviewCode(d,project):'—';};
-    let missingPlan=0;
     const delayed=d.rows.flatMap(r=>{
       const project=r.entity,demo=!project.endDate&&r.id==='p1'&&demoProject(r.id),planned=project.endDate||(demo?'2026-10-31':null),completed=project.actualEndDate||project.completedDate;
-      if(!planned){missingPlan++;return [];}
+      if(!planned)return [];
       const terminal=['已结项','已关闭','已失效'].includes(M.projectStatus(project));
-      if(terminal&&!completed){missingPlan++;return [];}
+      if(terminal&&!completed)return [];
       const until=completed&&completed<=asof?completed:asof,days=dayDiff(planned,until);
       if(!days)return [];
       return [{projectId:r.id,planned,completed:completed&&completed<=asof?completed:null,days,reason:project.delayReason||(demo?'客户验收时间调整':'—'),demo}];
@@ -147,7 +146,7 @@
     const stops=events.filter(x=>x.kind==='stop'),refunds=events.filter(x=>x.kind==='refund'),paid=refunds.filter(x=>x.status==='已退费'),waiting=refunds.filter(x=>x.status==='审批中');
     const panel=(kind,title,subtitle,stats,headers,rows,note)=>`<section class="panel project-lifecycle project-${kind}"><div class="panel-head"><div><h2 title="${e(subtitle+'；'+note)}">${title}</h2></div></div><div class="project-case-stats">${stats.map(([label,value])=>`<div><span>${e(label)}</span><b>${e(value)}</b></div>`).join('')}</div>${rows.length?table(headers,rows):'<div class="project-overview-empty">当前范围暂无相关记录</div>'}</section>`;
     return {
-      delay:panel('delay','项目延期情况','截至 '+asof,[['延期项目',delayed.length+' 个'],['最长延期',delayed.length?Math.max(...delayed.map(x=>x.days))+' 天':'—'],['待补日期',missingPlan+' 个']],['项目','计划结束','延期天数','情况'],delayed.map(x=>[projectLink(x)+(x.demo?'<small>模拟数据</small>':''),e(x.planned),`<b class="negative">${x.days} 天</b>`,badge(x.completed?'已完成':'延期中',x.completed?'success':'warn')+`<small>${e(x.reason)}</small>`]),'计划结束日期早于完成日期或统计截止日时计为延期；未维护计划或实际完成日期的项目待补齐。'),
+      delay:panel('delay','项目延期情况','截至 '+asof,[['延期项目',delayed.length+' 个'],['最长延期',delayed.length?Math.max(...delayed.map(x=>x.days))+' 天':'—']],['项目','计划结束','延期天数'],delayed.map(x=>[projectLink(x)+(x.demo?'<small>模拟数据</small>':''),e(x.planned),`<b class="negative">${x.days} 天</b>`]),'计划结束日期早于完成日期或统计截止日时计为延期。'),
       stop:panel('stop','项目中止情况',d.periodLabel,[['中止项目',new Set(stops.map(x=>x.projectId)).size+' 个']],['项目','中止日期'],stops.map(x=>[projectLink(x)+(x.demo?'<small>模拟数据</small>':''),e(x.date)]),'按项目中止日期筛选。'),
       refund:panel('refund','项目退费情况',d.periodLabel,[['退费记录',refunds.length+' 笔'],['已退费',m(add(paid,'amount'))+' 元'],['待审批',m(add(waiting,'amount'))+' 元']],['项目','日期','退费金额（元）','状态'],refunds.map(x=>[projectLink(x)+(x.demo?'<small>模拟数据</small>':''),e(x.date),m(x.amount),badge(x.status,x.status==='已退费'?'success':'warn')]),'按退费发生／申请日期筛选，已退费与审批中金额分别汇总。示例记录用于演示，不参与当前核算。')
     };

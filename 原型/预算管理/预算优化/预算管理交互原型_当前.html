@@ -118,6 +118,7 @@
 .approval-pagination select,.approval-pagination input{height:29px;border:1px solid #e1e4e9;border-radius:2px;background:#fff;padding:3px 8px;width:55px;color:#9099a6;font-size:12px;margin:0 4px}
 .approval-pagination span{padding:0 3px}
 .approval-empty{text-align:center;padding:35px;color:#9aa3b0}
+.approval-status.pending:before{content:'';display:inline-block;width:7px;height:7px;background:#ef625c;border-radius:50%;margin-right:5px;vertical-align:middle}
 .approval-dialog-field{display:flex;flex-direction:column;gap:12px;color:#6f7e92;font-size:12px}
 .approval-dialog-field input,.approval-dialog-field select,.approval-dialog-field textarea{width:100%;border:1px solid #dce2ec;border-radius:4px;background:#fff;padding:9px;color:#40506a;font:inherit}
 .approval-print-sheet{border:1px solid #ddd;padding:16px;margin-bottom:18px;break-after:page}
@@ -241,9 +242,87 @@
 .application-save-status{color:#8792a3;font-size:12px}
 @media(max-width:900px){.application-team-options{grid-template-columns:repeat(2,minmax(0,1fr))}.application-matrix .application-reason-col{position:static}.application-summary{gap:12px}}
 
+/* Existing Office > Approval contract forms. */
+#contract-ai-tools{align-items:center;gap:7px;display:inline-flex;margin-right:14px;padding-right:14px;border-right:1px solid #e3ded3}
+#contract-ai-tools[hidden]{display:none!important}
+.contract-approval-page{font-size:12px;color:#101a28}
+.contract-actionbar{margin-bottom:10px;padding:9px 15px;min-height:46px;border:0;border-radius:2px}
+.contract-actionbar .primary{background:#ef625c;border-color:#ef625c;color:#fff;border-radius:2px;min-width:70px;font-size:12px}
+.contract-actionbar .primary:hover{background:#e4524c}
+.contract-sections{margin-bottom:10px}
+.contract-form,.contract-history{background:#fff;padding:15px;min-height:440px}
+.contract-required{color:#f14f48;margin-right:2px}
+.contract-field{display:flex;gap:8px;align-items:baseline;min-width:0;line-height:1.7}
+.contract-field dt{font-weight:600;flex-shrink:0;white-space:nowrap}
+.contract-field dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.contract-approval-page .link{color:#7398c2;background:transparent;border:0;padding:0;font-size:12px;line-height:inherit;text-align:left}
+.contract-training{min-height:435px}
+.contract-training-meta{display:grid;grid-template-columns:1.9fr 1fr 1.6fr 1.4fr;gap:15px;max-width:1200px;margin-bottom:10px}
+.contract-training-meta .contract-field{gap:6px}
+.contract-order{max-width:1200px;border:1px solid #dce1e8}
+.contract-order-summary{display:flex;align-items:center;flex-wrap:wrap;gap:18px 40px;background:#f5f6fa;padding:10px;border-bottom:1px solid #dce1e8;min-height:50px}
+.contract-order-summary label{display:flex;align-items:center;white-space:nowrap}
+.contract-order-summary input{width:200px;height:30px;padding:5px 8px;margin-left:5px;border:1px solid #ddd;border-radius:2px;background:#eee;color:#101a28;font-size:12px;opacity:1;-webkit-text-fill-color:#101a28}
+.contract-order-table{padding:10px}
+.contract-order-table table{width:100%;min-width:0;table-layout:fixed;white-space:normal;border-collapse:collapse}
+.contract-order-table th,.contract-order-table td{border:1px solid #ddd;padding:10px;font-size:12px;line-height:1.6;text-align:left;vertical-align:middle;position:static;overflow-wrap:anywhere;color:#101a28}
+.contract-order-table th{background:#f5f6fa;font-weight:400;width:10%}
+.contract-order-table td:nth-child(2){width:30%}
+.contract-order-table td:nth-child(4){width:25%}
+.contract-order-table th:nth-child(5){width:13%}
+.contract-order-table td:nth-child(6){width:12%}
+.contract-remark{display:flex;align-items:flex-start;gap:8px;margin:10px 0;line-height:1.7}
+.contract-remark textarea{width:500px;max-width:calc(100% - 50px);height:100px;resize:vertical;border:1px solid #ddd;border-radius:3px;background:#eee;padding:8px;color:#101a28;font-size:12px}
+.contract-upload{display:flex;flex-wrap:wrap;align-items:center;gap:5px;line-height:1.8;margin-top:7px}
+.contract-upload .link{margin-left:25px}
+.contract-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 30px;margin:0}
+.contract-project-note{margin-top:20px;line-height:1.8}
+.contract-project-note p{margin:3px 0;min-height:12px;white-space:pre-wrap}
+.contract-installments{margin-top:22px}
+.contract-approval-page h2{font-size:12px;font-weight:600;margin:0 0 9px}
+.contract-installments table,.contract-files table{min-width:0;white-space:normal;table-layout:fixed;border-collapse:collapse;font-size:12px}
+.contract-installments th,.contract-installments td,.contract-files th,.contract-files td{padding:9px 8px;line-height:1.6;text-align:left;color:#101a28;font-size:12px;position:static;overflow-wrap:anywhere}
+.contract-installments th,.contract-installments td{border:1px solid #ddd}
+.contract-installments th{background:#fff;font-weight:600}
+.contract-installments th:first-child{width:40%}
+.contract-installments .contract-no-data{text-align:center;background:#f8f8f8}
+.contract-files{margin-top:28px}
+.contract-files th{background:#fff;border-bottom:2px solid #ddd;font-weight:600}
+.contract-files td{border-bottom:1px solid #edf0f4}
+.contract-files th:first-child{width:36%}
+.contract-files th:last-child{width:12%}
+.contract-files .link{border:1px solid #dce1e8;padding:1px 4px;background:#fff}
+.contract-history{padding:25px}
+.contract-history{padding:0;min-height:570px}
+.contract-record-legend{display:flex;align-items:center;gap:17px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #edf0f4;color:#718096;font-size:12px}
+.contract-record-legend>span{display:inline-flex;gap:7px;align-items:center}
+.contract-record-legend i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:17px;font-weight:600;line-height:1}
+.contract-record-legend .agree{background:#4fc6b3}.contract-record-legend .reject{background:#e44b50}.contract-record-legend .pending{background:#ff9b08;font-size:12px}.contract-record-legend .waiting{background:#ffca77}.contract-record-legend .copied{background:#4699fb}.contract-record-legend .transfer{background:#4ac2ef}.contract-record-legend .added{background:#ffb53c}
+.contract-records{list-style:none;padding:25px 22px 40px 27px;margin:0;max-width:1100px}
+.contract-record{position:relative;padding:0 0 32px 54px;min-height:88px}
+.contract-record:before{content:'';position:absolute;left:17px;top:38px;bottom:0;border-left:1px solid #e6e9ee}
+.contract-record:last-child:before{display:none}
+.contract-record .record-icon{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:#8bacc8;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:500;line-height:1}
+.contract-record .record-icon.ai{background:#648caf;font-size:12px;letter-spacing:1px}
+.contract-record .record-icon.note{width:15px;height:15px;left:10px;top:4px;background:#d8dce3;font-size:0}
+.contract-record .record-icon.pending{background:#ff9b08;font-size:15px;letter-spacing:1px}
+.record-content>time{display:block;color:#8f9bad;font-size:11px;margin:1px 0 6px;line-height:1.6}
+.record-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#30425d;line-height:1.8;font-size:13px}
+.record-heading>strong{font-weight:500}.record-action{color:#678eaf;font-size:12px}.record-example{border:1px solid #e1e5eb;font-size:10px;color:#929baa;border-radius:2px;padding:0 5px;line-height:1.7}.record-pending{color:#ee950b}
+.record-opinion{background:#f6f7f9;border:1px solid #eceff3;padding:14px 16px;margin-top:10px;border-radius:2px}
+.opinion-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}.opinion-title>strong{font-weight:500;color:#8490a1}
+.ai-suggestion{font-weight:500}.ai-suggestion.fail{color:#bd5a50}.ai-suggestion.pass{color:#438568}.ai-suggestion.manual{color:#ae843d}.record-stale{font-size:11px;color:#ae843d}
+.opinion-summary{margin:8px 0;color:#5d80a7;line-height:1.9;font-size:12px}
+.opinion-execution{margin:7px 0 12px;color:#909baa;font-size:11px;line-height:1.8}
+.record-opinion erp-ai-review{margin:0}
+.record-tab-hint{display:inline-block;margin-left:6px;font-size:10px;color:#8099b4;border:1px solid #e2e8ef;border-radius:2px;line-height:1.5;padding:0 4px}
+@media(max-width:650px){.contract-records{padding:20px 10px 30px 15px}.contract-record{padding-left:45px}.record-opinion{padding:12px}.contract-record-legend{gap:10px}.contract-record-legend i{width:20px;height:20px;font-size:14px}}
+@media(max-width:1050px){.contract-training-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.contract-order-summary{gap:12px 20px}.contract-order-summary input{width:175px}.contract-project-grid{gap:16px 20px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.contract-training-meta,.contract-project-grid{grid-template-columns:1fr}.contract-order-table{overflow-x:auto}.contract-order-table table{min-width:720px}.contract-form{padding:12px}.contract-actionbar .adjustment-status{width:100%}.contract-upload{overflow-wrap:anywhere}.contract-upload .link{margin-left:8px}}
+
 </style></head>
 <body>
-<div id="prototype-bar"><span><b>预算管理优化</b><span class="proto-label">交互原型 · 示例数据</span></span><div><label for="scenario">演示场景</label><select id="scenario"><option value="fail">刷新失败</option><option value="empty">空数据</option><option value="denied">无单据详情权限</option></select><button id="simulate">触发场景</button><button id="reset-demo">重置演示</button></div></div>
+<div id="prototype-bar"><span><b>预算管理优化</b><span class="proto-label">交互原型 · 示例数据</span></span><div><span id="contract-ai-tools" hidden><label for="contract-ai-state">AI演示状态</label><select id="contract-ai-state" aria-label="AI演示状态"><option value="completed">已完成</option><option value="idle">未审单</option><option value="running">审单中</option><option value="failed">审单失败</option><option value="stale">资料已变更</option></select></span><label for="scenario">演示场景</label><select id="scenario"><option value="fail">刷新失败</option><option value="empty">空数据</option><option value="denied">无单据详情权限</option></select><button id="simulate">触发场景</button><button id="reset-demo">重置演示</button></div></div>
 <header class="topbar"><div class="brand"><span class="hamburger">☰</span><span class="brandmark">博</span><b>博商管理</b><span class="divider"></span><span class="appname">企业经营工作台</span></div><div class="top-right"><span>应用中心⌄</span><span>帮助中心</span><span class="avatar">财</span><span>财务管理员⌄</span></div></header>
 <erp-iteration-marks></erp-iteration-marks>
 <div class="app-layout"><aside class="sidebar"><div class="nav-label">经营管理</div><button class="nav-item" data-page="overview"><span>▦</span> 财务管理 <span class="chevron">›</span></button><details class="budget-menu sidebar-menu" open><summary class="nav-item selected"><span aria-hidden="true">▣</span> 预算管理 <span class="chevron" aria-hidden="true">⌄</span></summary><div class="subnav"><button data-page="overview" class="active">财务预算</button><button data-page="rules">预算管控规则</button></div></details><details class="office-menu sidebar-menu" open><summary class="nav-item"><svg class="office-icon" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m15 2 7 7-2 2-2-1-4 4v3l-2 2-4-4-5 5-1-1 5-5-4-4 2-2h3l4-4-1-2z"/></svg><span>办公管理</span><span class="chevron" aria-hidden="true">⌄</span></summary><div class="office-subnav subnav"><button type="button" data-action="office-entry" data-nav-key="application" data-label="申请">申请</button><button type="button" data-page="approval" data-label="审批">审批</button></div></details><div class="nav-item muted"><span>▤</span> 活动管理</div><div class="nav-item muted"><span>▧</span> 客户关系管理</div><div class="nav-item muted"><span>▥</span> 智能报表</div><div class="sidebar-foot">预算管理优化 · V1.0<br><span>财年：2月至次年1月</span></div></aside><main><div class="workspace-tabs" aria-label="已打开的工作页签"></div><div id="content"></div></main></div>
@@ -781,34 +860,263 @@ for(const mark of window.BudgetIterationMarks.marks){
 })(typeof window==='undefined'?globalThis:window);
 
 </script><script>
+/* Document-level AI review presentation. No workflow-node or approval-action coupling. */
+(function(root){
+  'use strict';
+  const activeChecks=result=>(result?.checks||[]).filter(c=>!['不适用','停用'].includes(c.status));
+  function aggregate(result){
+    const checks=activeChecks(result);
+    if(checks.some(c=>c.status==='不通过'))return '不通过';
+    if(result?.state!=='completed'||!checks.length||result.coverage_complete!==true||result.review_scope==='partial'||result.issues?.length||checks.some(c=>c.status!=='通过'))return '转人工复核';
+    return '通过';
+  }
+  function statusOf(result,currentRevision,documentId){
+    if(!result||result.document_id!==documentId)return 'idle';
+    if(result.state==='completed'&&(!currentRevision||!result.revision||result.revision!==currentRevision))return 'stale';
+    return ['idle','running','failed','completed'].includes(result.state)?result.state:'failed';
+  }
+  function selectChecks(result,{status='all',category='all'}={}){
+    const rank={'不通过':0,'转人工复核':1,'通过':2,'不适用':3,'停用':4};
+    return (result?.checks||[]).filter(c=>{
+      const categoryMatch=category==='all'||c.category===category;
+      const statusMatch=status==='all'||(status==='attention'?!['通过','不适用','停用'].includes(c.status):c.status===status);
+      return categoryMatch&&statusMatch;
+    }).slice().sort((a,b)=>(rank[a.status]??1)-(rank[b.status]??1));
+  }
+  const api={aggregate,statusOf,selectChecks};
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  root.ERPAIReview=api;
+  if(!root.customElements||!root.HTMLElement)return;
+  const inlineCSS=":host{display:block;--ink:#263247;--muted:#7f899b;--border:#e6e9ef;--red:#ed625b;--blue:#547da8;font:12px/1.6 \"Microsoft YaHei\",Arial,sans-serif;color:var(--ink);margin-bottom:10px}\n*{box-sizing:border-box}button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #6b91b5;outline-offset:2px}button{border-radius:3px;border:1px solid var(--border);background:white;color:var(--ink)}\n.review-summary{display:flex;align-items:center;gap:13px;padding:14px 16px;border:1px solid #e0e5ee;border-left:3px solid #7295b4;background:#fff;border-radius:3px}.review-summary.fail{border-left-color:#dc6960}.review-summary.pass{border-left-color:#5b9b81}.review-summary.stale{border-left-color:#c79445;background:#fffcf6}.ai-mark{align-self:flex-start;margin-top:3px;width:30px;height:30px;border-radius:7px;background:#edf2f8;color:#5b7ea6;display:grid;place-items:center;font-size:13px;font-weight:700;letter-spacing:.5px;flex-shrink:0}.summary-body{flex:1;min-width:0}.summary-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.summary-title>strong{font-size:13px;font-weight:600}.summary-lead{color:#526078;line-height:1.7}.summary-meta{display:flex;gap:6px 20px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:4px}.view-result{white-space:nowrap;border-color:#ced9e6;color:#5b7fa7;padding:6px 12px}.view-result:hover{background:#f4f7fb}.badge{display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:3px;font-size:11px;font-weight:500;background:#f2f4f8;color:#7c8798}.badge.fail{color:#b65049;background:#fff0ed}.badge.pass{color:#3c8062;background:#edf6f1}.badge.manual{color:#a77932;background:#fff5e3}.badge.neutral{background:#eff2f7;color:#75839c}.demo-label{font-size:10px;color:#9099a8;font-weight:400;border:1px solid #e6e9ef;border-radius:3px;padding:0 5px;white-space:nowrap}\n.review-panel{position:fixed;inset:0 0 0 auto;width:min(680px,100%);z-index:18;background:#fff;border-left:1px solid #dce2eb;box-shadow:-8px 0 30px #1f304419;display:flex;flex-direction:column;outline:0}.panel-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 23px 15px;border-bottom:1px solid var(--border);background:#fff}.eyebrow{font-size:10px;letter-spacing:1px;color:#8e99aa}.panel-header h2{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:600;line-height:1.5;margin:3px 0 0}.icon-close{border:0;background:transparent;color:#8b96a6;font-size:24px;padding:2px 6px;line-height:1}.panel-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 23px}.document-context{display:flex;flex-direction:column;gap:4px;margin-bottom:15px}.document-context strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}.document-context>span{font-size:11px;color:var(--muted)}.overall{background:#f8fafc;border:1px solid #e3e9ef;border-radius:5px;padding:14px 16px}.overall>div:first-child{display:flex;justify-content:space-between;align-items:center}.overall>div>strong{font-size:12px;font-weight:600}.overall.fail{background:#fff9f7;border-color:#eeded9}.overall.pass{background:#f5faf7;border-color:#dfeae3}.overall.stale{background:#fffbf2;border-color:#eee1c6}.overall p{margin:8px 0 0;color:#57657a;line-height:1.8}.counts{display:flex;flex-wrap:wrap;gap:18px;border-top:1px solid #e7e8e9;padding-top:10px;margin-top:12px;color:#7a879a;font-size:11px}.counts b{font-size:14px;font-weight:600;color:#41536b;margin-left:4px}.stale-notice{display:block;font-size:11px;color:#a77a38;margin-top:7px}.scope-note{font-size:11px;color:#8993a3;line-height:1.8;margin:11px 0 20px}.list-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.list-heading h3,.metadata h3{font-size:13px;font-weight:600;margin:0}.list-heading label{display:flex;gap:8px;align-items:center;font-size:11px;color:#8590a1}.list-heading select{max-width:150px;height:29px;border:1px solid #dfe4eb;border-radius:3px;background:#fff;padding:2px 6px;color:#52637b}.status-filters{display:flex;gap:5px;flex-wrap:wrap;margin-top:13px}.status-filters button{padding:4px 8px;font-size:11px;border:1px solid #e4e8ee;color:#7b899b;background:#fff}.status-filters button[aria-pressed=true]{background:#eef3f9;color:#5279a4;border-color:#c9d7e7}.status-filters button>span{margin-left:6px;color:inherit;font-size:10px}.visible-count{margin:10px 0 8px;color:#9aa3b1;font-size:10px}.check{border:1px solid #e3e7ee;border-radius:4px;overflow:hidden;margin-bottom:9px}.check>summary{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;list-style:none;background:#fff}.check>summary::-webkit-details-marker{display:none}.check>summary:hover{background:#fbfcfe}.check-indicator{width:19px;height:19px;display:grid;place-items:center;background:#f1f3f7;color:#7e8da3;border-radius:50%;font-size:12px;font-weight:600;flex-shrink:0}.check.fail .check-indicator{color:#bd655d;background:#fff1ed}.check.manual .check-indicator{color:#af863e;background:#fff5e2}.check.pass .check-indicator{color:#5c8e76;background:#edf6f0}.check-name{flex:1;min-width:0;font-size:12px}.check-name small{display:block;color:#9aa4b1;font-size:10px;margin-top:1px}.chevron{color:#99a5b7;font-size:14px;transition:transform .15s}.check[open] .chevron{transform:rotate(180deg)}.check-body{padding:0 14px 14px;border-top:1px solid #f0f2f6}.reason{margin:12px 0;color:#53647a;line-height:1.9}.comparison{display:grid;grid-template-columns:55px 1fr;gap:6px 10px;background:#f8f9fc;border-radius:3px;padding:10px 12px;margin:0 0 12px}.comparison dt{color:#8b96a8;font-size:11px}.comparison dd{margin:0;overflow-wrap:anywhere;color:#394d67}.rule{border-left:2px solid #e1e6ed;padding-left:10px;color:#8690a0;font-size:11px}.rule strong{font-weight:500;color:#7c899a}.rule p{margin:3px 0;line-height:1.8}.rule small{font-size:10px;color:#a0a8b4}.required-action{font-size:11px;color:#a4793e;background:#fffbf3;margin:12px 0 0;padding:8px 10px;border-radius:3px;line-height:1.8}.required-action strong{font-weight:500}.evidence{margin-top:12px}.evidence>strong{font-weight:500;font-size:10px;color:#929cab}.evidence>button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;font-size:11px;margin-top:5px;padding:5px 7px;color:#6587ae;background:#fcfdff;border-color:#edf0f5}.evidence>button>small{font-size:10px;flex:1;min-width:0;overflow-wrap:anywhere;color:#8f9caf}.evidence>button>span:first-child{max-width:47%;overflow-wrap:anywhere}.empty{padding:28px 10px 30px;text-align:center;color:#8a96a7}.empty>span{font-size:24px;color:#9eafc2;display:block}.empty strong{font-size:12px;font-weight:500;display:block;margin:7px 0}.empty p{font-size:11px;margin:5px 0;color:#9ba5b3}.limitations{background:#fffaf1;color:#9c7d48;border:1px solid #efe5cf;border-radius:4px;padding:10px 12px;margin-bottom:16px;font-size:11px}.limitations strong{font-weight:500}.limitations p{margin:4px 0}.metadata{border-top:1px solid var(--border);margin-top:20px;padding-top:15px}.metadata h3{font-size:12px;color:#7d899a}.metadata dl{display:grid;grid-template-columns:100px 1fr;gap:7px;font-size:11px;margin:12px 0}.metadata dt{color:#949eac}.metadata dd{margin:0;color:#6b7c92;overflow-wrap:anywhere}.demo-note{font-size:10px;line-height:1.8;color:#9a9fac;background:#f8f9fb;padding:8px 10px;margin:12px 0 0}.panel-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 23px;gap:10px;background:#fff;border-top:1px solid var(--border)}.panel-footer>span{font-size:10px;color:#929cab}.panel-footer button{padding:5px 18px;color:#75859b}\n@media(max-width:750px){.review-summary{align-items:flex-start;padding:12px;gap:10px}.summary-title{gap:5px 7px}.summary-lead{width:100%}.summary-meta{gap:4px 10px}.view-result{padding:5px 8px;font-size:11px}.review-panel{width:100%}.panel-header{padding:15px}.panel-scroll{padding:16px}.panel-footer{padding:12px 16px}.counts{gap:11px}.evidence>button{flex-wrap:wrap}.evidence>button>span:first-child{max-width:100%}}\n@media print{.review-panel{display:none}.review-summary{break-inside:avoid}}\n";
+  const styleURL=inlineCSS?'':new URL('ai-review.css',document.currentScript?.src||document.baseURI).href;
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tone=status=>({'通过':'pass','不通过':'fail','转人工复核':'manual'}[status]||'neutral');
+  const statusLabels={idle:'未审单',running:'审单中',failed:'审单失败',completed:'已完成',stale:'待重新审单'};
+  class AIReview extends root.HTMLElement{
+    constructor(){
+      super();this.attachShadow({mode:'open'});
+      this.handleEscape=event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!this.options?.isEvidenceOpen?.()&&this.view?.open){event.preventDefault();this.setOpen(false);}};
+      this.shadowRoot.addEventListener('click',event=>{
+        const button=event.target.closest('button');if(!button)return;
+        const action=button.dataset.action;
+        if(action==='open')this.setOpen(true);
+        if(action==='close')this.setOpen(false);
+        if(action==='status'){this.view.status=button.dataset.status;this.paint();this.shadowRoot.querySelector(`[data-action="status"][data-status="${this.view.status}"]`)?.focus();}
+        if(action==='evidence'){
+          const check=this.result?.checks.find(c=>c.id===button.dataset.check);
+          const evidence=check?.evidence?.[Number(button.dataset.evidence)];
+          if(evidence)this.options.onEvidence?.({documentId:this.options.documentId,check,evidence});
+        }
+      });
+      this.shadowRoot.addEventListener('change',event=>{
+        if(event.target.id==='review-category'){this.view.category=event.target.value;this.paint();this.shadowRoot.querySelector('#review-category')?.focus();}
+      });
+    }
+    connectedCallback(){document.addEventListener('keydown',this.handleEscape,true);}
+    disconnectedCallback(){document.removeEventListener('keydown',this.handleEscape,true);}
+    configure(options){
+      this.options=options;this.result=options.result?.document_id===options.documentId?options.result:null;
+      this.view=options.viewState||{};
+      if(!this.view.status)this.view.status=activeChecks(this.result).some(c=>c.status!=='通过')?'attention':'all';
+      if(!this.view.category)this.view.category='all';
+      this.paint();
+    }
+    setOpen(open){this.view.open=open;this.paint();this.shadowRoot.querySelector(open?'[data-action="close"]':'[data-action="open"]')?.focus();}
+    badge(status){return `<span class="badge ${tone(status)}">${esc(status)}</span>`;}
+    counts(){
+      const checks=activeChecks(this.result);
+      return {passed:checks.filter(c=>c.status==='通过').length,failed:checks.filter(c=>c.status==='不通过').length,manual:checks.filter(c=>!['通过','不通过'].includes(c.status)).length,total:checks.length};
+    }
+    lead(state){
+      if(state==='idle')return '本单据暂无AI审单结果，可继续按原流程审核。';
+      if(state==='running')return '正在核验本单据的资料，完成后展示审单参考。';
+      if(state==='failed')return this.result?.error||'本次审单未完成，请稍后重新获取结果。';
+      if(state==='stale')return '当前资料已变化，上次结果待更新，请以最新资料核对。';
+      return this.result?.summary||'请结合逐项核验与原始资料审核。';
+    }
+    checkCard(check){
+      return `<details class="check ${tone(check.status)}" ${check.status==='通过'?'':'open'}><summary><span class="check-indicator">${check.status==='通过'?'✓':check.status==='不通过'?'×':'!'}</span><span class="check-name">${esc(check.item)}<small>${esc(check.category)}</small></span>${this.badge(check.status)}<span class="chevron">⌄</span></summary><div class="check-body"><p class="reason">${esc(check.reason)}</p><dl class="comparison"><dt>系统值</dt><dd>${esc(check.system_value??'未提供')}</dd><dt>对照值</dt><dd>${esc(check.reference_value??'未提供')}</dd></dl><div class="rule"><strong>核验标准</strong><p>${esc(check.criterion)}</p><small>${esc(check.id)}${check.rule_locator?' · '+esc(check.rule_locator):''}</small></div>${check.action?`<p class="required-action"><strong>处理建议：</strong>${esc(check.action)}</p>`:''}${check.evidence?.length?`<div class="evidence"><strong>证据与出处</strong>${check.evidence.map((e,i)=>`<button type="button" data-action="evidence" data-check="${esc(check.id)}" data-evidence="${i}"><span>${esc(e.label)}</span><small>${esc(e.locator)}</small><span aria-hidden="true">↗</span></button>`).join('')}</div>`:''}</div></details>`;
+    }
+    panel(state,decision){
+      const ready=['completed','stale'].includes(state),counts=this.counts();
+      const categories=[...new Set((this.result?.checks||[]).map(c=>c.category))];
+      const checks=selectChecks(this.result,this.view);
+      const time=this.result?.reviewed_at?new Date(this.result.reviewed_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—';
+      return `<aside class="review-panel" aria-label="AI审单参考详情" tabindex="-1"><header class="panel-header"><div><span class="eyebrow">单据级核验</span><h2>AI审单参考${this.result?.demo?'<span class="demo-label">示例结果</span>':''}</h2></div><button class="icon-close" data-action="close" aria-label="关闭AI审单参考">×</button></header><div class="panel-scroll"><div class="document-context"><strong>${esc(this.options.title)}</strong><span>单据号：${esc(this.options.documentNumber||this.options.documentId)}</span></div><section class="overall ${state==='stale'?'stale':tone(decision)}" aria-label="整体核验结论"><div><strong>${state==='stale'?'上次结论':ready?'整体结论':statusLabels[state]}</strong>${ready?this.badge(decision):''}</div><p>${esc(this.lead(state))}</p>${state==='stale'?'<span class="stale-notice">资料已更新 · 本次尚无有效结果</span>':''}${ready?`<div class="counts"><span>核验 <b>${counts.total}</b> 项</span><span>通过 <b>${counts.passed}</b></span><span>不通过 <b>${counts.failed}</b></span><span>需复核 <b>${counts.manual}</b></span></div>`:''}</section>${ready?`<div class="scope-note">各审批人可按职责查看关注项；筛选仅影响明细，整体结论保持完整。</div>${this.result?.issues?.length?`<section class="limitations"><strong>审查范围说明</strong>${this.result.issues.map(issue=>`<p>${esc(issue)}</p>`).join('')}</section>`:''}<section class="check-list" aria-label="逐项核验结果"><div class="list-heading"><h3>逐项核验</h3><label>审核事项<select id="review-category" aria-label="筛选审核事项"><option value="all">全部事项</option>${categories.map(c=>`<option value="${esc(c)}" ${this.view.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div><div class="status-filters" role="group" aria-label="筛选核验结果">${[['attention','需关注',counts.failed+counts.manual],['all','全部',(this.result.checks||[]).length],['通过','通过',counts.passed],['不通过','不通过',counts.failed],['转人工复核','需人工复核',counts.manual]].map(([key,label,count])=>`<button type="button" data-action="status" data-status="${key}" aria-pressed="${this.view.status===key}">${label}<span>${count}</span></button>`).join('')}</div><p class="visible-count">当前展示 ${checks.length} 项${this.view.category==='all'?'':' · '+esc(this.view.category)}</p>${checks.length?checks.map(c=>this.checkCard(c)).join(''):'<div class="empty"><span>✓</span><strong>当前筛选下没有核验项</strong><p>可切换“全部”或选择其他审核事项查看。</p></div>'}</section>`:`<div class="empty"><span>${state==='running'?'⋯':'—'}</span><strong>${statusLabels[state]}</strong><p>${esc(this.lead(state))}</p></div>`}<section class="metadata"><h3>审单信息</h3><dl><dt>审单时间</dt><dd>${esc(time)}</dd><dt>审核资料版本</dt><dd>${esc(this.result?.revision||'—')}</dd><dt>当前资料版本</dt><dd>${esc(this.options.currentRevision||'—')}</dd><dt>规则版本</dt><dd>${esc(this.result?.rule_version||'—')}</dd><dt>技能版本</dt><dd>${esc(this.result?.skill_version||'—')}</dd></dl>${this.result?.demo?'<p class="demo-note">本页为演示结果。附件对照内容为合成示例，未读取真实合同文件。</p>':''}</section></div><footer class="panel-footer"><span>审单参考 · 由审批人结合原始资料判断</span><button type="button" data-action="close">收起</button></footer></aside>`;
+    }
+    paint(){
+      if(!this.options)return;
+      const state=statusOf(this.result,this.options.currentRevision,this.options.documentId),decision=aggregate(this.result),counts=this.counts(),ready=['completed','stale'].includes(state);
+      const time=this.result?.reviewed_at?new Date(this.result.reviewed_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'';
+      const inHistory=this.options.placement==='history';
+      this.shadowRoot.innerHTML=`${inlineCSS?`<style>${inlineCSS}</style>`:`<link rel="stylesheet" href="${esc(styleURL)}">`}<section class="review-summary ${state==='stale'?'stale':ready?tone(decision):'neutral'}" aria-label="AI审单摘要"><span class="ai-mark" aria-hidden="true">AI</span><div class="summary-body"><div class="summary-title"><strong>${inHistory?'核验明细':'AI审单参考'}</strong>${state==='completed'?this.badge(decision):`<span class="badge ${state==='stale'?'manual':'neutral'}">${statusLabels[state]}</span>`}${this.result?.demo?'<span class="demo-label">示例结果</span>':''}${inHistory?'':`<span class="summary-lead">${esc(this.lead(state))}</span>`}</div><div class="summary-meta">${ready&&state!=='stale'?`<span>${counts.failed} 项不通过 · ${counts.manual} 项需复核</span>`:''}${time?`<span>审单时间 ${esc(time)}</span>`:''}<span>资料版本 ${esc(state==='stale'?this.options.currentRevision:this.result?.revision||this.options.currentRevision||'—')}</span></div></div><button type="button" class="view-result" data-action="open" aria-expanded="${!!this.view.open}">${state==='stale'?'查看上次结果':'查看详情'}<span aria-hidden="true"> ↗</span></button></section>${this.view.open?this.panel(state,decision):''}`;
+    }
+  }
+  if(!root.customElements.get('erp-ai-review'))root.customElements.define('erp-ai-review',AIReview);
+})(typeof window==='undefined'?globalThis:window);
+
+</script><script>
+/* Synthetic review fixtures for the two existing contract forms. No document OCR or model call. */
+(function(root){
+  'use strict';
+  function revisionFor(record){
+    const source=JSON.stringify(record.form);let hash=2166136261;
+    for(const char of source){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
+    return '资料V1-'+(hash>>>0).toString(16).padStart(8,'0');
+  }
+  const minor=value=>{
+    const text=String(value??'').replace(/,/g,'');
+    if(!/^\d+(\.\d{1,2})?$/.test(text))return null;
+    const [whole,fraction='']=text.split('.');return BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));
+  };
+  function createResult(record){
+    const project=record.contractKind==='project',f=record.form;
+    const source=(label,locator,excerpt,synthetic=false)=>({label,locator,excerpt,synthetic});
+    const system=(field,value)=>source('系统表单',field,String(value));
+    const attachment=(page,excerpt)=>source('合成合同示例',`物理第${page}页`,excerpt,true);
+    const make=(number,item,category,status,systemValue,referenceValue,criterion,reason,action,evidence)=>({id:'V1.0:'+number,item,category,status,system_value:systemValue,reference_value:referenceValue,criterion,reason,action,evidence,rule_locator:`审批规则!A${number+5}:F${number+5}`});
+    const signed=(number,party)=>make(number,party+'签署','签署','通过',null,'可见'+party+'签字','附件合同已由'+party+'签字或签章，接受公章、合同专用章','合成合同签署区域可见'+party+'签字，符合签字或签章标准。',null,[attachment(project?2:3,party+'签署区域可见签字（合成示例）')]);
+    const amount=number=>make(number,'合同金额一致','金额','通过',f.amount+' 元',f.amount+' 元','系统合同金额与附件合同金额必须完全一致，不允许尾差','合成合同约定的本期执行金额与系统合同金额一致。',null,[system(project?'合同成交金额':'合同金额（元）',f.amount),attachment(1,'本期执行费用为'+f.amount+'元（合成示例）')]);
+    const complete=number=>make(number,'附件完整','附件','通过',f.fileName,project?'正文及签署页共2页':'正文及签署页共3页','合同正文、签署页及合同中引用的附件均须齐全，无缺页','合成合同示例的正文与签署页齐全，无另外引用附件。',null,[attachment(1,'正文与签署页清单齐全（合成示例）')]);
+    const clear=number=>make(number,'附件清晰','附件','通过',f.fileName,'合成示例全部页面可读','合同所有页面的内容均须清晰可读','演示证据设定为各页面清晰可读；并非真实文件识别结论。',null,[attachment(project?2:3,'各页面清晰度核验通过（合成示例）')]);
+    let checks,summary;
+    if(project){
+      checks=[signed(1,'甲方'),signed(2,'乙方'),amount(3),
+        make(4,'甲方一致','主体','通过',f.partyA,f.partyA,'系统甲方与附件合同甲方的主体全称必须完全一致','系统甲方与合成合同示例的甲方全称一致。',null,[system('甲方',f.partyA),attachment(1,'甲方：'+f.partyA+'（合成示例）')]),
+        make(5,'乙方一致','主体','通过',f.partyB,f.partyB,'系统乙方与附件合同乙方的主体全称必须完全一致','系统乙方与合成合同示例的乙方全称一致。',null,[system('乙方',f.partyB),attachment(1,'乙方：'+f.partyB+'（合成示例）')]),complete(6),clear(7)];
+      summary='项目类7项核验均符合，合成示例中的本期金额、主体、签署及附件未见异常。';
+    }else{
+      const contract=minor(f.amount),order=minor(f.orderTotal);
+      const covered=contract!==null&&order!==null&&contract>=order;
+      const coverageStatus=contract===null||order===null?'转人工复核':covered?'通过':'不通过';
+      const gap=coverageStatus==='不通过'?Number(order-contract)/100:null;
+      checks=[signed(8,'甲方'),signed(9,'乙方'),amount(10),
+        make(11,'合同金额覆盖订单','金额',coverageStatus,f.amount+' 元',f.orderTotal+' 元','系统合同金额大于等于系统订单总额',coverageStatus==='不通过'?`合同金额${f.amount}元，低于订单总额${f.orderTotal}元，覆盖缺口${gap.toFixed(2)}元。`:covered?'合同金额已覆盖订单总额。':'缺少可比较的金额。',covered?null:'请核实合同金额及订单范围，补正后重新核验。',[system('合同金额（元）',f.amount),system('订单总额（元）',f.orderTotal)]),
+        make(12,'收款方一致','付款流水','转人工复核',null,null,'所有有效付款流水逐笔检查，收款方主体全称须与合同乙方完全一致','当前示例未提供有效付款流水，无法核对收款方。','请补充有效付款流水及合同关联；如涉及代收，由人工核验证明有效性。',[system('付款流水','未提供')]),
+        make(13,'付款方一致','付款流水','转人工复核',null,null,'所有有效付款流水逐笔检查，付款方主体全称须与合同甲方完全一致','当前示例未提供有效付款流水，无法核对付款方。','请补充有效付款流水；如涉及代付，由人工核验证明有效性。',[system('付款流水','未提供')]),complete(14),clear(15),
+        make(16,'合同类型一致','合同类型','转人工复核',f.contractType,'产品合同（合成示例）','系统合同类型与附件合同类型一致，区分产品合同和预存合同','系统合同类型未填写，无法与合成合同示例比较。','请核实并补全系统合同类型。',[system('合同类型',f.contractType),attachment(1,'合同类型：产品合同（合成示例）')])];
+      summary=coverageStatus==='不通过'?`合同金额未覆盖订单，差额${gap.toFixed(2)}元；付款流水及合同类型需人工复核。`:'请结合金额覆盖、付款流水及合同类型逐项核验。';
+    }
+    return {document_id:record.id,revision:revisionFor(record),state:'completed',reviewed_at:new Date().toISOString(),rule_version:'V1.0',skill_version:'1.0.1',review_scope:'full',coverage_complete:project,summary,checks,issues:project?[]:['付款流水未提供，流水核验范围尚未覆盖。'],demo:true};
+  }
+  root.ContractReviewDemo={revisionFor,createResult};
+})(typeof window==='undefined'?globalThis:window);
+
+</script><script>
+/* Contract forms inside the existing Office > Approval workflow. Demo data only. */
+(function(global){
+  'use strict';
+  global.ContractApprovalDemo={createRecords(){return [
+    {id:'contract-training',contractKind:'training',documentType:'培训合同上传申请单',number:'20251216174521236342',title:'吴极客（B04141）的培训合同上传申请',person:'吴极客',employeeNo:'B04141',department:'博商深圳/博商科技/质量部',created:'2025-12-16 17:45:21',date:'2025-12-16 17:45:21',status:'待审批',statusTime:'2025-12-16 17:45:23',approver:'超级管理员(B00000)',mine:true,cc:false,tags:[],reason:'',history:[],form:{orderNumber:'BS2512161723548078',amount:'100',contractType:'--',customerNumber:'C2025083128078',customerName:'产品课程子订单销售额交付',orderCreated:'2025-12-16 17:23:18',product:'教务绩效-新测试产品(BSPD20250513001)',students:'1',orderTotal:'999.00',partyA:'青海键硕生物科技有限公司-B20250800002381',partyB:'深圳市博商管理科学研究院股份有限公司',remark:'',fileName:'25449165865000007998-电子发票.pdf'}},
+    {id:'contract-project',contractKind:'project',documentType:'（项目合同）合同录入申请',number:'20250903104448032224',title:'项目合同申请单',person:'肖易成',employeeNo:'',department:'博商集团/博商集团',created:'2025-09-03 10:44:48',date:'2025-09-03 10:44:48',status:'审批中',statusTime:'2025-09-03 11:42:00',approver:'吴极客(B04141)',mine:true,cc:false,tags:[],reason:'请审批此页信息是否与合同文件数据一致，并批复是否准许录入系统。',history:[],form:{contractNumber:'ZX202508251420518025',contractName:'tob项目需求测试合同41阿斯蒂芬121',customer:'xyc1',partyA:'天津南开私营一口式二测试公司',partyB:'深圳市博商管理科学研究院股份有限公司',service:'咨询',deliveryStart:'2025-08-01',deliveryEnd:'2025-08-31',customerManager:'肖易成',userManager:'肖易成',signed:'2025-08-25',amount:'2000',installment:'否',remark:'1123123',deliveryOwner:'',fileName:'20250903001',fileType:'jpg',fileSize:'0.01MB'}}
+  ];}};
+
+  global.createContractApprovalPage=function({esc,record,getId,render,close,drawer,closeDrawer,notify}){
+    const states=new Map();
+    function stateFor(id){if(!states.has(id))states.set(id,{section:'form',reviewState:'completed',reviewView:{}});return states.get(id);}
+    const reports=new Map();
+    function reviewData(r){
+      if(!reports.has(r.id))reports.set(r.id,global.ContractReviewDemo.createResult(r));
+      const original=reports.get(r.id),s=stateFor(r.id),revision=global.ContractReviewDemo.revisionFor(r);
+      const result=s.reviewState==='completed'||s.reviewState==='stale'?original:{...original,state:s.reviewState,checks:[],summary:'',error:'审单服务暂时不可用，本次未生成有效结果。'};
+      return {result,currentRevision:s.reviewState==='stale'?revision+'-变更演示':revision};
+    }
+    function sync(){
+      const r=record(getId());if(!r?.contractKind)return;
+      const tools=document.getElementById('contract-ai-tools'),s=stateFor(r.id);
+      if(tools){tools.hidden=false;document.getElementById('contract-ai-state').value=s.reviewState;}
+      const element=document.querySelector('erp-ai-review');if(!element)return;
+      const data=reviewData(r);
+      element.configure({placement:'history',documentId:r.id,documentNumber:r.number,title:r.title,...data,viewState:s.reviewView,isEvidenceOpen:()=>!document.getElementById('overlay').hidden,onEvidence:({check,evidence})=>{
+        drawer('核验依据',check.item,`<dl class="definition"><dt>证据来源</dt><dd>${esc(evidence.label)}</dd><dt>位置</dt><dd>${esc(evidence.locator)}</dd><dt>内容</dt><dd>${esc(evidence.excerpt)}</dd><dt>规则</dt><dd>${esc(check.id)} · ${esc(check.rule_locator)}</dd></dl>${evidence.synthetic?'<div class="drawer-callout">合成示例证据，用于演示审单结果的展示方式。未读取或验证真实附件。</div>':''}`);
+      }});
+    }
+    function setReviewState(value){
+      if(!['completed','idle','running','failed','stale'].includes(value))return;
+      stateFor(getId()).reviewState=value;render();
+    }
+    const title=r=>r.contractKind==='training'?'培训合同上传申请单详情':'（项目合同）合同录入申请详情';
+    const field=(label,value,required=false)=>`<div class="contract-field"><dt>${required?'<span class="contract-required">*</span>':''}${esc(label)}：</dt><dd>${value}</dd></div>`;
+    const value=(label,text,required=false)=>field(label,esc(text),required);
+    const topAction=(label,action,r)=>`<button type="button" class="primary" data-action="${action}" data-id="${r.id}">${label}</button>`;
+    function training(r){
+      const f=r.form;
+      return `<section class="contract-form contract-training" aria-label="培训合同表单"><div class="contract-training-meta">${value('标题',r.title)}${value('申请人',r.person)}${value('申请部门',r.department)}${value('申请时间',r.created)}</div><div class="contract-order"><div class="contract-order-summary"><label><span class="contract-required">*</span>订单编号：<input aria-label="订单编号" value="${esc(f.orderNumber)}" disabled></label><label><span class="contract-required">*</span>合同金额（元）：<input aria-label="合同金额（元）" value="${esc(f.amount)}" disabled></label><div><span class="contract-required">*</span>合同类型： <span>${esc(f.contractType)}</span></div></div><div class="contract-order-table"><table aria-label="订单信息"><tbody><tr><th scope="row">客户编号</th><td>${esc(f.customerNumber)}</td><th scope="row">客户姓名</th><td>${esc(f.customerName)}</td><th scope="row">订单创建时间</th><td>${esc(f.orderCreated)}</td></tr><tr><th scope="row">报读产品</th><td>${esc(f.product)}</td><th scope="row">合计报读人数</th><td>${esc(f.students)}</td><th scope="row">订单总额（元）</th><td>${esc(f.orderTotal)}</td></tr><tr><th scope="row">甲方</th><td>${esc(f.partyA)}</td><th scope="row">乙方</th><td>${esc(f.partyB)}</td><th aria-label="保留字段"></th><td></td></tr></tbody></table></div></div><label class="contract-remark">备注：<textarea aria-label="培训合同备注" rows="5" disabled>${esc(f.remark)}</textarea></label><div class="contract-upload"><span><span class="contract-required">*</span>上传合同：</span><span>${esc(f.fileName)}</span><button type="button" class="link" data-action="contract-file" data-id="${r.id}">查看</button></div></section>`;
+    }
+    function project(r){
+      const f=r.form;
+      return `<section class="contract-form contract-project" aria-label="项目合同表单"><dl class="contract-project-grid">${value('标题',r.title,true)}${value('申请事由',r.reason,true)}${value('申请人',r.person,true)}${value('申请人部门',r.department,true)}${value('申请时间',r.created.slice(0,10),true)}${field('合同编号',`<button type="button" class="link" data-action="contract-reference">${esc(f.contractNumber)}</button>`,true)}${value('合同名称',f.contractName,true)}${value('客户',f.customer)}${value('甲方',f.partyA,true)}${value('乙方',f.partyB,true)}${value('服务类别',f.service,true)}${value('交付开始时间',f.deliveryStart,true)}${value('交付结束时间',f.deliveryEnd)}${value('客户经理',f.customerManager,true)}${value('用户经理',f.userManager)}${value('签订日期',f.signed)}${value('合同成交金额',f.amount,true)}${value('是否分期',f.installment,true)}</dl><div class="contract-project-note"><strong>备注：</strong><p>${esc(f.remark)}</p></div><div class="contract-project-note"><strong>交付负责人（合同负责人选择）：</strong><p>${esc(f.deliveryOwner)}</p></div><section class="contract-installments" aria-label="分期信息"><h2>分期信息：</h2><div class="table-wrap"><table><thead><tr><th>期数</th><th>支付金额</th></tr></thead><tbody><tr><td colspan="2" class="contract-no-data">暂无数据</td></tr></tbody></table></div></section><section class="contract-files" aria-label="合同文件"><h2><span class="contract-required">*</span>合同文件：</h2><div class="table-wrap"><table><thead><tr><th>文件名</th><th>文件类型</th><th>文件大小(MB)</th><th>操作</th></tr></thead><tbody><tr><td><strong>${esc(f.fileName)}</strong></td><td>${esc(f.fileType)}</td><td>${esc(f.fileSize)}</td><td><button type="button" class="link" data-action="contract-file" data-id="${r.id}">↓查看</button></td></tr></tbody></table></div></section><div class="contract-project-note"><strong>项目交付资料：</strong></div></section>`;
+    }
+    function history(r){
+      const {result,currentRevision}=reviewData(r),state=global.ERPAIReview.statusOf(result,currentRevision,r.id);
+      const ready=['completed','stale'].includes(state),decision=global.ERPAIReview.aggregate(result);
+      const suggestion={'通过':'通过','不通过':'驳回','转人工复核':'复核'}[decision];
+      const time=value=>new Date(value.includes('T')?value:value.replace(' ','T')+'+08:00').getTime();
+      const displayTime=value=>value.includes('T')?new Date(value).toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}):value;
+      const events=[{time:r.created,html:`<li class="contract-record submitted"><span class="record-icon" aria-hidden="true">↑</span><div class="record-content"><time>${esc(r.created)}</time><div class="record-heading"><strong>${esc(r.person)}</strong><span>提交申请</span></div></div></li>`},...r.history.map(item=>({time:item.time,html:`<li class="contract-record"><span class="record-icon note" aria-hidden="true">●</span><div class="record-content"><time>${esc(item.time)}</time><div class="record-heading">${esc(item.text)}</div></div></li>`}))];
+      const aiEntry=`<li class="contract-record ai-record"><span class="record-icon ai" aria-hidden="true">AI</span><div class="record-content"><time>${ready?esc(displayTime(result.reviewed_at)):'尚无已完成的审单记录'}</time><div class="record-heading"><strong>AI审单助手</strong><span class="record-action">${ready?'审单完成':'审单状态'}</span><span class="record-example">示例结果</span></div><div class="record-opinion"><div class="opinion-title"><strong>审批意见</strong>${ready?`<span class="ai-suggestion ${decision==='不通过'?'fail':decision==='通过'?'pass':'manual'}">${state==='stale'?'上次':''}AI建议：${suggestion}</span>`:`<span class="ai-suggestion manual">${{idle:'未审单',running:'审单中',failed:'审单失败'}[state]}</span>`}${state==='stale'?'<span class="record-stale">资料已变更，待重新审单</span>':''}</div>${ready?`<p class="opinion-summary">${esc(result.summary)}</p>`:''}<p class="opinion-execution">仅提供审单建议，未执行审批操作。后续由审批人按职责处理。</p><erp-ai-review></erp-ai-review></div></div></li>`;
+      if(ready)events.push({time:result.reviewed_at,html:aiEntry});
+      events.sort((a,b)=>time(a.time)-time(b.time));
+      const legend=[['agree','✓','同意'],['reject','×','驳回'],['pending','•••','审批中'],['waiting','◷','未审批'],['copied','➤','抄送'],['transfer','➜','转审'],['added','＋','加签']].map(([key,icon,label])=>`<span><i class="${key}" aria-hidden="true">${icon}</i>${label}</span>`).join('');
+      return `<section class="contract-history" aria-label="合同审批记录"><div class="contract-record-legend" aria-label="审批状态图例">${legend}</div><ol class="contract-records">${events.map(item=>item.html).join('')}${ready?'':aiEntry}${['待审批','审批中'].includes(r.status)?`<li class="contract-record current"><span class="record-icon pending" aria-hidden="true">•••</span><div class="record-content"><div class="record-heading"><strong>${esc(r.approver)}</strong><span class="record-pending">${esc(r.status)}</span></div></div></li>`:''}</ol></section>`;
+    }
+    function renderPage(){
+      const r=record(getId());
+      if(!r?.contractKind)return '<section class="contract-form">未找到该申请单。<button data-action="contract-close">返回审批</button></section>';
+      const s=stateFor(r.id),canAct=['待审批','审批中'].includes(r.status)&&r.mine;
+      return `<article class="contract-approval-page" aria-label="${title(r)}"><div class="adjustment-actionbar contract-actionbar"><div>${canAct?topAction('同意','approval-agree',r)+topAction('驳回','approval-reject',r)+topAction('转审','approval-transfer',r):''}${r.contractKind==='project'?topAction('打印','contract-print',r):''}${topAction('取消','contract-close',r)}${topAction('评论','contract-comment',r)}${topAction('标签','approval-tag',r)}</div><span class="adjustment-status">${esc(r.status)} · 审批人：${esc(r.approver)}</span></div><div class="adjustment-sections contract-sections" role="tablist" aria-label="合同申请单详情分类">${[['form','表单详情'],['history','审批记录']].map(([key,label])=>`<button type="button" role="tab" aria-selected="${s.section===key}" class="${s.section===key?'active':''}" data-action="contract-section" data-section="${key}">${label}${key==='history'?'<span class="record-tab-hint">AI意见</span>':''}</button>`).join('')}</div>${s.section==='history'?history(r):r.contractKind==='training'?training(r):project(r)}</article>`;
+    }
+    function click(button){
+      const r=record(getId());
+      switch(button.dataset.action){
+        case 'contract-section':stateFor(getId()).section=button.dataset.section==='history'?'history':'form';render();break;
+        case 'contract-close':close();break;
+        case 'contract-comment':drawer('评论',r.number,'<label class="approval-dialog-field">评论内容<textarea id="contract-comment" rows="4" placeholder="请输入评论"></textarea></label>','<button class="primary" data-action="contract-save-comment">提交评论</button>');break;
+        case 'contract-save-comment':{
+          const text=document.getElementById('contract-comment').value.trim();if(!text){notify('请输入评论内容');return;}
+          r.history.push({time:new Date().toLocaleString('sv-SE'),text:'超级管理员评论：'+text});closeDrawer();render();notify('评论已保存');break;
+        }
+        case 'contract-file':drawer('附件预览',r.form.fileName,`<p>文件名：${esc(r.form.fileName)}</p><p class="muted">该示例附件暂未提供文件内容。</p>`);break;
+        case 'contract-reference':drawer('合同信息',r.form.contractNumber,`<p>合同名称：${esc(r.form.contractName)}</p><p>甲方：${esc(r.form.partyA)}</p><p>乙方：${esc(r.form.partyB)}</p><p>合同成交金额：${esc(r.form.amount)} 元</p>`);break;
+        case 'contract-print':drawer('打印预览',r.number,`<article class="approval-print-sheet"><h3>${esc(r.documentType)}</h3>${project(r)}</article>`,'<button class="primary" data-action="approval-print-confirm">打印</button>',true);break;
+      }
+    }
+    return {render:renderPage,click,sync,setReviewState,reset:()=>{states.clear();reports.clear();}};
+  };
+})(window);
+
+</script><script>
 /* Approval list prototype. Records and workflow actions are local demonstration data. */
 (function(global){
   'use strict';
-  global.createApprovalPage=function({esc,drawer,closeDrawer,notify,render,openAdjustment}){
-    const state={tab:'pending',keyword:'预算调整',time:'全部',start:'',end:'',type:'全部',overseas:'全部',invoice:'全部',tag:'全部',applicant:'',department:'',more:false,selected:new Set(),expanded:new Set(),page:1,size:20,sort:'date',descending:true};
+  global.createApprovalPage=function({esc,drawer,closeDrawer,notify,render,openAdjustment,openContract}){
+    const state={tab:'pending',keyword:'',time:'全部',start:'',end:'',type:'全部',overseas:'全部',invoice:'全部',tag:'全部',applicant:'',department:'',more:false,selected:new Set(),expanded:new Set(),page:1,size:20,sort:'date',descending:true};
     const records=[
+      ...(global.ContractApprovalDemo?.createRecords()||[]),
       {id:'adj1',number:'20260828164150628186',title:'吴极客发起的团队预算调整申请单',person:'吴极客',employeeNo:'B04141',department:'博商深圳/博商科技/质量部',created:'2026-08-28 16:41:42',date:'2026-08-28 16:41:50',status:'待审批',statusTime:'2026-08-28 16:41:51',approver:'超级管理员(B00000)',mine:true,cc:false,tags:[],reason:'根据秋季课程及招生计划调整9—11月预算：增加宣传投放、异地课程差旅、招生活动及讲师课酬；办公设备采购延后，释放部分办公预算。各科目具体调整原因见下方明细。',history:[]},
       {id:'adj2',number:'20260825101530628152',title:'张敏发起的团队预算调整申请单',person:'张敏',employeeNo:'B04231',department:'博商深圳/运营部',created:'2026-08-25 10:15:20',date:'2026-08-25 10:15:30',status:'已同意',statusTime:'2026-08-25 11:08:16',approver:'超级管理员(B00000)',mine:true,cc:false,tags:['合适的'],reason:'根据业务排期调整预算分配。',history:[{time:'2026-08-25 11:08:16',text:'超级管理员同意申请'}]},
       {id:'adj3',number:'20260827143020628174',title:'李倩发起的团队预算调整申请单',person:'李倩',employeeNo:'B03618',department:'博商深圳/财务部',created:'2026-08-27 14:30:12',date:'2026-08-27 14:30:20',status:'待审批',statusTime:'2026-08-27 14:30:21',approver:'陈杰(B02847)',mine:false,cc:true,tags:[],reason:'补充团队预算调整说明。',history:[]}
     ];
     const initialState=structuredClone(state),initialRecords=structuredClone(records);
     const find=id=>records.find(r=>r.id===id);
+    const isPending=r=>['待审批','审批中'].includes(r.status);
+    const documentType=r=>r.documentType||'团队预算调整申请单';
     const now=()=>new Date().toLocaleString('sv-SE');
     function filtered(){
-      return records.filter(r=>(state.tab==='pending'?r.mine&&r.status==='待审批':state.tab==='processed'?r.mine&&r.status!=='待审批':state.tab==='copied'?r.cc:r.status==='待审批')&&(!state.keyword||`${r.number}${r.title}团队预算调整申请单`.includes(state.keyword))&&(!state.start||r.date.slice(0,10)>=state.start)&&(!state.end||r.date.slice(0,10)<=state.end)&&state.type==='全部'&&state.overseas!=='是'&&state.invoice!=='是'&&(state.tag==='全部'||r.tags.includes(state.tag))&&(!state.applicant||`${r.person}${r.employeeNo}`.includes(state.applicant))&&(!state.department||r.department.includes(state.department))).sort((a,b)=>(state.descending?-1:1)*(a[state.sort]||'').localeCompare(b[state.sort]||''));
+      return records.filter(r=>(state.tab==='pending'?r.mine&&isPending(r):state.tab==='processed'?r.mine&&!isPending(r):state.tab==='copied'?r.cc:isPending(r))&&(!state.keyword||`${r.number}${r.title}${documentType(r)}`.includes(state.keyword))&&(!state.start||r.date.slice(0,10)>=state.start)&&(!state.end||r.date.slice(0,10)<=state.end)&&(state.type==='全部'||state.type===documentType(r))&&state.overseas!=='是'&&state.invoice!=='是'&&(state.tag==='全部'||r.tags.includes(state.tag))&&(!state.applicant||`${r.person}${r.employeeNo}`.includes(state.applicant))&&(!state.department||r.department.includes(state.department))).sort((a,b)=>(state.descending?-1:1)*(a[state.sort]||'').localeCompare(b[state.sort]||''));
     }
     const choices=(key,items)=>items.map(label=>`<button type="button" class="approval-choice ${state[key]===label?'active':''}" data-action="approval-filter" data-key="${key}" data-value="${esc(label)}">${esc(label)}</button>`).join('');
     const action=(label,kind,r)=>`<button type="button" data-action="approval-${kind}" data-id="${r.id}">${label}</button>`;
     function row(r){
-      const canAct=r.status==='待审批'&&r.mine;
-      return `<tr><td><input type="checkbox" data-approval-check="${r.id}" aria-label="选择单据${r.number}" ${state.selected.has(r.id)?'checked':''}></td><td><div class="approval-row-actions">${action('详情','detail',r)}${action('日志','log',r)}${canAct?action('同意','agree',r)+action('驳回','reject',r)+action('转审','transfer',r)+action('加签','countersign',r):''}${action('标签','tag',r)}</div></td><td>${r.number}</td><td>${action(esc(r.title),'detail',r)}</td><td>--</td><td>--</td><td>${r.date}</td><td>${esc(r.person)}</td><td>${esc(r.department)}</td><td></td><td><div class="approval-content">标题：${esc(r.title)}<br>申请时间：${r.created}${state.expanded.has(r.id)?`<br>申请人：${esc(r.person)}（${r.employeeNo}）<br>调整说明：${esc(r.reason)}`:''}<button type="button" class="approval-content-toggle" data-action="approval-expand" data-id="${r.id}" aria-label="${state.expanded.has(r.id)?'收起':'展开'}申请内容" aria-expanded="${state.expanded.has(r.id)}">${state.expanded.has(r.id)?'⌃':'⌄'}</button></div></td><td>--</td><td>--</td><td>团队预算调整申请单</td><td>${esc(r.status)}</td><td>${r.statusTime}</td><td>--</td><td>${esc(r.approver)}</td><td>${esc(r.tags.join('、'))}</td></tr>`;
+      const canAct=isPending(r)&&r.mine;
+      return `<tr><td><input type="checkbox" data-approval-check="${r.id}" aria-label="选择单据${r.number}" ${state.selected.has(r.id)?'checked':''}></td><td><div class="approval-row-actions">${action('详情','detail',r)}${action('日志','log',r)}${canAct?action('同意','agree',r)+action('驳回','reject',r)+action('转审','transfer',r)+action('加签','countersign',r):''}${action('标签','tag',r)}</div></td><td>${r.number}</td><td>${action(esc(r.title),'detail',r)}</td><td>--</td><td>--</td><td>${r.date}</td><td>${esc(r.person)}</td><td>${esc(r.department)}</td><td></td><td><div class="approval-content">标题：${esc(r.title)}<br>申请时间：${r.created}${state.expanded.has(r.id)?`<br>申请人：${esc(r.person)}（${r.employeeNo}）<br>调整说明：${esc(r.reason)}`:''}<button type="button" class="approval-content-toggle" data-action="approval-expand" data-id="${r.id}" aria-label="${state.expanded.has(r.id)?'收起':'展开'}申请内容" aria-expanded="${state.expanded.has(r.id)}">${state.expanded.has(r.id)?'⌃':'⌄'}</button></div></td><td>--</td><td>--</td><td>${esc(documentType(r))}</td><td><span class="approval-status ${isPending(r)?'pending':''}">${esc(r.status)}</span></td><td>${r.statusTime}</td><td>--</td><td>${esc(r.approver)}</td><td>${esc(r.tags.join('、'))}</td></tr>`;
     }
     function renderPage(){
       const rows=filtered(),pages=Math.max(1,Math.ceil(rows.length/state.size));state.page=Math.min(state.page,pages);
       const shown=rows.slice((state.page-1)*state.size,state.page*state.size),checked=shown.length>0&&shown.every(r=>state.selected.has(r.id));
-      return `<section class="approval-page" aria-label="审批"><div class="approval-toolbar"><div class="approval-tabs" role="tablist" aria-label="审批申请单分类">${[['pending','待审批申请单'],['processed','已审批申请单'],['copied','抄送我的申请单'],['all','全部待审批申请单']].map(([id,label])=>`<button role="tab" aria-selected="${state.tab===id}" class="${state.tab===id?'active':''}" data-action="approval-tab" data-tab="${id}">${label}</button>`).join('')}</div><div class="approval-search"><div><input id="approval-search" aria-label="搜索单号或标题" value="${esc(state.keyword)}" placeholder="单号／标题"><button data-action="approval-query" aria-label="搜索">⌕</button></div><button class="approval-red" data-action="approval-more" aria-expanded="${state.more}">更多☰</button></div></div><div class="approval-filters"><div class="approval-filter-row"><strong>创建时间：</strong><div class="approval-filter-options">${choices('time',['全部','昨天','今天','本周','上周','本月','上月','本季度','上季度','本年','去年'])}<label class="approval-date"><input type="date" id="approval-start" aria-label="创建开始日期" value="${state.start}"></label><span>到</span><label class="approval-date"><input type="date" id="approval-end" aria-label="创建结束日期" value="${state.end}"></label><button class="approval-red" data-action="approval-query">查询</button></div></div><div class="approval-filter-row"><strong>单据类型：</strong><div class="approval-filter-options">${choices('type',['全部','报销单类型','售后单类型'])}</div></div><div class="approval-filter-row"><strong>是否涉及海外：</strong><div class="approval-filter-options">${choices('overseas',['全部','是','否'])}</div></div><div class="approval-filter-row"><strong>是否有发票：</strong><div class="approval-filter-options">${choices('invoice',['全部','是','否'])}</div></div><div class="approval-filter-row"><strong>标　签：</strong><div class="approval-filter-options">${choices('tag',['全部','3333','合适的','11112312'])}</div></div>${state.more?`<div class="approval-filter-row approval-more-row"><strong>更多条件：</strong><div class="approval-filter-options"><label>申请人 <input id="approval-applicant" value="${esc(state.applicant)}" placeholder="姓名／工号"></label><label>申请部门 <input id="approval-department" value="${esc(state.department)}" placeholder="部门名称"></label><button class="approval-red" data-action="approval-query">查询</button><button data-action="approval-reset">重置</button></div></div>`:''}</div><div class="approval-bulk"><button data-action="approval-print" ${state.selected.size?'':'disabled'}>批量打印</button><span>（当前已选${state.selected.size}条，最多可选30条）</span></div><div class="table-wrap approval-table-wrap"><table class="approval-table"><thead><tr><th><input type="checkbox" id="approval-check-all" aria-label="全选当前页申请单" ${checked?'checked':''}></th><th>操作</th><th>单号</th><th>标题</th><th>是否有发票</th><th>是否涉及海外</th><th><button data-action="approval-sort" data-key="date">申请时间${state.sort==='date'?(state.descending?'⌄':'⌃'):''}</button></th><th><button data-action="approval-sort" data-key="person">申请人${state.sort==='person'?(state.descending?'⌄':'⌃'):''}</button></th><th>申请部门</th><th>付款主体</th><th>内容</th><th>金额(人民币)</th><th>金额(外币)</th><th>单据类型</th><th>状态</th><th>状态时间</th><th>失败原因</th><th>审批人</th><th>流程标签</th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table></div>${rows.length?'':'<div class="approval-empty">暂无符合条件的申请单</div>'}<div class="approval-pagination"><button data-action="approval-page" data-page="1" ${state.page===1?'disabled':''}>首页</button><button data-action="approval-page" data-page="${state.page-1}" ${state.page===1?'disabled':''}>前一页</button><button class="current" aria-current="page">${state.page}</button><button data-action="approval-page" data-page="${state.page+1}" ${state.page>=pages?'disabled':''}>下一页</button><button data-action="approval-page" data-page="${pages}" ${state.page>=pages?'disabled':''}>尾页</button><select id="approval-page-size" aria-label="每页条数">${[20,30,50].map(n=>`<option ${n===state.size?'selected':''}>${n}</option>`).join('')}</select><span>条/每页　第</span><input id="approval-page-number" aria-label="跳转页码" type="number" min="1" max="${pages}" value="${state.page}"><span>页　总共 ${rows.length} 条</span></div></section>`;
+      return `<section class="approval-page" aria-label="审批"><div class="approval-toolbar"><div class="approval-tabs" role="tablist" aria-label="审批申请单分类">${[['pending','待审批申请单'],['processed','已审批申请单'],['copied','抄送我的申请单'],['all','全部待审批申请单']].map(([id,label])=>`<button role="tab" aria-selected="${state.tab===id}" class="${state.tab===id?'active':''}" data-action="approval-tab" data-tab="${id}">${label}</button>`).join('')}</div><div class="approval-search"><div><input id="approval-search" aria-label="搜索单号或标题" value="${esc(state.keyword)}" placeholder="单号／标题"><button data-action="approval-query" aria-label="搜索">⌕</button></div><button class="approval-red" data-action="approval-more" aria-expanded="${state.more}">更多☰</button></div></div><div class="approval-filters"><div class="approval-filter-row"><strong>创建时间：</strong><div class="approval-filter-options">${choices('time',['全部','昨天','今天','本周','上周','本月','上月','本季度','上季度','本年','去年'])}<label class="approval-date"><input type="date" id="approval-start" aria-label="创建开始日期" value="${state.start}"></label><span>到</span><label class="approval-date"><input type="date" id="approval-end" aria-label="创建结束日期" value="${state.end}"></label><button class="approval-red" data-action="approval-query">查询</button></div></div><div class="approval-filter-row"><strong>单据类型：</strong><div class="approval-filter-options">${choices('type',['全部','报销单类型','售后单类型','培训合同上传申请单','（项目合同）合同录入申请'])}</div></div><div class="approval-filter-row"><strong>是否涉及海外：</strong><div class="approval-filter-options">${choices('overseas',['全部','是','否'])}</div></div><div class="approval-filter-row"><strong>是否有发票：</strong><div class="approval-filter-options">${choices('invoice',['全部','是','否'])}</div></div><div class="approval-filter-row"><strong>标　签：</strong><div class="approval-filter-options">${choices('tag',['全部','3333','合适的','11112312'])}</div></div>${state.more?`<div class="approval-filter-row approval-more-row"><strong>更多条件：</strong><div class="approval-filter-options"><label>申请人 <input id="approval-applicant" value="${esc(state.applicant)}" placeholder="姓名／工号"></label><label>申请部门 <input id="approval-department" value="${esc(state.department)}" placeholder="部门名称"></label><button class="approval-red" data-action="approval-query">查询</button><button data-action="approval-reset">重置</button></div></div>`:''}</div><div class="approval-bulk"><button data-action="approval-print" ${state.selected.size?'':'disabled'}>批量打印</button><span>（当前已选${state.selected.size}条，最多可选30条）</span></div><div class="table-wrap approval-table-wrap"><table class="approval-table"><thead><tr><th><input type="checkbox" id="approval-check-all" aria-label="全选当前页申请单" ${checked?'checked':''}></th><th>操作</th><th>单号</th><th>标题</th><th>是否有发票</th><th>是否涉及海外</th><th><button data-action="approval-sort" data-key="date">申请时间${state.sort==='date'?(state.descending?'⌄':'⌃'):''}</button></th><th><button data-action="approval-sort" data-key="person">申请人${state.sort==='person'?(state.descending?'⌄':'⌃'):''}</button></th><th>申请部门</th><th>付款主体</th><th>内容</th><th>金额(人民币)</th><th>金额(外币)</th><th>单据类型</th><th>状态</th><th>状态时间</th><th>失败原因</th><th>审批人</th><th>流程标签</th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table></div>${rows.length?'':'<div class="approval-empty">暂无符合条件的申请单</div>'}<div class="approval-pagination"><button data-action="approval-page" data-page="1" ${state.page===1?'disabled':''}>首页</button><button data-action="approval-page" data-page="${state.page-1}" ${state.page===1?'disabled':''}>前一页</button><button class="current" aria-current="page">${state.page}</button><button data-action="approval-page" data-page="${state.page+1}" ${state.page>=pages?'disabled':''}>下一页</button><button data-action="approval-page" data-page="${pages}" ${state.page>=pages?'disabled':''}>尾页</button><select id="approval-page-size" aria-label="每页条数">${[20,30,50].map(n=>`<option ${n===state.size?'selected':''}>${n}</option>`).join('')}</select><span>条/每页　第</span><input id="approval-page-number" aria-label="跳转页码" type="number" min="1" max="${pages}" value="${state.page}"><span>页　总共 ${rows.length} 条</span></div></section>`;
     }
-    function detail(r){openAdjustment(r.id);}
+    function detail(r){if(r.contractKind)openContract(r.id);else openAdjustment(r.id);}
     function readQuery(){
       state.keyword=$value('approval-search',state.keyword);state.start=$value('approval-start',state.start);state.end=$value('approval-end',state.end);state.applicant=$value('approval-applicant',state.applicant);state.department=$value('approval-department',state.department);
       if(state.start&&state.end&&state.start>state.end){notify('开始日期不能晚于结束日期');return;}state.selected.clear();state.page=1;render();
@@ -826,21 +1134,21 @@ for(const mark of window.BudgetIterationMarks.marks){
         case 'approval-query':readQuery();break;
         case 'approval-more':state.keyword=$value('approval-search',state.keyword);state.more=!state.more;render();break;
         case 'approval-filter':state[button.dataset.key]=button.dataset.value;if(button.dataset.key==='time')[state.start,state.end]=dateRange(state.time);state.selected.clear();state.page=1;render();break;
-        case 'approval-reset':Object.assign(state,{keyword:'预算调整',time:'全部',start:'',end:'',type:'全部',overseas:'全部',invoice:'全部',tag:'全部',applicant:'',department:'',page:1});state.selected.clear();render();break;
+        case 'approval-reset':Object.assign(state,{keyword:'',time:'全部',start:'',end:'',type:'全部',overseas:'全部',invoice:'全部',tag:'全部',applicant:'',department:'',page:1});state.selected.clear();render();break;
         case 'approval-page':state.page=Number(button.dataset.page);render();break;
         case 'approval-sort':state.descending=state.sort===button.dataset.key?!state.descending:true;state.sort=button.dataset.key;render();break;
         case 'approval-detail':if(r)detail(r);break;
         case 'approval-expand':if(r){state.expanded.has(r.id)?state.expanded.delete(r.id):state.expanded.add(r.id);render();}break;
-        case 'approval-log':if(r)drawer('审批日志',r.number,`<div class="timeline"><div>申请人提交<p>${r.date} · ${esc(r.person)}</p></div>${r.history.map(h=>`<div>${esc(h.text)}<p>${h.time}</p></div>`).join('')}${r.status==='待审批'?`<div>待审批<p>${esc(r.approver)}</p></div>`:''}</div>`);break;
+        case 'approval-log':if(r)drawer('审批日志',r.number,`<div class="timeline"><div>申请人提交<p>${r.date} · ${esc(r.person)}</p></div>${r.history.map(h=>`<div>${esc(h.text)}<p>${h.time}</p></div>`).join('')}${isPending(r)?`<div>待审批<p>${esc(r.approver)}</p></div>`:''}</div>`);break;
         case 'approval-agree':case 'approval-reject':case 'approval-transfer':case 'approval-countersign':case 'approval-tag':
           if(!r)return;
-          if(action!=='approval-tag'&&(r.status!=='待审批'||!r.mine)){notify('该申请单当前无需您审批');return;}
+          if(action!=='approval-tag'&&(!isPending(r)||!r.mine)){notify('该申请单当前无需您审批');return;}
           {const kind=action.slice(9),label={agree:'同意',reject:'驳回',transfer:'转审',countersign:'加签',tag:'标签'}[kind];drawer(`${label}申请单`,r.number,kind==='tag'?`<label class="approval-dialog-field">流程标签<input id="approval-action-value" value="${esc(r.tags.join('、'))}" placeholder="多个标签以顿号分隔"></label>`:['transfer','countersign'].includes(kind)?'<label class="approval-dialog-field">处理人<select id="approval-action-value"><option>李倩(B03618)</option><option>陈杰(B02847)</option><option>张敏(B04231)</option></select></label>':`<label class="approval-dialog-field">审批意见${kind==='reject'?'（必填）':''}<textarea id="approval-action-value" rows="4" placeholder="请输入审批意见"></textarea></label>`,`<button class="primary" data-action="approval-confirm" data-id="${r.id}" data-kind="${kind}">确认${label}</button>`);}break;
         case 'approval-confirm':{
           if(!r)return;const kind=button.dataset.kind,value=$value('approval-action-value','');if(kind==='reject'&&!value){notify('请填写驳回意见');return;}
-          if(kind==='tag')r.tags=value.split(/[、,，]/).map(s=>s.trim()).filter(Boolean);else{if(r.status!=='待审批'){notify('该申请单已处理');return;}r.statusTime=now();if(kind==='agree'||kind==='reject')r.status=kind==='agree'?'已同意':'已驳回';if(kind==='transfer'){r.approver=value;r.mine=false;}if(kind==='countersign')r.approver+='、'+value;r.history.push({time:r.statusTime,text:{agree:'超级管理员同意申请',reject:'超级管理员驳回申请',transfer:'转审至',countersign:'加签审批人'}[kind]+(value?'：'+value:'')});}state.selected.delete(r.id);closeDrawer();render();notify('操作已在原型中更新');break;
+          if(kind==='tag')r.tags=value.split(/[、,，]/).map(s=>s.trim()).filter(Boolean);else{if(!isPending(r)){notify('该申请单已处理');return;}r.statusTime=now();if(kind==='agree'||kind==='reject')r.status=kind==='agree'?'已同意':'已驳回';if(kind==='transfer'){r.approver=value;r.mine=false;}if(kind==='countersign')r.approver+='、'+value;r.history.push({time:r.statusTime,text:{agree:'超级管理员同意申请',reject:'超级管理员驳回申请',transfer:'转审至',countersign:'加签审批人'}[kind]+(value?'：'+value:'')});}state.selected.delete(r.id);closeDrawer();render();notify('操作已在原型中更新');break;
         }
-        case 'approval-print':{const selected=records.filter(r=>state.selected.has(r.id));if(!selected.length)return;drawer('批量打印预览',`已选 ${selected.length} 条申请单`,selected.map(r=>`<article class="approval-print-sheet"><h3>团队预算调整申请单</h3><p>${r.number}</p><p>${esc(r.title)}</p><p>申请人：${esc(r.person)}（${r.employeeNo}）</p><p>申请部门：${esc(r.department)}</p><p>申请时间：${r.date}</p><p>状态：${r.status}</p></article>`).join(''),'<button class="primary" data-action="approval-print-confirm">打印</button>',true);break;}
+        case 'approval-print':{const selected=records.filter(r=>state.selected.has(r.id));if(!selected.length)return;drawer('批量打印预览',`已选 ${selected.length} 条申请单`,selected.map(r=>`<article class="approval-print-sheet"><h3>${esc(documentType(r))}</h3><p>${r.number}</p><p>${esc(r.title)}</p><p>申请人：${esc(r.person)}（${r.employeeNo}）</p><p>申请部门：${esc(r.department)}</p><p>申请时间：${r.date}</p><p>状态：${r.status}</p></article>`).join(''),'<button class="primary" data-action="approval-print-confirm">打印</button>',true);break;}
         case 'approval-print-confirm':global.print();break;
       }
     }
@@ -1028,8 +1336,8 @@ for(const mark of window.BudgetIterationMarks.marks){
 const M=window.BudgetModel, $=s=>document.querySelector(s), money=v=>Number(v).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let latest=M.createData(), view=structuredClone(latest), toastTimer;
-const S={page:['overview','execute','budget','actual','frozen','import','rules','approval','adjustment','application','request','reimbursement','empty'].includes(location.hash.slice(1))?location.hash.slice(1):'execute',team:'t1',approvalId:'adj1',month:'2026-10',mode:'monthly',annualMetric:'actual',collapsed:new Set(),search:'',overviewSearch:'',overviewTeam:'',onlyFrozen:false,pending:'',refreshFail:false,empty:false,denied:false,ctx:null,history:[],filter:{origin:'',source:'',subject:'',month:'',keyword:'',status:'',person:''},pageNo:1,sortDesc:true,editing:{},dirty:false};
-const titles={overview:'财务预算概览',execute:'团队预算执行',budget:'团队预算编制',actual:'实际使用明细',frozen:'在途冻结明细',import:'实际值导入',rules:'预算管控规则',approval:'审批',adjustment:'团队预算调整申请单详情',application:'申请',request:'申请团队预算调整申请单',reimbursement:'报销申请审批详情'};
+const S={page:['overview','execute','budget','actual','frozen','import','rules','approval','adjustment','contract','application','request','reimbursement','empty'].includes(location.hash.slice(1))?location.hash.slice(1):'execute',team:'t1',approvalId:'adj1',month:'2026-10',mode:'monthly',annualMetric:'actual',collapsed:new Set(),search:'',overviewSearch:'',overviewTeam:'',onlyFrozen:false,pending:'',refreshFail:false,empty:false,denied:false,ctx:null,history:[],filter:{origin:'',source:'',subject:'',month:'',keyword:'',status:'',person:''},pageNo:1,sortDesc:true,editing:{},dirty:false};
+const titles={overview:'财务预算概览',execute:'团队预算执行',budget:'团队预算编制',actual:'实际使用明细',frozen:'在途冻结明细',import:'实际值导入',rules:'预算管控规则',approval:'审批',adjustment:'团队预算调整申请单详情',contract:'合同申请单详情',application:'申请',request:'申请团队预算调整申请单',reimbursement:'报销申请审批详情'};
 const team=()=>M.teams.find(t=>t.id===S.team), groupRule=g=>view.ruleOverrides[g.id]||g.rule;
 const link=(text,action,attrs='',cls='')=>`<button type="button" class="link ${cls}" data-action="${action}" ${attrs}>${text}</button>`;
 const options=(items,value)=>items.map(([v,t])=>`<option value="${esc(v)}" ${v===value?'selected':''}>${esc(t)}</option>`).join('');
@@ -1038,10 +1346,17 @@ function notify(text){$('#toast').textContent=text;$('#toast').hidden=false;clea
 const workspaceKeys=['page','approvalId','team','month','mode','annualMetric','collapsed','search','ctx','history','filter','pageNo','sortDesc','editing','dirty'];
 function captureWorkspace(){return structuredClone(Object.fromEntries(workspaceKeys.map(k=>[k,S[k]])));}
 function freshWorkspace(page,teamId=S.team){return {page,team:teamId,approvalId:'adj1',month:'2026-10',mode:'monthly',annualMetric:'actual',collapsed:new Set(),search:'',ctx:null,history:[],filter:{origin:'',source:'',subject:'',month:'',keyword:'',status:'',person:''},pageNo:1,sortDesc:true,editing:{},dirty:false};}
-function workspaceKey(page,teamId){return page==='adjustment'?`adjustment-${S.approvalId}`:['budget','request'].includes(page)?`${page}-${teamId}`:page;}
+function workspaceKey(page,teamId){return ['adjustment','contract'].includes(page)?`${page}-${S.approvalId}`:['budget','request'].includes(page)?`${page}-${teamId}`:page;}
 function openAdjustment(id){
   const key=`adjustment-${id}`;
   if(!workspace.tabs.some(t=>t.key===key))workspace.tabs.push({key,page:'adjustment',team:S.team,state:{...freshWorkspace('adjustment'),approvalId:id},scroll:0});
+  activateWorkspace(key);
+}
+function openContract(id){
+  const key=`contract-${id}`,returnKey=workspace.active;
+  let tab=workspace.tabs.find(t=>t.key===key);
+  if(!tab){tab={key,page:'contract',team:S.team,state:{...freshWorkspace('contract'),approvalId:id},scroll:0};workspace.tabs.push(tab);}
+  if(returnKey!==key)tab.returnKey=returnKey;
   activateWorkspace(key);
 }
 function openReimbursement(){
@@ -1078,7 +1393,7 @@ function closeWorkspace(key,discard=false){
   const wasActive=workspace.active===key;workspace.tabs.splice(index,1);closeDrawer();
   if(wasActive){const next=workspace.tabs.find(t=>t.key===tab.returnKey)||workspace.tabs[Math.max(0,index-1)];workspace.active=next?.key||null;Object.assign(S,next?structuredClone(next.state):freshWorkspace('empty',S.team));history.replaceState(null,'',`#${S.page}`);render();window.scrollTo(0,next?.scroll||0);}else render();
 }
-function workspaceLabel(t){return t.page==='overview'?'财务预算':t.page==='execute'?'预算执行':t.page==='budget'?`年度预算 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='request'?`调整申请 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='adjustment'?`预算调整 · ${approvalUI.record(t.state.approvalId)?.person||''}`:titles[t.page];}
+function workspaceLabel(t){return t.page==='overview'?'财务预算':t.page==='execute'?'预算执行':t.page==='budget'?`年度预算 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='request'?`调整申请 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='contract'?(approvalUI.record(t.state.approvalId)?.contractKind==='training'?'培训合同上传申请单详情':'（项目合同）合同录入申请详情'):t.page==='adjustment'?`预算调整 · ${approvalUI.record(t.state.approvalId)?.person||''}`:titles[t.page];}
 function renderWorkspace(){
   $('.workspace-tabs').innerHTML=workspace.tabs.map(t=>{
     const label=workspaceLabel(t);
@@ -1090,7 +1405,7 @@ function renderWorkspace(){
 function erpSnapshot(){
   return {active:workspace.active,tabs:workspace.tabs.map(t=>{
     const page=t.key===workspace.active?S.page:t.state.page;
-    const nav=['request','application'].includes(page)?'application':['approval','adjustment'].includes(page)?'approval':page==='rules'?'rules':'overview';
+    const nav=['request','application'].includes(page)?'application':['approval','adjustment','contract'].includes(page)?'approval':page==='rules'?'rules':'overview';
     const label=workspaceLabel(t);
     return {key:t.key,label,nav,dirty:t.key===workspace.active?S.dirty:t.state.dirty};
   })};
@@ -1202,21 +1517,24 @@ function renderImport(){
   return header('实际值导入','财务预算 / 批量操作 / 导入实际 · 复用已有导入功能',true)+`<div class="panel"><div class="import-hero"><div><h2>实际数据批量导入</h2><p class="notice-text">通过已有入口导入系统外实际金额，按团队、预算科目及归属月归集。</p></div><span class="tag">既有功能示意</span></div><div class="upload-box">已有实际值导入流程<br><span class="batch-note">本原型不提交文件，不修改真实数据</span></div></div><div class="panel"><div class="section-heading"><h2>导入记录 · ${team().name}</h2></div><div class="table-wrap"><table><thead><tr><th>导入批次</th><th>归属月份</th><th>导入人</th><th>导入时间</th><th>导入明细数</th><th class="right">导入金额</th><th>操作</th></tr></thead><tbody>${batches.map(b=>`<tr><td>${b.number}</td><td>${b.month}</td><td>${esc(M.importerLabel(b))}</td><td>${b.imported}</td><td>${b.count}</td><td class="right money">${money(b.total)}</td><td>${link('查看导入实际','import-actual',`data-month="${b.month}"`)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function renderRules(){return header('预算管控规则','复用现有配置 · 当前展示生效规则，不在执行页面编辑')+`<div class="rule-grid">${M.groups.filter(g=>!g.income).map(g=>`<div class="rule-card"><span class="tag">${groupRule(g)[0]==='1'?'一级科目管控':'二级科目管控'}</span><h2>${g.name}</h2><div>${M.ruleNames[groupRule(g)]}</div><p>管控科目：${groupRule(g)[0]==='1'?g.name:g.children.map(c=>c.name).join('、')}<br>期间范围：${groupRule(g)[1]==='c'?'财年起始月至预算归属月':'仅预算归属月'}<br>${groupRule(g)[0]==='1'?'下属科目共享一级额度，不重复累计。':'各二级科目独立计算可用额度。'}</p>${link('查看执行','nav',`data-page="execute"`)}</div>`).join('')}</div><div class="mapping">原型演示：使用顶部“行政办公管控方式变更”场景切换四种规则。触发后先提示变化，刷新才应用新规则及重算结果。</div>`;}
-const approvalUI=window.createApprovalPage({esc,drawer,closeDrawer,notify,render,openAdjustment});
+const approvalUI=window.createApprovalPage({esc,drawer,closeDrawer,notify,render,openAdjustment,openContract});
 const applicationUI=window.createApplicationPage({esc,money,model:M,getData:()=>latest,getTeam:()=>S.team,render,dirty:value=>{S.dirty=value;renderWorkspace();},openRequest:id=>openWorkspace('request',id),openAdjustment,submitRecord:record=>approvalUI.add(record),close:()=>closeWorkspace(workspace.active),drawer,confirmDialog,closeDrawer,notify});
 const adjustmentUI=window.createAdjustmentPage({esc,money,model:M,record:id=>approvalUI.record(id),getId:()=>S.approvalId,render,close:()=>closeWorkspace(workspace.active),drawer,closeDrawer,notify});
+const contractUI=window.createContractApprovalPage({esc,record:id=>approvalUI.record(id),getId:()=>S.approvalId,render,close:()=>closeWorkspace(workspace.active),drawer,closeDrawer,notify});
 function renderSidebar(page=S.page){
-  const office=['approval','application','request','adjustment'].includes(page),active=page==='request'?'application':page==='adjustment'?'approval':['execute','budget','actual','frozen','import','reimbursement'].includes(page)?'overview':page;
+  const office=['approval','application','request','adjustment','contract'].includes(page),active=page==='request'?'application':['adjustment','contract'].includes(page)?'approval':['execute','budget','actual','frozen','import','reimbursement'].includes(page)?'overview':page;
   document.querySelectorAll('.sidebar .subnav button').forEach(b=>{const selected=(b.dataset.page||b.dataset.navKey)===active;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('.budget-menu>summary').classList.toggle('selected',!office&&page!=='empty');
   $('.office-menu>summary').classList.toggle('selected',office);
 }
 function render(){
   renderWorkspace();
-  $('#content').classList.toggle('approval-content-page',['approval','adjustment','application','request','reimbursement'].includes(S.page));
+  document.getElementById('contract-ai-tools').hidden=true;
+  $('#content').classList.toggle('approval-content-page',['approval','adjustment','contract','application','request','reimbursement'].includes(S.page));
   renderSidebar();
   $('#content').dataset.erpPage=S.page;
-  $('#content').innerHTML=({overview,execute,budget:budgetPage,actual:details,frozen:details,import:renderImport,rules:renderRules,approval:approvalUI.render,adjustment:adjustmentUI.render,application:applicationUI.entry,request:applicationUI.render,reimbursement:window.renderReimbursementExample,empty:()=>'<div class="empty workspace-empty"><div class="empty-symbol">▤</div><b>暂无打开的页面</b><span>请从左侧菜单打开页面</span></div>'}[S.page])();
+  $('#content').innerHTML=({overview,execute,budget:budgetPage,actual:details,frozen:details,import:renderImport,rules:renderRules,approval:approvalUI.render,adjustment:adjustmentUI.render,contract:contractUI.render,application:applicationUI.entry,request:applicationUI.render,reimbursement:window.renderReimbursementExample,empty:()=>'<div class="empty workspace-empty"><div class="empty-symbol">▤</div><b>暂无打开的页面</b><span>请从左侧菜单打开页面</span></div>'}[S.page])();
+  if(S.page==='contract')contractUI.sync();
 }
 function drawer(title,subtitle,body,foot='',wide=false){$('#overlay').hidden=false;$('#overlay').innerHTML=`<section class="drawer ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><div class="drawer-head"><div><h2>${title}</h2><p>${subtitle}</p></div><button class="close" data-action="close" aria-label="关闭">×</button></div><div class="drawer-body">${body}</div><div class="drawer-foot">${foot}<button data-action="close">关闭</button></div></section>`;document.body.style.overflow='hidden';$('#overlay .drawer').focus();}
 function confirmDialog(title,body,foot){drawer(title,'',body);$('#overlay .drawer').classList.add('confirmation-modal');$('#overlay .drawer-foot').innerHTML=foot;}
@@ -1267,9 +1585,10 @@ document.addEventListener('click',e=>{
   const batch=document.querySelector('.legacy-batch[open]');if(batch&&(!batch.contains(e.target)||e.target.closest('.legacy-batch-menu button')))batch.open=false;
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.id==='simulate'){simulate();return;}
-  if(b.id==='reset-demo'){adjustmentUI.reset();applicationUI.reset();approvalUI.reset();latest=M.createData();view=structuredClone(latest);Object.assign(S,{pending:'',refreshFail:false,empty:false,denied:false,editing:{},dirty:false});render();closeDrawer();notify('演示已恢复初始数据');return;}
+  if(b.id==='reset-demo'){adjustmentUI.reset();contractUI.reset();applicationUI.reset();approvalUI.reset();latest=M.createData();view=structuredClone(latest);Object.assign(S,{pending:'',refreshFail:false,empty:false,denied:false,editing:{},dirty:false});render();closeDrawer();notify('演示已恢复初始数据');return;}
   const action=b.dataset.action||(b.dataset.page?'nav':'');previousFocus=b;
   if(action.startsWith('application-')){applicationUI.click(b);return;}
+  if(action.startsWith('contract-')){contractUI.click(b);return;}
   if(action.startsWith('adjustment-')){adjustmentUI.click(b);return;}
   if(action.startsWith('approval-')){approvalUI.click(b);return;}
   switch(action){
@@ -1321,6 +1640,7 @@ window.addEventListener('resize',hideExecutionNote);
 document.addEventListener('focusin',e=>{if(e.target.closest('.execution-note-trigger'))showExecutionNote();const row=e.target.closest('.cascader-parent');if(row)showSubjectBranch(row.dataset.cascaderGroup);});
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.id==='contract-ai-state'){contractUI.setReviewState(el.value);return;}
   if(el.id?.startsWith('approval-')||el.dataset.approvalCheck){approvalUI.change(el);return;}
   if(el.id==='team-select'){openWorkspace(S.page,el.value);return;}
   if(el.id==='month-select'){S.month=el.value;render();return;}

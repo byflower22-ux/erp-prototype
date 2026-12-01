@@ -1,5 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),M=require('../model.js');
-function view(){const box={window:{ProjectModel:M}};vm.createContext(box);for(const f of ['ui.js','analysis.js','ledger-sort.js','management.js','person-insights.js','consultants.js','delivery.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),box);box.window.ProjectExcel={personnelInfo:s=>s.people};return box.window;}
+// These fixtures explicitly exercise November as the live accounting month.
+class FixtureDate extends Date{constructor(...args){super(...(args.length?args:['2026-11-24T04:00:00Z']));}static now(){return new Date('2026-11-24T04:00:00Z').valueOf();}}
+function view(){const box={window:{ProjectModel:M},Date:FixtureDate};vm.createContext(box);for(const f of ['ui.js','analysis.js','ledger-sort.js','management.js','person-insights.js','consultants.js','delivery.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),box);box.window.ProjectExcel={personnelInfo:s=>s.people};return box.window;}
 const context=(state,page,mode)=>({state,page,month:'2026-11',role:'finance',filters:{periodMode:mode,analysisYear:'2026'}});
 test('project year and lifetime totals use available values without missing notices or pending cells',()=>{
  const V=view(),s=M.ensureAccountingSnapshots(M.seed(),'2026-11-24');s.expenses=s.expenses.filter(r=>r.projectId!=='p1'||r.month!=='2026-11');s.commissions=s.commissions.filter(r=>r.projectId!=='p1'||r.month!=='2026-11');

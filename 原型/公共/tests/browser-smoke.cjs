@@ -151,7 +151,7 @@ fs.mkdirSync(output,{recursive:true});
       const prototype=path.join(buildTemp,'原型/预算管理/预算优化/prototype');
       fs.cpSync(path.resolve(__dirname,'../../预算管理/预算优化/prototype'),prototype,{recursive:true});
       const shared=path.join(buildTemp,'原型/公共');fs.mkdirSync(shared,{recursive:true});
-      fs.copyFileSync(path.resolve(__dirname,'../iteration-marks.js'),path.join(shared,'iteration-marks.js'));
+      for(const file of ['iteration-marks.js','ai-review.js','ai-review.css'])fs.copyFileSync(path.resolve(__dirname,'..',file),path.join(shared,file));
       const baseline=path.join(prototype,'../预算管理交互原型.html');
       fs.writeFileSync(baseline,'baseline sentinel');
       const detailBefore=fs.readFileSync(path.join(prototype,'reimbursement-detail.html'),'utf8');
