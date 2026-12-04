@@ -21,46 +21,98 @@
       return categoryMatch&&statusMatch;
     }).slice().sort((a,b)=>(rank[a.status]??1)-(rank[b.status]??1));
   }
-  const api={aggregate,statusOf,selectChecks};
+  function normalizeFeedback(value){
+    if(!['accurate','inaccurate'].includes(value?.accuracy))return null;
+    const reason=value.accuracy==='inaccurate'?String(value.reason||'').trim():'';
+    return value.accuracy==='inaccurate'&&!reason?null:{accuracy:value.accuracy,reason};
+  }
+  function feedbackKey(result){
+    const identity=JSON.stringify([result?.document_id,result?.revision,result?.rule_version,result?.skill_version,result?.checks,result?.summary,result?.issues,result?.coverage_complete,result?.review_scope]);
+    return 'erp-ai-feedback-v1:'+encodeURIComponent(identity);
+  }
+  const api={aggregate,statusOf,selectChecks,normalizeFeedback,feedbackKey};
   if(typeof module==='object'&&module.exports)module.exports=api;
   root.ERPAIReview=api;
   if(!root.customElements||!root.HTMLElement)return;
   const inlineCSS=/* AI_REVIEW_STYLES */ null;
-  const styleURL=inlineCSS?'':new URL('ai-review.css',document.currentScript?.src||document.baseURI).href;
+  const scriptURL=new URL(document.currentScript?.src||document.baseURI);
+  const styleURL=inlineCSS?'':new URL('ai-review.css'+scriptURL.search,scriptURL).href;
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tone=status=>({'通过':'pass','不通过':'fail','转人工复核':'manual'}[status]||'neutral');
   const statusLabels={idle:'未审单',running:'审单中',failed:'审单失败',completed:'已完成',stale:'待重新审单'};
   class AIReview extends root.HTMLElement{
     constructor(){
       super();this.attachShadow({mode:'open'});
-      this.handleEscape=event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!this.options?.isEvidenceOpen?.()&&this.view?.open){event.preventDefault();this.setOpen(false);}};
+      this.handleEscape=event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!this.options?.isEvidenceOpen?.()&&this.view?.open){event.preventDefault();if(this.pendingFeedback)this.cancelFeedback();else this.setOpen(false);}};
       this.shadowRoot.addEventListener('click',event=>{
+        if(event.target.matches('[data-dismiss-review]')){this.setOpen(false);return;}
         const button=event.target.closest('button');if(!button)return;
         const action=button.dataset.action;
         if(action==='open')this.setOpen(true);
         if(action==='close')this.setOpen(false);
-        if(action==='status'){this.view.status=button.dataset.status;this.paint();this.shadowRoot.querySelector(`[data-action="status"][data-status="${this.view.status}"]`)?.focus();}
-        if(action==='evidence'){
-          const check=this.result?.checks.find(c=>c.id===button.dataset.check);
-          const evidence=check?.evidence?.[Number(button.dataset.evidence)];
-          if(evidence)this.options.onEvidence?.({documentId:this.options.documentId,check,evidence});
-        }
+        if(action==='cancel-feedback')this.cancelFeedback();
+        if(action==='confirm-feedback')this.saveFeedback();
       });
       this.shadowRoot.addEventListener('change',event=>{
-        if(event.target.id==='review-category'){this.view.category=event.target.value;this.paint();this.shadowRoot.querySelector('#review-category')?.focus();}
+        if(event.target.name!=='accuracy'||this.feedback||this.pendingFeedback)return;
+        this.feedbackDraft={accuracy:event.target.value,reason:this.feedbackDraft?.reason||''};
+        this.feedbackError='';this.paintFeedback();
+        this.shadowRoot.querySelector(event.target.value==='inaccurate'?'#feedback-reason':'input[value="accurate"]')?.focus();
       });
+      this.shadowRoot.addEventListener('input',event=>{
+        if(event.target.id==='feedback-reason'&&!this.feedback&&!this.pendingFeedback){this.feedbackDraft.reason=event.target.value;event.target.setCustomValidity('');}
+      });
+      this.shadowRoot.addEventListener('submit',event=>{
+        if(event.target.id!=='review-feedback-form')return;
+        event.preventDefault();this.requestFeedback();
+      });
+      this.shadowRoot.addEventListener('cancel',event=>{if(event.target.matches('.feedback-confirm')){event.preventDefault();this.cancelFeedback();}},true);
     }
     connectedCallback(){document.addEventListener('keydown',this.handleEscape,true);}
     disconnectedCallback(){document.removeEventListener('keydown',this.handleEscape,true);}
     configure(options){
       this.options=options;this.result=options.result?.document_id===options.documentId?options.result:null;
       this.view=options.viewState||{};
-      if(!this.view.status)this.view.status=activeChecks(this.result).some(c=>c.status!=='通过')?'attention':'all';
-      if(!this.view.category)this.view.category='all';
+      const key=feedbackKey(this.result);
+      if(this.feedbackStorageKey!==key){
+        this.feedbackStorageKey=key;this.feedback=null;
+        try{const saved=JSON.parse(root.localStorage.getItem(key));if(normalizeFeedback(saved))this.feedback=saved;}catch{}
+        this.feedbackDraft=this.feedback?{...this.feedback}:{accuracy:'',reason:''};this.pendingFeedback=null;this.feedbackError='';
+      }
       this.paint();
     }
-    setOpen(open){this.view.open=open;this.paint();this.shadowRoot.querySelector(open?'[data-action="close"]':'[data-action="open"]')?.focus();}
+    setOpen(open){this.view.open=open;this.paint();this.options.trigger?.setAttribute('aria-expanded',String(open));const target=open?this.shadowRoot.querySelector('[data-action="close"]'):this.options.trigger||this.shadowRoot.querySelector('[data-action="open"]');target?.focus();}
     badge(status){return `<span class="badge ${tone(status)}">${esc(status)}</span>`;}
+    feedbackSection(){
+      return `<section class="review-feedback" aria-label="审批结果准确性反馈"><h3>审批结果是否准确？</h3>${this.feedback?`<div class="feedback-saved"><span>${this.feedback.accuracy==='accurate'?'准确':'不准确'}</span><small role="status">已提交，不可修改</small></div>${this.feedback.reason?`<p class="feedback-reason">${esc(this.feedback.reason)}</p>`:''}`:`<form id="review-feedback-form"><div class="feedback-options">${[['accurate','准确'],['inaccurate','不准确']].map(([value,label])=>`<label><input type="radio" name="accuracy" value="${value}" required ${this.feedbackDraft?.accuracy===value?'checked':''}>${label}</label>`).join('')}</div>${this.feedbackDraft?.accuracy==='inaccurate'?`<label class="feedback-reason-label" for="feedback-reason">不准确原因 <span>*</span></label><textarea id="feedback-reason" name="reason" rows="2" required maxlength="1000" placeholder="请说明哪项结果不准确及原因">${esc(this.feedbackDraft.reason)}</textarea>`:''}<div class="feedback-actions"><button type="submit">提交反馈</button>${this.feedbackError?`<span role="alert">${esc(this.feedbackError)}</span>`:''}</div></form>`}${this.pendingFeedback?`<dialog class="feedback-confirm" aria-labelledby="feedback-confirm-title" aria-describedby="feedback-confirm-note"><h3 id="feedback-confirm-title">确认提交反馈</h3><p id="feedback-confirm-note">提交后不可修改，请确认以下内容。</p><div class="feedback-confirm-content"><dl><dt>审批结果</dt><dd>${this.pendingFeedback.accuracy==='accurate'?'准确':'不准确'}</dd>${this.pendingFeedback.reason?`<dt>不准确原因</dt><dd>${esc(this.pendingFeedback.reason)}</dd>`:''}</dl></div><div class="feedback-confirm-actions"><button type="button" data-action="cancel-feedback">返回修改</button><button type="button" data-action="confirm-feedback">确认提交</button></div></dialog>`:''}</section>`;
+    }
+    paintFeedback(){
+      const section=this.shadowRoot.querySelector('.review-feedback');if(section)section.outerHTML=this.feedbackSection();
+    }
+    requestFeedback(){
+      if(this.feedback||this.pendingFeedback||statusOf(this.result,this.options.currentRevision,this.options.documentId)!=='completed')return;
+      const value=normalizeFeedback(this.feedbackDraft);
+      if(!value){const reason=this.shadowRoot.querySelector('#feedback-reason');reason?.setCustomValidity('请填写不准确的具体原因');reason?.reportValidity();return;}
+      this.pendingFeedback=value;this.feedbackError='';this.paintFeedback();
+      this.shadowRoot.querySelector('.feedback-confirm')?.showModal();
+      this.shadowRoot.querySelector('[data-action="cancel-feedback"]')?.focus();
+    }
+    cancelFeedback(){
+      this.shadowRoot.querySelector('.feedback-confirm')?.close();this.pendingFeedback=null;this.paintFeedback();
+      this.shadowRoot.querySelector('[type="submit"]')?.focus();
+    }
+    saveFeedback(){
+      if(this.feedback||!this.pendingFeedback||statusOf(this.result,this.options.currentRevision,this.options.documentId)!=='completed')return;
+      const value=normalizeFeedback(this.pendingFeedback);if(!value)return;
+      const record={...value,document_id:this.result.document_id,revision:this.result.revision,rule_version:this.result.rule_version,skill_version:this.result.skill_version,reviewed_at:this.result.reviewed_at,decision:aggregate(this.result),saved_at:new Date().toISOString()};
+      try{
+        const existing=JSON.parse(root.localStorage.getItem(this.feedbackStorageKey));
+        if(normalizeFeedback(existing))this.feedback=existing;
+        else{root.localStorage.setItem(this.feedbackStorageKey,JSON.stringify(record));this.feedback=record;}
+      }
+      catch{this.pendingFeedback=null;this.feedbackError='提交失败，请重试';this.paintFeedback();return;}
+      this.pendingFeedback=null;this.feedbackDraft={accuracy:this.feedback.accuracy,reason:this.feedback.reason};this.feedbackError='';this.paintFeedback();
+    }
     counts(){
       const checks=activeChecks(this.result);
       return {passed:checks.filter(c=>c.status==='通过').length,failed:checks.filter(c=>c.status==='不通过').length,manual:checks.filter(c=>!['通过','不通过'].includes(c.status)).length,total:checks.length};
@@ -73,21 +125,22 @@
       return this.result?.summary||'请结合逐项核验与原始资料审核。';
     }
     checkCard(check){
-      return `<details class="check ${tone(check.status)}" ${check.status==='通过'?'':'open'}><summary><span class="check-indicator">${check.status==='通过'?'✓':check.status==='不通过'?'×':'!'}</span><span class="check-name">${esc(check.item)}<small>${esc(check.category)}</small></span>${this.badge(check.status)}<span class="chevron">⌄</span></summary><div class="check-body"><p class="reason">${esc(check.reason)}</p><dl class="comparison"><dt>系统值</dt><dd>${esc(check.system_value??'未提供')}</dd><dt>对照值</dt><dd>${esc(check.reference_value??'未提供')}</dd></dl><div class="rule"><strong>核验标准</strong><p>${esc(check.criterion)}</p><small>${esc(check.id)}${check.rule_locator?' · '+esc(check.rule_locator):''}</small></div>${check.action?`<p class="required-action"><strong>处理建议：</strong>${esc(check.action)}</p>`:''}${check.evidence?.length?`<div class="evidence"><strong>证据与出处</strong>${check.evidence.map((e,i)=>`<button type="button" data-action="evidence" data-check="${esc(check.id)}" data-evidence="${i}"><span>${esc(e.label)}</span><small>${esc(e.locator)}</small><span aria-hidden="true">↗</span></button>`).join('')}</div>`:''}</div></details>`;
+      const hasValues=check.system_value!=null||check.reference_value!=null;
+      const values=hasValues?`<span class="result-values">系统值：${esc(check.system_value??'未提供')}；对照值：${esc(check.reference_value??'未提供')}。</span>`:'';
+      return `<tr class="check-row ${tone(check.status)}"><th scope="row">${esc(check.item)}</th><td>${this.badge(check.status)}<span class="result-reason">${esc(check.reason)}</span>${values}</td></tr>`;
     }
     panel(state,decision){
       const ready=['completed','stale'].includes(state),counts=this.counts();
-      const categories=[...new Set((this.result?.checks||[]).map(c=>c.category))];
-      const checks=selectChecks(this.result,this.view);
-      const time=this.result?.reviewed_at?new Date(this.result.reviewed_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—';
-      return `<aside class="review-panel" aria-label="AI审单参考详情" tabindex="-1"><header class="panel-header"><div><span class="eyebrow">单据级核验</span><h2>AI审单参考${this.result?.demo?'<span class="demo-label">示例结果</span>':''}</h2></div><button class="icon-close" data-action="close" aria-label="关闭AI审单参考">×</button></header><div class="panel-scroll"><div class="document-context"><strong>${esc(this.options.title)}</strong><span>单据号：${esc(this.options.documentNumber||this.options.documentId)}</span></div><section class="overall ${state==='stale'?'stale':tone(decision)}" aria-label="整体核验结论"><div><strong>${state==='stale'?'上次结论':ready?'整体结论':statusLabels[state]}</strong>${ready?this.badge(decision):''}</div><p>${esc(this.lead(state))}</p>${state==='stale'?'<span class="stale-notice">资料已更新 · 本次尚无有效结果</span>':''}${ready?`<div class="counts"><span>核验 <b>${counts.total}</b> 项</span><span>通过 <b>${counts.passed}</b></span><span>不通过 <b>${counts.failed}</b></span><span>需复核 <b>${counts.manual}</b></span></div>`:''}</section>${ready?`<div class="scope-note">各审批人可按职责查看关注项；筛选仅影响明细，整体结论保持完整。</div>${this.result?.issues?.length?`<section class="limitations"><strong>审查范围说明</strong>${this.result.issues.map(issue=>`<p>${esc(issue)}</p>`).join('')}</section>`:''}<section class="check-list" aria-label="逐项核验结果"><div class="list-heading"><h3>逐项核验</h3><label>审核事项<select id="review-category" aria-label="筛选审核事项"><option value="all">全部事项</option>${categories.map(c=>`<option value="${esc(c)}" ${this.view.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div><div class="status-filters" role="group" aria-label="筛选核验结果">${[['attention','需关注',counts.failed+counts.manual],['all','全部',(this.result.checks||[]).length],['通过','通过',counts.passed],['不通过','不通过',counts.failed],['转人工复核','需人工复核',counts.manual]].map(([key,label,count])=>`<button type="button" data-action="status" data-status="${key}" aria-pressed="${this.view.status===key}">${label}<span>${count}</span></button>`).join('')}</div><p class="visible-count">当前展示 ${checks.length} 项${this.view.category==='all'?'':' · '+esc(this.view.category)}</p>${checks.length?checks.map(c=>this.checkCard(c)).join(''):'<div class="empty"><span>✓</span><strong>当前筛选下没有核验项</strong><p>可切换“全部”或选择其他审核事项查看。</p></div>'}</section>`:`<div class="empty"><span>${state==='running'?'⋯':'—'}</span><strong>${statusLabels[state]}</strong><p>${esc(this.lead(state))}</p></div>`}<section class="metadata"><h3>审单信息</h3><dl><dt>审单时间</dt><dd>${esc(time)}</dd><dt>审核资料版本</dt><dd>${esc(this.result?.revision||'—')}</dd><dt>当前资料版本</dt><dd>${esc(this.options.currentRevision||'—')}</dd><dt>规则版本</dt><dd>${esc(this.result?.rule_version||'—')}</dd><dt>技能版本</dt><dd>${esc(this.result?.skill_version||'—')}</dd></dl>${this.result?.demo?'<p class="demo-note">本页为演示结果。附件对照内容为合成示例，未读取真实合同文件。</p>':''}</section></div><footer class="panel-footer"><span>审单参考 · 由审批人结合原始资料判断</span><button type="button" data-action="close">收起</button></footer></aside>`;
+      const checks=selectChecks(this.result);
+      const findings=ready?`<section class="check-list" aria-label="逐项核验结果"><div class="list-heading"><h3>核验明细</h3><span class="visible-count">共 ${checks.length} 项</span></div>${checks.length?`<table class="check-table"><thead><tr><th scope="col">核验项</th><th scope="col">审批结果</th></tr></thead><tbody>${checks.map(c=>this.checkCard(c)).join('')}</tbody></table>`:'<div class="empty"><strong>暂无核验明细</strong></div>'}</section>`:'';
+      return `<div class="review-backdrop" data-dismiss-review aria-hidden="true"></div><aside class="review-panel" aria-label="AI审单参考详情" tabindex="-1"><header class="panel-header"><div><h2>AI审单详情${this.result?.demo?'<span class="demo-label">示例结果</span>':''}</h2></div><button class="icon-close" data-action="close" aria-label="关闭AI审单参考">×</button></header><div class="panel-scroll"><div class="document-context"><strong>${esc(this.options.title)}</strong></div><section class="overall ${state==='stale'?'stale':ready?tone(decision):'neutral'}" aria-label="整体核验结论"><div><strong>${state==='stale'?'上次结论':ready?'总体结论':statusLabels[state]}</strong>${ready?this.badge(decision):''}</div><p>${esc(this.lead(state))}</p>${state==='stale'?'<span class="stale-notice">资料已变化，请重新审单；以下为上次结果。</span>':''}${ready?`<div class="counts"><span>不通过 <b>${counts.failed}</b></span><span>需复核 <b>${counts.manual}</b></span><span>已通过 <b>${counts.passed}</b></span></div>`:''}</section>${ready&&this.result?.issues?.length?`<div class="limitations"><strong>待核实：</strong>${this.result.issues.map(esc).join('；')}</div>`:''}${findings}</div>${state==='completed'?this.feedbackSection():''}</aside>`;
     }
     paint(){
       if(!this.options)return;
       const state=statusOf(this.result,this.options.currentRevision,this.options.documentId),decision=aggregate(this.result),counts=this.counts(),ready=['completed','stale'].includes(state);
       const time=this.result?.reviewed_at?new Date(this.result.reviewed_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'';
       const inHistory=this.options.placement==='history';
-      this.shadowRoot.innerHTML=`${inlineCSS?`<style>${inlineCSS}</style>`:`<link rel="stylesheet" href="${esc(styleURL)}">`}<section class="review-summary ${state==='stale'?'stale':ready?tone(decision):'neutral'}" aria-label="AI审单摘要"><span class="ai-mark" aria-hidden="true">AI</span><div class="summary-body"><div class="summary-title"><strong>${inHistory?'核验明细':'AI审单参考'}</strong>${state==='completed'?this.badge(decision):`<span class="badge ${state==='stale'?'manual':'neutral'}">${statusLabels[state]}</span>`}${this.result?.demo?'<span class="demo-label">示例结果</span>':''}${inHistory?'':`<span class="summary-lead">${esc(this.lead(state))}</span>`}</div><div class="summary-meta">${ready&&state!=='stale'?`<span>${counts.failed} 项不通过 · ${counts.manual} 项需复核</span>`:''}${time?`<span>审单时间 ${esc(time)}</span>`:''}<span>资料版本 ${esc(state==='stale'?this.options.currentRevision:this.result?.revision||this.options.currentRevision||'—')}</span></div></div><button type="button" class="view-result" data-action="open" aria-expanded="${!!this.view.open}">${state==='stale'?'查看上次结果':'查看详情'}<span aria-hidden="true"> ↗</span></button></section>${this.view.open?this.panel(state,decision):''}`;
+      this.shadowRoot.innerHTML=`${inlineCSS?`<style>${inlineCSS}</style>`:`<link rel="stylesheet" href="${esc(styleURL)}">`}${this.options.hideSummary?'':`<section class="review-summary ${state==='stale'?'stale':ready?tone(decision):'neutral'}" aria-label="AI审单摘要"><span class="ai-mark" aria-hidden="true">AI</span><div class="summary-body"><div class="summary-title"><strong>${inHistory?'核验明细':'AI审单参考'}</strong>${state==='completed'?this.badge(decision):`<span class="badge ${state==='stale'?'manual':'neutral'}">${statusLabels[state]}</span>`}${this.result?.demo?'<span class="demo-label">示例结果</span>':''}${inHistory?'':`<span class="summary-lead">${esc(this.lead(state))}</span>`}</div><div class="summary-meta">${ready&&state!=='stale'?`<span>${counts.failed} 项不通过 · ${counts.manual} 项需复核</span>`:''}${time?`<span>审单时间 ${esc(time)}</span>`:''}<span>资料版本 ${esc(state==='stale'?this.options.currentRevision:this.result?.revision||this.options.currentRevision||'—')}</span></div></div><button type="button" class="view-result" data-action="open" aria-expanded="${!!this.view.open}">${state==='stale'?'查看上次结果':'查看详情'}<span aria-hidden="true"> ↗</span></button></section>`}${this.view.open?this.panel(state,decision):''}`;
     }
   }
   if(!root.customElements.get('erp-ai-review'))root.customElements.define('erp-ai-review',AIReview);

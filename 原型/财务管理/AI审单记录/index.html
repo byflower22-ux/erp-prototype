@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI审单记录 · ERP</title><link rel="stylesheet" href="source-report.css"><link rel="stylesheet" href="audit-records.css?v=20261204-release1"></head>
+<body class="audit-workspace">
+  <div class="audit-tabs" role="tablist" aria-label="审批记录类型"><button type="button" role="tab" id="payment-tab" aria-controls="payment-records" aria-selected="true" data-report="payment">报销付款单审批</button><button type="button" role="tab" id="contract-tab" aria-controls="contract-records" aria-selected="false" data-report="contract">合同审批</button><span class="archive-pill">只读报表 · 示例数据</span></div>
+  <section id="payment-records" role="tabpanel" aria-labelledby="payment-tab"><iframe title="报销付款单审批记录" src="reimbursement.html"></iframe></section>
+  <section id="contract-records" role="tabpanel" aria-labelledby="contract-tab" hidden>
+    <div class="content contract-content">
+      <form id="contract-query" class="card filter-card contract-filters">
+        <div class="field"><label for="contract-document-number">单据编号</label><input id="contract-document-number" name="documentNumber" placeholder="输入单据编号"></div>
+        <div class="field"><label for="contract-number">合同编号</label><input id="contract-number" name="number" placeholder="输入合同编号"></div>
+        <div class="field"><label id="contract-department-label" for="contract-department-trigger">部门</label><input type="hidden" name="department"><button type="button" id="contract-department-trigger" class="contract-picker-trigger" data-picker="department" aria-haspopup="dialog" aria-controls="contract-picker-dialog" aria-labelledby="contract-department-label contract-department-value"><span id="contract-department-value">全部部门</span><span aria-hidden="true">⌄</span></button></div>
+        <div class="field"><label id="contract-applicant-label" for="contract-applicant-trigger">申请人</label><input type="hidden" name="applicantId"><button type="button" id="contract-applicant-trigger" class="contract-picker-trigger" data-picker="applicantId" aria-haspopup="dialog" aria-controls="contract-picker-dialog" aria-labelledby="contract-applicant-label contract-applicant-value"><span id="contract-applicant-value">全部人员</span><span aria-hidden="true">⌄</span></button></div>
+        <div class="field contract-date"><label for="contract-start">审单时间</label><div class="date-range"><input id="contract-start" name="start" type="date" aria-label="合同审单开始日期"><span>至</span><input id="contract-end" name="end" type="date" aria-label="合同审单结束日期"></div></div>
+        <div class="contract-query-actions"><button type="submit" class="btn primary">查询</button><button type="reset" class="btn reset-btn">重置</button></div>
+      </form>
+      <section class="card" aria-label="AI合同审批记录"><div class="report-head"><div class="report-title">AI合同审批记录 <small id="contract-record-count" role="status"></small></div><span class="report-note">点击“审批详情”查看核验条件及结果</span></div>
+        <div class="table-wrap" tabindex="0" aria-label="合同审批记录表格，可横向滚动"><table class="contract-report-table"><thead id="contract-report-head"></thead><tbody id="contract-report-rows"></tbody></table></div>
+        <div id="contract-empty" class="empty" role="status">没有符合条件的合同审批记录</div>
+        <div class="footer contract-report-footer"><span>规则 V1.0</span></div>
+      </section>
+    </div>
+  </section>
+  <dialog id="contract-detail-dialog" class="contract-detail-dialog" aria-labelledby="contract-detail-title"><div class="contract-detail-shell"><header><h2 id="contract-detail-title">审批详情</h2><button type="button" data-close-contract-detail aria-label="关闭审批详情">×</button></header><div id="contract-detail-content" class="contract-detail-content"></div></div></dialog>
+  <dialog id="contract-picker-dialog" class="contract-detail-dialog contract-picker-dialog" aria-labelledby="contract-picker-title"><div class="contract-detail-shell"><header><h2 id="contract-picker-title">选择部门</h2><button type="button" data-close-contract-picker aria-label="关闭选择弹窗">×</button></header><div class="contract-picker-content"><input id="contract-picker-search" type="search"><div id="contract-picker-tree" class="contract-picker-tree"></div></div></div></dialog>
+  <script src="../../公共/client.js"></script><script src="../../公共/ai-review.js?v=20261204-release1"></script><script src="../../预算管理/预算优化/prototype/contract-approval.js?v=20261204-release1"></script><script src="../../预算管理/预算优化/prototype/contract-review-demo.js?v=20261204-release1"></script><script src="contract-records.js?v=20261204-release1"></script><script src="audit-records.js?v=20261204-release1"></script>
+<script src="../../公共/iteration-marks.js?v=20261204-release1"></script><script src="../../公共/iteration-marks-bridge.js?v=20261204-release1"></script><script src="../../公共/version-marks-config.js?v=20261204-release1"></script><script src="../../公共/contract-version-marks-config.js?v=20261204-release1"></script><script src="../../公共/contract-page-marks.js?v=20261204-release1" data-module="audit"></script></body></html>

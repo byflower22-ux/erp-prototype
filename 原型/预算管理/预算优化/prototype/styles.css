@@ -310,9 +310,12 @@
 .opinion-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}.opinion-title>strong{font-weight:500;color:#8490a1}
 .ai-suggestion{font-weight:500}.ai-suggestion.fail{color:#bd5a50}.ai-suggestion.pass{color:#438568}.ai-suggestion.manual{color:#ae843d}.record-stale{font-size:11px;color:#ae843d}
 .opinion-summary{margin:8px 0;color:#5d80a7;line-height:1.9;font-size:12px}
-.opinion-execution{margin:7px 0 12px;color:#909baa;font-size:11px;line-height:1.8}
+.contract-approval-page .opinion-title .opinion-detail{margin-left:4px;padding:4px 12px;border:1px solid #dce1e8;border-radius:2px;background:#fff;color:#7398c2;font-size:11px;line-height:18px;white-space:nowrap}
+.contract-approval-page .opinion-title .opinion-detail:hover{border-color:#b7c8dc;background:#f3f6fc;color:#527ba8}
 .record-opinion erp-ai-review{margin:0}
 .record-tab-hint{display:inline-block;margin-left:6px;font-size:10px;color:#8099b4;border:1px solid #e2e8ef;border-radius:2px;line-height:1.5;padding:0 4px}
 @media(max-width:650px){.contract-records{padding:20px 10px 30px 15px}.contract-record{padding-left:45px}.record-opinion{padding:12px}.contract-record-legend{gap:10px}.contract-record-legend i{width:20px;height:20px;font-size:14px}}
 @media(max-width:1050px){.contract-training-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.contract-order-summary{gap:12px 20px}.contract-order-summary input{width:175px}.contract-project-grid{gap:16px 20px;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.contract-training-meta,.contract-project-grid{grid-template-columns:1fr}.contract-order-table{overflow-x:auto}.contract-order-table table{min-width:720px}.contract-form{padding:12px}.contract-actionbar .adjustment-status{width:100%}.contract-upload{overflow-wrap:anywhere}.contract-upload .link{margin-left:8px}}
+.contract-linked-order{margin-top:24px;padding-top:18px;border-top:1px solid #edf0f4}.contract-order-empty{margin:0;color:#8b95a5;font-size:12px}
+.contract-linked-order table{min-width:760px;width:100%;table-layout:fixed;border-collapse:collapse;white-space:normal;font-size:12px}.contract-linked-order th,.contract-linked-order td{position:static;padding:9px 8px;border:1px solid #ddd;text-align:left;line-height:1.6;color:#101a28;font-size:12px;overflow-wrap:anywhere}.contract-linked-order th{background:#f8f8f8;font-weight:600}.contract-linked-order th:nth-child(1),.contract-linked-order th:nth-child(2),.contract-linked-order th:nth-child(3){width:20%}.contract-linked-order th:nth-child(4),.contract-linked-order th:nth-child(5){width:15%}.contract-linked-order th:nth-child(6){width:10%}.contract-linked-order td:nth-child(4),.contract-linked-order td:nth-child(5){text-align:right;font-variant-numeric:tabular-nums}

@@ -317,3 +317,4 @@ dialog.mobile-sheet #day-time-form .day-work-inputs select{max-width:none}
 .schedule-weekly .daily-cell-hours .daily-cell-remove:hover{background:#ffebe7;color:#c44d40}
 .schedule-weekly .daily-cell-hours .daily-cell-remove:focus-visible{outline:2px solid #e77d6d;outline-offset:1px}
 .schedule-weekly .daily-entry-card:has(.daily-cell-remove:hover){border-color:#e7aea4;background:#fff8f6}
+.erp-hosted body.mobile-mode:has(.mca) #project-marks{display:block}

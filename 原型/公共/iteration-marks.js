@@ -30,7 +30,13 @@
     if(typeof value!=='string' || !value.trim() || /^[\s]*(?:[a-z][a-z\d+.-]*:|[/\\])/i.test(value)&&!/^https?:/i.test(value)) return null;
     try {const url=new URL(value,base);return ['http:','https:','file:'].includes(url.protocol)?url.href:null;} catch {return null;}
   }
-  const api={validateConfig,selectMarks,safeDocumentURL};
+  function mergeNewVersions(current,defaults){
+    const result=JSON.parse(JSON.stringify(current)),known=new Set(result.versions.map(v=>v.id)),added=new Set(defaults.versions.filter(v=>!known.has(v.id)).map(v=>v.id)),ids=new Set(result.marks.map(m=>m.id));
+    result.versions.push(...defaults.versions.filter(v=>added.has(v.id)).map(v=>({...v})));
+    result.marks.push(...defaults.marks.filter(m=>added.has(m.version)&&!ids.has(m.id)).map(m=>JSON.parse(JSON.stringify(m))));
+    return result;
+  }
+  const api={validateConfig,selectMarks,safeDocumentURL,mergeNewVersions};
   if(typeof module==='object' && module.exports) module.exports=api;
   if(!global?.document) return;
   global.ERPIterationMarks=api;
@@ -315,7 +321,7 @@
       this.defaultConfig=clone(config);this.config=clone(config);this.options=options;this.root=options.root||document.querySelector('main')||document.body;
       this.storageKey='erp-iteration-marks:'+config.id;
       this.toggleAttribute('compact',Boolean(options.compact));
-      try{const stored=options.storage===false?null:JSON.parse(localStorage.getItem(this.storageKey+':config')||'null');if(stored?.id===config.id&&!validateConfig(stored).length)this.config=stored;}catch{/* no local overrides */}
+      try{const stored=options.storage===false?null:JSON.parse(localStorage.getItem(this.storageKey+':config')||'null');if(stored?.id===config.id&&!validateConfig(stored).length)this.config=options.mergeNewVersions?mergeNewVersions(stored,config):stored;}catch{/* no local overrides */}
       this.version=config.versions.at(-1).id;this.enabled=false;
       this.version=this.config.versions.at(-1).id;
       try{const saved=options.storage===false?null:JSON.parse(localStorage.getItem(this.storageKey)||'null');if(saved){this.enabled=saved.enabled===true;if(saved.version==='all'||this.config.versions.some(v=>v.id===saved.version))this.version=saved.version;}}catch{/* file preview may deny storage */}

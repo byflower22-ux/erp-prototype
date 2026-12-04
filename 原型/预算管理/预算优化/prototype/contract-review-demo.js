@@ -23,10 +23,20 @@
     const clear=number=>make(number,'附件清晰','附件','通过',f.fileName,'合成示例全部页面可读','合同所有页面的内容均须清晰可读','演示证据设定为各页面清晰可读；并非真实文件识别结论。',null,[attachment(project?2:3,'各页面清晰度核验通过（合成示例）')]);
     let checks,summary;
     if(project){
-      checks=[signed(1,'甲方'),signed(2,'乙方'),amount(3),
-        make(4,'甲方一致','主体','通过',f.partyA,f.partyA,'系统甲方与附件合同甲方的主体全称必须完全一致','系统甲方与合成合同示例的甲方全称一致。',null,[system('甲方',f.partyA),attachment(1,'甲方：'+f.partyA+'（合成示例）')]),
-        make(5,'乙方一致','主体','通过',f.partyB,f.partyB,'系统乙方与附件合同乙方的主体全称必须完全一致','系统乙方与合成合同示例的乙方全称一致。',null,[system('乙方',f.partyB),attachment(1,'乙方：'+f.partyB+'（合成示例）')]),complete(6),clear(7)];
-      summary='项目类7项核验均符合，合成示例中的本期金额、主体、签署及附件未见异常。';
+      const contractAmount='2500',referencePartyA='天津南开企业管理有限公司';
+      const amountGap=minor(f.amount)===null?null:Number(minor(contractAmount)-minor(f.amount))/100;
+      checks=[signed(1,'甲方'),
+        make(2,'乙方签署','签署','转人工复核',null,'签署区域识别失败','附件合同已由乙方签字或签章，接受公章、合同专用章','乙方签署区域识别失败，需人工核验原件。','请人工确认乙方签字或签章。',[attachment(2,'乙方签署区域识别失败（合成示例）')]),
+        make(3,'合同金额一致','金额',amountGap===null?'转人工复核':amountGap===0?'通过':'不通过',f.amount+' 元',contractAmount+' 元','系统合同金额与附件合同金额必须完全一致，不允许尾差',amountGap===null?'系统金额无法识别，需人工核对。':amountGap===0?'系统金额与合同金额一致。':`系统金额与合同金额不一致，差额${Math.abs(amountGap).toFixed(2)}元。`,'请核对并更正系统金额或合同。',[system('合同成交金额',f.amount),attachment(1,'本期执行金额2500元（合成示例）')]),
+        make(4,'甲方一致','主体',f.partyA===referencePartyA?'通过':'不通过',f.partyA,referencePartyA,'系统甲方与附件合同甲方的主体全称必须完全一致',f.partyA===referencePartyA?'系统甲方与合同甲方全称一致。':'系统甲方与合同甲方全称不一致。','请核实签约主体后更正。',[system('甲方',f.partyA),attachment(1,'甲方：'+referencePartyA+'（合成示例）')]),
+        make(5,'乙方一致','主体','通过',f.partyB,f.partyB,'系统乙方与附件合同乙方的主体全称必须完全一致','系统乙方与合成合同示例的乙方全称一致。',null,[system('乙方',f.partyB),attachment(1,'乙方：'+f.partyB+'（合成示例）')]),complete(6),
+        make(7,'附件清晰','附件','转人工复核',f.fileName,'乙方签署区域未完成识别','合同所有页面的内容均须清晰可读','乙方签署区域未完成识别，清晰度需人工确认。','请人工查看原件，确认签署区域是否清晰。',[attachment(2,'乙方签署区域识别失败，尚未判断原件清晰度（合成示例）')])];
+      const failed=checks.filter(c=>c.status==='不通过').map(c=>c.item);
+      summary=`${failed.length?failed.join('、')+'核验不通过；':''}乙方签署及附件清晰度需人工复核。`;
+      if(record.reviewExample==='pass'){
+        checks=[signed(1,'甲方'),signed(2,'乙方'),amount(3),checks[3],checks[4],complete(6),clear(7)];
+        summary='项目类7项核验通过，合同金额、双方主体、签署及附件均符合要求。';
+      }
     }else{
       const contract=minor(f.amount),order=minor(f.orderTotal);
       const covered=contract!==null&&order!==null&&contract>=order;

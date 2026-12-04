@@ -6,9 +6,12 @@
   const workspace = ERPWorkspace.createWorkspace();
   const frames = {}, ready = new Set(), pending = {};
   const sources = {
-    budget:'原型/预算管理/预算优化/prototype/index.html?erp=1&v=20261201-prototypeonly1#overview',
+    orders:'原型/订单管理/订单列表/index.html?erp=1&v=20261204-release1',
+    sales:'原型/销售管理/合同管理/index.html?erp=1&v=20261204-release1',
+    budget:'原型/预算管理/预算优化/prototype/index.html?erp=1&v=20261204-release1#overview',
     receipt:'原型/付款报销/回单对接/index.html?erp=1',
-    project:'原型/项目管理/项目管理优化/index.html?erp=1&v=20261201-prototypeonly1'+(performance.getEntriesByType('navigation')[0]?.type==='reload'?'&reload=1':'')
+    audit:'原型/财务管理/AI审单记录/index.html?erp=1&v=20261204-release1',
+    project:'原型/项目管理/项目管理优化/index.html?erp=1&v=20261204-release1'+(performance.getEntriesByType('navigation')[0]?.type==='reload'?'&reload=1':'')
   };
   let requestedModule = null, previousNav = null;
   let leaveRequest=null,leaveSequence=0;
@@ -27,7 +30,7 @@
   const iterationMarks=ERPIterationBridge.host({
     element:document.getElementById('erp-version-marks'),frames,
     getActive:()=>workspace.tabs.find(tab=>tab.id===workspace.active),
-    navigate:module=>command(module,{action:'navigate',page:module==='project'?'schedule':'overview'})
+    navigate:module=>command(module,{action:'navigate',page:({project:'schedule',budget:'approval',sales:'contracts',orders:'orders',audit:'records'})[module]||'overview'})
   });
   function post(module, command) {
     frames[module].contentWindow.postMessage({protocol:'erp-workspace-v1',type:'command',...command}, '*');
@@ -43,7 +46,7 @@
     startLoading(module,value);
     if (!frames[module]) {
       const frame = document.createElement('iframe');
-      frame.title = {budget:'预算管理业务页面',receipt:'付款报销业务页面',project:'项目管理与核算业务页面'}[module];
+      frame.title = {orders:'订单管理业务页面',sales:'项目类合同管理业务页面',budget:'预算管理业务页面',receipt:'付款报销业务页面',project:'项目管理与核算业务页面',audit:'AI审单记录业务页面'}[module];
       frame.dataset.module = module;
       frame.hidden = true;
       frames[module] = frame;
@@ -88,6 +91,12 @@
     iterationMarks.update();
   }
   window.addEventListener('message', event => {
+    if(event.source===frames.orders?.contentWindow&&event.data?.protocol==='erp-workspace-v1'&&event.data.type==='open-sales-contract'&&(/^create-order:[a-zA-Z0-9-]+$/.test(event.data.page||'')||/^view:sales-[a-z0-9-]+$/.test(event.data.page||''))){
+      command('sales',{action:'navigate',page:event.data.page});return;
+    }
+    if(event.source===frames.audit?.contentWindow&&event.data?.protocol==='erp-workspace-v1'&&event.data.type==='open-contract'&&typeof event.data.documentId==='string'&&/^contract-[a-z0-9-]+$/.test(event.data.documentId)){
+      command('budget',{action:'navigate',page:'contract:'+event.data.documentId});return;
+    }
     if(event.source===frames.project?.contentWindow&&event.data?.protocol==='erp-workspace-v1'&&event.data.type==='leave-confirmed'&&leaveRequest?.id===event.data.requestId){
       const request=leaveRequest;leaveRequest=null;command(request.module,request.value,true);return;
     }

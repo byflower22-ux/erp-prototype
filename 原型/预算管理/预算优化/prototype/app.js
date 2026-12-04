@@ -27,6 +27,10 @@ function openContract(id){
   if(returnKey!==key)tab.returnKey=returnKey;
   activateWorkspace(key);
 }
+function openLinkedContract(id){
+  if(!approvalUI.record(id)?.contractKind)return;
+  openContract(id);
+}
 function openReimbursement(){
   const returnKey=workspace.active,key='reimbursement';
   let tab=workspace.tabs.find(t=>t.key===key);
@@ -61,7 +65,7 @@ function closeWorkspace(key,discard=false){
   const wasActive=workspace.active===key;workspace.tabs.splice(index,1);closeDrawer();
   if(wasActive){const next=workspace.tabs.find(t=>t.key===tab.returnKey)||workspace.tabs[Math.max(0,index-1)];workspace.active=next?.key||null;Object.assign(S,next?structuredClone(next.state):freshWorkspace('empty',S.team));history.replaceState(null,'',`#${S.page}`);render();window.scrollTo(0,next?.scroll||0);}else render();
 }
-function workspaceLabel(t){return t.page==='overview'?'财务预算':t.page==='execute'?'预算执行':t.page==='budget'?`年度预算 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='request'?`调整申请 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='contract'?(approvalUI.record(t.state.approvalId)?.contractKind==='training'?'培训合同上传申请单详情':'（项目合同）合同录入申请详情'):t.page==='adjustment'?`预算调整 · ${approvalUI.record(t.state.approvalId)?.person||''}`:titles[t.page];}
+function workspaceLabel(t){return t.page==='overview'?'财务预算':t.page==='execute'?'预算执行':t.page==='budget'?`年度预算 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='request'?`调整申请 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='contract'?(approvalUI.record(t.state.approvalId)?.feedbackDemo?approvalUI.record(t.state.approvalId).title:(approvalUI.record(t.state.approvalId)?.contractKind==='training'?'培训合同上传申请单详情':'（项目合同）合同录入申请详情')):t.page==='adjustment'?`预算调整 · ${approvalUI.record(t.state.approvalId)?.person||''}`:titles[t.page];}
 function renderWorkspace(){
   $('.workspace-tabs').innerHTML=workspace.tabs.map(t=>{
     const label=workspaceLabel(t);
@@ -328,13 +332,16 @@ $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeDraw
 window.addEventListener('message',event=>{const frame=$('.reimbursement-frame');if(frame&&event.source===frame.contentWindow&&event.data?.type==='budget-close-reimbursement')closeWorkspace('reimbursement');});
 window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(titles[p]){if(['actual','frozen'].includes(p)){S.page=p;closeDrawer();render();}else openWorkspace(p);}});
 render();
+const linkedDocument=new URLSearchParams(location.search).get('document');
+if(linkedDocument)openLinkedContract(linkedDocument);
 document.querySelector('erp-iteration-marks')?.configure(window.BudgetIterationMarks,{
   root:$('#content'),
   toolbar:!window.ERPClient?.hosted,storage:!window.ERPClient?.hosted,
-  configGlobal:'BudgetIterationMarks',
+  configGlobal:'BudgetIterationMarks',mergeNewVersions:true,
   documentBase:window.BudgetMarkDocumentBase||new URL('../../../../',location.href).href,
-  navigate:(page,mark)=>{if(!titles[page])return;if(page!==S.page){if(['actual','frozen'].includes(page))openDetail(page,'',M.months[0],M.months[11]);else openWorkspace(page);}if(page==='execute'){if(mark.id==='execution-annual')S.mode='annual';if(['execution-monthly','execution-balance'].includes(mark.id))S.mode='monthly';render();}}
+  navigate:(page,mark)=>{if(page==='contract'){if(S.page!=='contract')openLinkedContract('contract-feedback-pass-01');const section=mark.id==='contract-approval-order'?'form':'history';if(mark.selector)document.querySelector('[data-action="contract-section"][data-section="'+section+'"]')?.click();return;}if(!titles[page])return;if(page!==S.page){if(['actual','frozen'].includes(page))openDetail(page,'',M.months[0],M.months[11]);else openWorkspace(page);}if(page==='execute'){if(mark.id==='execution-annual')S.mode='annual';if(['execution-monthly','execution-balance'].includes(mark.id))S.mode='monthly';render();}}
 });
+window.ERPClient?.connect({snapshot:erpSnapshot,navigate:page=>{if(page.startsWith('contract:')){openLinkedContract(page.slice(9));return;}if(['overview','rules','application','approval'].includes(page))openWorkspace(page);},activate:activateWorkspace,close:closeWorkspace});
 if(window.ERPClient?.hosted)window.ERPIterationBridge.renderer(document.querySelector('erp-iteration-marks'),'budget');
-window.ERPClient?.connect({snapshot:erpSnapshot,navigate:page=>{if(['overview','rules','application','approval'].includes(page))openWorkspace(page);},activate:activateWorkspace,close:closeWorkspace});
+
 })();

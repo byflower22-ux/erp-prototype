@@ -8,6 +8,7 @@
   const filters={date:'2026-11-09',scheduleView:'week',project:'all',query:'',financeTab:'data',dataType:'salaries',analysisProject:'all',analysisPerson:'all',analysisTeam:'all',periodMode:'month',status:'all'};
   const weekInputs=new Map();
   let scheduleListObserver=null;
+  let mobileOffice=false,mobileApproval=null;
   try{
     lastRaw=localStorage.getItem(KEY);
     state=lastRaw?JSON.parse(lastRaw):M.seed();
@@ -111,7 +112,7 @@
     content.dataset.erpPage=page||'empty';
     if(!active)content.innerHTML=U.empty('从左侧菜单打开业务页面');
     else if(employee()&&page!=='schedule'&&!(page==='projects'&&currentTab()?.projectId&&state.members.some(m=>m.projectId===currentTab().projectId&&m.personId===currentUserId)))content.innerHTML=U.empty('当前身份没有该页面权限');
-    else if(page==='schedule')content.innerHTML=mobileHome?ProjectMobileHome.render(ctx()):(ctx().mobile?'':ProjectScheduleAccess.controls(ctx()))+ProjectSchedule.render(ctx());
+    else if(page==='schedule')content.innerHTML=mobileHome?(mobileOffice?mobileApproval.render():ProjectMobileHome.render(ctx())):(ctx().mobile?'':ProjectScheduleAccess.controls(ctx()))+ProjectSchedule.render(ctx());
     else if(page==='projects')content.innerHTML=renderProjects();
     else if(page==='consultants')content.innerHTML=ProjectConsultants.render(ctx());
     else if(page==='finance')content.innerHTML=ProjectFinance.render(ctx());
@@ -761,7 +762,11 @@
       if(a==='time-copy-week')timeBatch('copy-week');
       if(a==='time-batch')timeBatch();
       if(a==='schedule-day'){filters.date=target.dataset.date;filters.scheduleView='day';render();}
-      if(a==='mobile-entry'){mobile=true;mobileHome=true;if(!tabs.some(t=>t.key==='schedule'))tabs.push({key:'schedule',label:labels.schedule,nav:'schedule'});active='schedule';render();publish();}
+      if(a==='mobile-entry'){mobile=true;mobileHome=true;mobileOffice=false;if(!tabs.some(t=>t.key==='schedule'))tabs.push({key:'schedule',label:labels.schedule,nav:'schedule'});active='schedule';render();publish();}
+      if(a==='mobile-home-office'){
+        mobileApproval||=MobileContractApproval.create({host:content,onHome(){mobileOffice=false;render();window.scrollTo(0,0);},toast});
+        mobile=true;mobileHome=true;mobileOffice=true;render();window.scrollTo(0,0);
+      }
       if(a==='mobile-home-schedule'){mobile=true;mobileHome=false;navigate('schedule');}
       if(a==='correct')correctAmount(target.dataset.collection,target.dataset.id);
       if(a==='batch-detail')showBatch(target.dataset.id);
@@ -863,14 +868,16 @@
   const marks=document.getElementById('project-marks');
   const markConfig={id:'project-optimization',versions:ERPProjectAnalysisMarks.versions,marks:ERPProjectAnalysisMarks.marks};
   window.ProjectIterationMarks=markConfig;
-  marks.configure(markConfig,{root:content,toolbar:!ERPClient.hosted,storage:!ERPClient.hosted,configGlobal:'ProjectIterationMarks',documentBase:new URL('../../../',location.href).href,getPage:()=>content.dataset.erpPage,navigate:page=>navigate(page)});
+  marks.configure(markConfig,{root:content,toolbar:!ERPClient.hosted,storage:!ERPClient.hosted,mergeNewVersions:true,configGlobal:'ProjectIterationMarks',documentBase:new URL('../../../',location.href).href,getPage:()=>content.dataset.erpPage,navigate:(page,mark)=>{navigate(page);if(mark?.id.startsWith('contract-mobile-')){mobileApproval||=MobileContractApproval.create({host:content,onHome(){mobileOffice=false;render();window.scrollTo(0,0);},toast});mobile=true;mobileHome=true;mobileOffice=true;render();publish();content.querySelector('[data-mca-action="list"]')?.click();content.querySelector('[data-mca-action="detail"]')?.click();content.querySelector('[data-mca-action="section"][data-value="history"]')?.click();if(mark.id==='contract-mobile-review')content.querySelector('[data-mca-action="review"]')?.click();}}});
   marksConfigured=true;
-  if(ERPClient.hosted)ERPIterationBridge.renderer(marks,'project');
   ERPClient.connect({snapshot,navigate,activate,close,prepareLeave:prepareScheduleLeave});
+
   matchMedia('(max-width:760px)').addEventListener('change',()=>{if(currentTab()?.nav==='schedule'&&!dialog.open)render();});
   const initialMobileHome=mobileHome;
   renderStorage();navigate('schedule');
   if(initialMobileHome){mobile=true;mobileHome=true;render();publish();}
+  if(ERPClient.hosted)ERPIterationBridge.renderer(marks,'project');
+
 })();
 
 

@@ -8,8 +8,8 @@
       const hasUnifiedPreference=localStorage.getItem(element.storageKey)!==null;
       const read=id=>{const value=JSON.parse(localStorage.getItem('erp-iteration-marks:'+id+':config')||'null');return value?.id===id&&!ERPIterationMarks.validateConfig(value).length?value:null;};
       const page=read('budget-optimization'),menu=read('erp-navigation'),config=copy(element.config);
-      if(page){config.marks=config.marks.filter(m=>m.scope!=='page'||m.module!=='budget');config.marks.unshift(...page.marks.map(m=>({...m,scope:'page',module:'budget'})));config.versions.push(...page.versions);}
-      if(menu){config.marks=config.marks.filter(m=>m.scope!=='menu');config.marks.push(...menu.marks.map(m=>({...m,scope:'menu'})));config.versions.push(...menu.versions);}
+      if(page){const legacyVersions=new Set(page.versions.map(v=>v.id));config.marks=config.marks.filter(m=>m.scope!=='page'||m.module!=='budget'||!legacyVersions.has(m.version));config.marks.unshift(...page.marks.map(m=>({...m,scope:'page',module:'budget'})));config.versions.push(...page.versions);}
+      if(menu){const legacyVersions=new Set(menu.versions.map(v=>v.id));config.marks=config.marks.filter(m=>m.scope!=='menu'||!legacyVersions.has(m.version));config.marks.push(...menu.marks.map(m=>({...m,scope:'menu'})));config.versions.push(...menu.versions);}
       config.versions=[...new Map(config.versions.map(v=>[v.id,v])).values()];
       const ids=new Set();for(const mark of config.marks){while(ids.has(mark.id))mark.id='legacy-'+mark.id;ids.add(mark.id);}
       if((page||menu)&&!ERPIterationMarks.validateConfig(config).length)element.commitConfig(config);
@@ -29,7 +29,7 @@
     }
     function cancelPick(){if(!picking)return;send(picking.module,{type:'cancel-pick',request:picking.request});const editor=picking.editor;picking=null;editor.finishPick(false);editor.message('已取消选择，原标记内容保留。');}
     element.configure(window.ERPVersionMarks,{
-      root:document.querySelector('nav'),scopes:true,modules:[{id:'budget',label:'预算管理'},{id:'project',label:'项目管理与核算'}],
+      root:document.querySelector('nav'),scopes:true,mergeNewVersions:true,modules:[{id:'budget',label:'办公审批与预算'},{id:'project',label:'项目管理与移动审批'},{id:'sales',label:'销售合同管理'},{id:'orders',label:'订单管理'},{id:'audit',label:'AI审单记录'}],
       configGlobal:'ERPVersionMarks',documentBase:new URL('./',location.href).href,
       getPage:()=>pages.get(activeModule())||getActive()?.nav||'overview',getModule:()=>activeModule()||'budget',
       getExternalCount:()=>renderers.get(activeModule())?.count||0,
@@ -48,7 +48,7 @@
         const request=Date.now().toString(36)+Math.random().toString(36).slice(2);picking={module,request,editor};element.refresh();send(module,{type:'pick',request});frames[module].focus();return true;
       }
     });
-    const pendingLocate=new Map();migrate(element);element.refresh();
+    const pendingLocate=new Map();migrate(element);window.ERPApplyContractEntryMarks?.(element);element.refresh();
     window.addEventListener('message',event=>{
       const module=Object.keys(frames).find(key=>frames[key].contentWindow===event.source),data=event.data;
       if(!module||data?.protocol!==protocol)return;
