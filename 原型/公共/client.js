@@ -30,7 +30,7 @@
       if(adapter.prepareLeave(proceed))proceed();
       return;
     }
-    if (data.action === 'navigate' && typeof data.page === 'string') adapter.navigate(data.page);
+    if (data.action === 'navigate' && typeof data.page === 'string') adapter.navigate(data.page, data);
     if (['activate','close'].includes(data.action) && typeof data.key === 'string') adapter[data.action](data.key);
     publish();
   });

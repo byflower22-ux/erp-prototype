@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>付款单详情 · ERP</title>
+  <link rel="stylesheet" href="lease-orders.css">
+  <script src="../../物资管理/固定资产/model.js?v=20261230-i008-asset-log" defer></script>
+  <script src="lease-orders.js" defer></script>
+</head>
+<body>
+  <header class="order-toolbar"><a id="order-back" href="../../物资管理/固定资产/index.html?view=lease-expenses">‹ 返回租赁费用明细</a></header>
+  <main id="lease-order-detail" class="order-detail" aria-label="付款单详情"></main>
+  <p id="order-feedback" class="order-feedback" role="status" hidden></p>
+  <dialog id="order-confirm" aria-labelledby="order-confirm-title">
+    <form method="dialog">
+      <h2 id="order-confirm-title"></h2>
+      <p id="order-confirm-description"></p>
+      <div class="order-actions"><button value="cancel">取消</button><button class="order-primary" value="confirm">确认</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

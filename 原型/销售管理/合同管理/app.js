@@ -87,7 +87,7 @@
   }
   function orderModule(tab){
     const draft=tab.draft,locked=orderLocked(tab);
-    return `<section class="section order-section" aria-label="订单信息"><div class="order-section-heading"><h2>订单信息${locked?'':' <small>选填</small>'}</h2>${locked?'<span class="order-help">'+(tab.id?'关联订单不可修改':'由订单带入，不可修改')+'</span>':btn(draft.order?'更换订单':'关联订单','pick-order',draft.customerId?'':'disabled')}</div>${!locked&&!draft.customerId?'<p class="order-help">请先在基础信息中选择客户，再关联该客户名下的订单</p>':''}${orderTable(draft,!locked)}</section>`;
+    return `<section class="section order-section" aria-label="订单信息"><div class="order-section-heading"><h2>订单信息${locked?'':' <small>选填</small>'}</h2>${locked?'<span class="order-help">'+(tab.id?'关联订单不可修改':'由订单带入，不可修改')+'</span>':btn(draft.order?'更换订单':'关联订单','pick-order',draft.customerId?'':'disabled')}</div>${!locked&&!draft.customerId?'<p class="order-help">请先在基础信息中选择客户，再关联该客户名下的订单</p>':''}${orderTable(draft,!locked)}${!tab.id&&(draft.order||draft.orderId)?'<p class="order-help order-association-tip">合同审批通过后，若客户一致、订单仍处于生效状态、未关联其他合同，且订单总额与合同金额一致，将自动关联。</p>':''}</section>`;
   }
   function openOrderPicker(record){
     if(orderLocked(current())&&!record)return;

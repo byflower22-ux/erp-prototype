@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>固定资产 · ERP</title>
+  <link rel="stylesheet" href="styles.css?v=20261230-release1">
+</head>
+<body>
+  <nav id="local-tabs" class="workspace-tabs" aria-label="固定资产工作页签"></nav>
+  <erp-iteration-marks></erp-iteration-marks>
+  <main id="content"></main>
+  <section id="selection-page" aria-labelledby="selection-title" hidden></section>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <header><h2 id="dialog-title"></h2><button type="button" data-action="dismiss" aria-label="关闭弹窗">×</button></header>
+    <div id="dialog-body"></div>
+    <footer id="dialog-actions"></footer>
+  </dialog>
+  <dialog id="lease-team-dialog" aria-labelledby="lease-team-title">
+    <header><button type="button" id="lease-team-back">‹ 返回</button><h2 id="lease-team-title" tabindex="-1">选择使用团队</h2></header>
+    <form method="dialog" class="lease-team-form">
+      <div class="lease-team-tools">
+        <input type="search" id="lease-team-search" aria-label="搜索团队" placeholder="搜索团队名称">
+        <div class="lease-team-batch">
+          <label><input type="checkbox" id="lease-team-all"> 全选搜索结果</label>
+          <button type="button" id="lease-team-clear" class="btn outline">清空选择</button>
+        </div>
+      </div>
+      <div id="lease-team-options" role="group" aria-label="可选团队"></div>
+      <footer class="lease-team-footer">
+        <span id="lease-team-count" role="status"></span>
+        <button class="btn outline" type="submit" value="cancel">取消</button>
+        <button class="btn primary" type="submit" value="apply">应用筛选</button>
+      </footer>
+    </form>
+  </dialog>
+  <script src="../../公共/client.js?v=20261230-release1"></script>
+  <script src="../../公共/iteration-marks.js?v=20261230-release1"></script>
+  <script src="../../公共/iteration-marks-bridge.js?v=20261230-release1"></script>
+  <script src="../../公共/version-marks-config.js?v=20261230-release1"></script>
+  <script src="model.js?v=20261230-release1"></script>
+  <script src="excel-io.js?v=20261230-release1"></script>
+  <script src="app.js?v=20261230-release1"></script>
+</body>
+</html>

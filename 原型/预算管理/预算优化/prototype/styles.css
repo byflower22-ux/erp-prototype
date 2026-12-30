@@ -182,9 +182,15 @@
 .adjustment-unit{margin-left:auto}
 .reimbursement-frame{display:block;width:100%;height:calc(100vh - 166px);min-height:620px;border:0;background:#f3f5f9}
 
-.application-entry-page{min-height:calc(100vh - 170px);background:#fff;padding:36px 30px}
-.application-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;width:205px;height:110px;border:0;background:#fff;color:#fa4d3b}
+.application-entry-page{display:flex;flex-wrap:wrap;align-content:start;min-height:calc(100vh - 170px);background:#fff;padding:36px 30px}
+.application-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;width:205px;max-width:100%;height:110px;border:0;background:#fff;color:#fa4d3b;text-align:center;text-decoration:none}
 .application-entry strong{font-size:14px;color:#26374e;font-weight:600}
+.office-approval-views{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid #e3e7ef;background:#fff}
+.office-approval-views button{min-height:34px;border:0;border-bottom:2px solid transparent;border-radius:0;color:#475872}
+.office-approval-views [aria-pressed="true"]{color:#c74448;border-bottom-color:currentColor;font-weight:600}
+.office-approval-frame{display:block;width:100%;height:calc(100dvh - 110px);min-height:320px;border:0}
+.office-approval-frame[hidden]{display:none}
+@media(max-width:600px){.application-entry-page{gap:8px;padding:12px}.application-entry{width:calc((100% - 8px)/2)}.office-approval-views button{min-height:44px}}
 .drawer.confirmation-modal{position:relative;inset:auto;width:min(480px,100%);height:auto;max-height:85vh;border-radius:6px;overflow:hidden}
 #overlay:has(.confirmation-modal){display:flex;align-items:center;justify-content:center;padding:24px}
 .confirmation-modal .drawer-head{padding:18px 22px}

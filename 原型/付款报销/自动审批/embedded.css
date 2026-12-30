@@ -1,0 +1,73 @@
+.erp-approval-embedded body { min-width: 0; }
+.erp-approval-embedded .workspace { margin: 0; min-height: 100vh; }
+.erp-approval-embedded :is(.topbar, .sidebar, .workspace > .workspace-tabs, .workspace > .work-tabs, .workspace > .tabs, .workspace > .crumb) {
+  display: none !important;
+}
+.erp-approval-embedded .demo-return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  margin: 8px 14px 0;
+  padding: 0 10px;
+  border: 1px solid #dce3ec;
+  border-radius: 4px;
+  background: #fff;
+  color: #425c7b;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.erp-approval-embedded .file-preview-active .workspace > .demo-return { display: none; }
+.erp-approval-embedded #filePreviewView { height: 100vh; min-height: 0; }
+.erp-approval-embedded #filePreviewFrame { height: calc(100% - 48px); }
+.erp-approval-embedded :is(.table-wrap, .table-scroll) { max-width: 100%; }
+.lease-payment-status { margin: 12px 0; padding: 12px 16px; border: 1px solid #dce3ec; border-radius: 5px; background: #fff; overflow-wrap: anywhere; }
+.mobile-shell > .lease-payment-status { margin: 8px 12px; }
+.erp-approval-embedded .draft-state[hidden] { display: none; }
+
+@media (max-width: 600px) {
+  .erp-approval-embedded .mobile-shell .statusbar { display: none; }
+  .erp-approval-embedded .mobile-shell .approval-tabs { top: 56px; }
+  .erp-approval-embedded :is(.demo-return, .search button, .approval-action, .filter-btn) { min-height: 44px; }
+  .erp-approval-embedded :is(.page-head, .filter-row, .approval-toolbar, .document-context, .expense-head, .expense-tabs) { flex-wrap: wrap; }
+  .erp-approval-embedded :is(.page-head, .filter-row) { gap: 6px; }
+  .erp-approval-embedded :is(.search, .filter-select, .date-input, .filter-options) { max-width: 100%; min-width: 0; }
+  .erp-approval-embedded .search input { min-height: 44px; }
+  .erp-approval-embedded .filter-row { padding-block: 8px; }
+  .erp-approval-embedded .filter-options :is(button, input, select) { min-height: 38px; }
+  .erp-approval-embedded .table-wrap:has(#todoList) { overflow: visible; }
+  .erp-approval-embedded table:has(> #todoList) { display: block; width: 100%; min-width: 0; }
+  .erp-approval-embedded table:has(> #todoList) thead { display: none; }
+  #todoList { display: grid; gap: 8px; padding: 8px; background: #eef2f7; }
+  #todoList tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px; border: 1px solid #e0e6ef; border-radius: 5px; background: #fff; }
+  #todoList tr[hidden] { display: none !important; }
+  #todoList td { display: none; }
+  #todoList td[data-mobile-field] { display: block; min-width: 0; padding: 2px 0; border: 0; height: auto; overflow-wrap: anywhere; white-space: normal; }
+  #todoList td[data-mobile-field]::before { display: block; color: #596a82; font-size: 12px; content: attr(data-mobile-field); }
+  #todoList td:is([data-mobile-field="操作"], [data-mobile-field="标题"]) { grid-column: 1 / -1; }
+  #todoList td[data-mobile-field="操作"] { order: 1; }
+  #todoList td[data-mobile-field="标题"] { order: -1; }
+  #todoList td:is([data-mobile-field="操作"], [data-mobile-field="标题"])::before { display: none; }
+  #todoList .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  #todoList .actions a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; }
+  .erp-approval-embedded .review-split { display: block; }
+  .erp-approval-embedded .review-split > .review-drawer { position: static; max-height: none; overflow: visible; }
+  .erp-approval-embedded .review-split > .review-drawer.show { display: block; }
+  .erp-approval-embedded :is(.document-grid, .overview-grid, .approval-attachment-list, .invoice-row) { grid-template-columns: minmax(0, 1fr); }
+  .erp-approval-embedded :is(.document-field, .card-body, .expense-panel, .expense-group, .content) { min-width: 0; overflow-wrap: anywhere; }
+  .erp-approval-embedded :is(.review-split, .approval-history, #previewPage) :is(.table-wrap, .mini-table) { overflow-x: auto; }
+  .erp-approval-embedded .operation-log-table :is(th, td) { width: auto; padding-inline: 5px; }
+  #previewPage { padding-inline: 8px; }
+  #previewPage .panel { flex-direction: column; height: auto; min-height: 0; }
+  #previewPage .flist { width: 100%; max-height: 225px; border-right: 0; border-bottom: 1px solid #eef1f6; }
+  #previewPage .fsearch input { min-width: 0; }
+  #previewPage .frow { min-height: 40px; }
+  #previewPage :is(.pane-h, .acts, .pane-f) { flex-wrap: wrap; }
+  #previewPage .acts { margin-left: 0; }
+  #previewPage .pane-h .pn { overflow-wrap: anywhere; }
+  #previewPage .stage { min-height: 300px; max-height: 65vh; padding: 10px; }
+  #previewPage .stage-inner, .vw-stage { max-width: 100%; }
+  :is(#previewPage, .viewer) .page { max-width: 100%; }
+  :is(#previewPage, .viewer) .page.image { height: auto; aspect-ratio: 25 / 32; }
+  :is(#previewPage, .viewer) .payment-slip-rule { max-width: 100%; }
+}

@@ -185,9 +185,15 @@
 .adjustment-unit{margin-left:auto}
 .reimbursement-frame{display:block;width:100%;height:calc(100vh - 166px);min-height:620px;border:0;background:#f3f5f9}
 
-.application-entry-page{min-height:calc(100vh - 170px);background:#fff;padding:36px 30px}
-.application-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;width:205px;height:110px;border:0;background:#fff;color:#fa4d3b}
+.application-entry-page{display:flex;flex-wrap:wrap;align-content:start;min-height:calc(100vh - 170px);background:#fff;padding:36px 30px}
+.application-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;width:205px;max-width:100%;height:110px;border:0;background:#fff;color:#fa4d3b;text-align:center;text-decoration:none}
 .application-entry strong{font-size:14px;color:#26374e;font-weight:600}
+.office-approval-views{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid #e3e7ef;background:#fff}
+.office-approval-views button{min-height:34px;border:0;border-bottom:2px solid transparent;border-radius:0;color:#475872}
+.office-approval-views [aria-pressed="true"]{color:#c74448;border-bottom-color:currentColor;font-weight:600}
+.office-approval-frame{display:block;width:100%;height:calc(100dvh - 110px);min-height:320px;border:0}
+.office-approval-frame[hidden]{display:none}
+@media(max-width:600px){.application-entry-page{gap:8px;padding:12px}.application-entry{width:calc((100% - 8px)/2)}.office-approval-views button{min-height:44px}}
 .drawer.confirmation-modal{position:relative;inset:auto;width:min(480px,100%);height:auto;max-height:85vh;border-radius:6px;overflow:hidden}
 #overlay:has(.confirmation-modal){display:flex;align-items:center;justify-content:center;padding:24px}
 .confirmation-modal .drawer-head{padding:18px 22px}
@@ -322,6 +328,129 @@
 @media(max-width:650px){.contract-training-meta,.contract-project-grid{grid-template-columns:1fr}.contract-order-table{overflow-x:auto}.contract-order-table table{min-width:720px}.contract-form{padding:12px}.contract-actionbar .adjustment-status{width:100%}.contract-upload{overflow-wrap:anywhere}.contract-upload .link{margin-left:8px}}
 .contract-linked-order{margin-top:24px;padding-top:18px;border-top:1px solid #edf0f4}.contract-order-empty{margin:0;color:#8b95a5;font-size:12px}
 .contract-linked-order table{min-width:760px;width:100%;table-layout:fixed;border-collapse:collapse;white-space:normal;font-size:12px}.contract-linked-order th,.contract-linked-order td{position:static;padding:9px 8px;border:1px solid #ddd;text-align:left;line-height:1.6;color:#101a28;font-size:12px;overflow-wrap:anywhere}.contract-linked-order th{background:#f8f8f8;font-weight:600}.contract-linked-order th:nth-child(1),.contract-linked-order th:nth-child(2),.contract-linked-order th:nth-child(3){width:20%}.contract-linked-order th:nth-child(4),.contract-linked-order th:nth-child(5){width:15%}.contract-linked-order th:nth-child(6){width:10%}.contract-linked-order td:nth-child(4),.contract-linked-order td:nth-child(5){text-align:right;font-variant-numeric:tabular-nums}
+
+</style><style>
+.resignation-page { color: var(--ink); font-size: 13px; }
+body:has(.resignation-page) #prototype-bar { display: none; }
+.resignation-toolbar, .resignation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: var(--paper);
+}
+.resignation-toolbar .primary { min-width: 70px; padding: 6px 12px; }
+.resignation-tabs { gap: 4px; padding: 0; border-bottom: 1px solid var(--border); }
+.resignation-tabs button { border: 0; border-top: 2px solid var(--nav); border-radius: 0; color: var(--blue); }
+.resignation-tabs [aria-pressed="true"] { border-color: var(--red); background: var(--bg); color: var(--ink); }
+.resignation-paper { min-width: 0; padding-bottom: 20px; border-radius: 4px; background: var(--paper); }
+.resignation-paper h1 { padding: 11px 15px; border-bottom: 1px solid var(--border); font-size: 15px; }
+.resignation-section { max-width: 1280px; padding: 16px 15px 2px; }
+.resignation-section h2 { margin: 0 0 13px; color: #c83c34; font-size: 15px; }
+.resignation-section h3 { margin: 0 0 9px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 500; }
+.resignation-section h3:not(:first-child) { margin-top: 16px; }
+.resignation-section p { margin: 10px 0; }
+.resignation-basics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px 28px; }
+.resignation-field { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 6px; min-width: 0; }
+.resignation-field.wide { grid-column: 1 / -1; }
+.resignation-field > :is(input, select) { width: min(100%, 220px); }
+.resignation-field > :is(input, textarea).resignation-long, .resignation-long { width: min(100%, 560px); }
+.resignation-field > button.link { justify-self: start; }
+.resignation-page :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+.resignation-page :is(input, textarea)[readonly] { background: #f1f1f1; color: var(--ink); }
+.resignation-page textarea { min-height: 78px; padding: 8px 10px; border: 1px solid #dfe4ec; border-radius: 4px; font: inherit; resize: vertical; }
+.resignation-page :is(select, input, textarea):focus-visible { outline-offset: 1px; }
+.resignation-required { color: #c83c34; }
+.resignation-handover-fields { display: grid; gap: 10px; }
+.resignation-attachments, .resignation-attachments > span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.resignation-attachments button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.resignation-asset-group { margin-bottom: 10px; }
+.resignation-asset-group summary { display: list-item; padding: 10px 3px; cursor: pointer; }
+.resignation-asset-group summary > span:first-child { margin-inline-end: 12px; font-weight: 600; }
+.resignation-asset-table, .resignation-recipient-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.resignation-asset-table :is(th, td), .resignation-recipient-table :is(th, td) { padding: 9px 12px; text-align: left; }
+.resignation-asset-table thead, .resignation-recipient-table thead { background: var(--bg); }
+.resignation-asset-table td, .resignation-recipient-table td { border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.resignation-asset-table th:nth-child(2) { width: 37%; }
+.resignation-asset-table th:nth-child(3) { width: 16%; }
+.resignation-asset-table th:nth-child(4) { width: 24%; }
+.resignation-asset-table td button { white-space: normal; text-align: left; }
+.resignation-asset-note { color: #606b7c; line-height: 1.65; }
+#resignation-recipient-error, .resignation-recipient[aria-describedby] { color: #c83c34; }
+.drawer.confirmation-modal.resignation-recipient-modal { width: min(900px, 100%); }
+.resignation-recipient-modal .drawer-head { padding: 12px 18px; background: var(--nav); color: var(--paper); }
+.resignation-recipient-modal .drawer-head .close { color: var(--paper); }
+.resignation-recipient-modal .drawer-body { min-height: 0; overflow-y: auto; }
+.resignation-recipient-search { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.resignation-recipient-search input { width: min(360px, 100%); }
+.resignation-recipient-table th:first-child { width: 13%; }
+.resignation-recipient-table tbody tr { cursor: pointer; }
+.resignation-recipient-table tbody tr:has(:checked) { background: var(--soft-red); }
+.resignation-recipient-table label { display: grid; place-items: center; width: 28px; min-height: 24px; cursor: pointer; }
+.resignation-recipient-table input[type="radio"] { width: 14px; height: 14px; margin: 0; accent-color: var(--red); }
+.resignation-recipient-pages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 13px; }
+.resignation-recipient-pages [aria-current="page"] { border-color: var(--red); background: var(--red); color: white; }
+.resignation-recipient-pages button:disabled { cursor: default; opacity: .55; }
+.resignation-recipient-pages > span { padding-inline-start: 8px; }
+.resignation-recipient-empty, #resignation-recipient-selection { padding-block: 8px; }
+#resignation-recipient-selection:empty { display: none; }
+.resignation-extra-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 28px; }
+.resignation-extra-row label { display: inline-flex; align-items: center; gap: 5px; min-width: 157px; }
+.resignation-extra-row input[type="checkbox"] { width: 14px; height: 14px; margin: 0; accent-color: var(--red); }
+.resignation-stepper { display: inline-flex; align-items: center; }
+.resignation-stepper button { min-width: 26px; padding: 2px 5px; }
+.resignation-stepper input { width: 54px; height: 25px; padding: 2px 4px; text-align: center; }
+.resignation-section .resignation-extra-code { display: block; width: min(calc(100% - 20px), 246px); margin: 4px 0 8px 20px; }
+.resignation-section p.resignation-extra-code { color: #606b7c; overflow-wrap: anywhere; }
+.resignation-history { display: grid; gap: 14px; margin: 0; padding-left: 22px; }
+.resignation-history li > :last-child { display: block; margin-top: 4px; color: #606b7c; }
+.resignation-picker { display: grid; gap: 8px; }
+.resignation-approval-cards { display: none; }
+
+@media (max-width: 990px) {
+  .resignation-basics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .resignation-field { grid-template-columns: 105px minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .resignation-toolbar { gap: 6px; padding: 8px; }
+  .resignation-toolbar button, .resignation-tabs button { min-height: 44px; }
+  .resignation-section { padding: 13px 12px 2px; }
+  .resignation-basics { grid-template-columns: minmax(0, 1fr); }
+  .resignation-field { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .resignation-field > :is(input, select, button.link) { min-height: 44px; }
+  .resignation-field > :is(input, select) { width: 100%; }
+  .resignation-extra-row label { min-height: 44px; }
+  .resignation-stepper button { min-width: 44px; min-height: 44px; }
+  .resignation-section input.resignation-extra-code { height: 44px; }
+  .resignation-asset-group summary { min-height: 44px; }
+  .resignation-asset-table :is(thead), .resignation-recipient-table :is(thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(.resignation-asset-table, .resignation-recipient-table), :is(.resignation-asset-table, .resignation-recipient-table) tbody { display: block; }
+  .resignation-asset-table tr { display: grid; gap: 4px; padding: 8px; border-top: 1px solid var(--border); }
+  .resignation-asset-table td { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 6px; padding: 2px 0; border: 0; }
+  .resignation-asset-table td::before { content: attr(data-label); color: #606b7c; }
+  .resignation-asset-table td button { min-height: 44px; justify-self: start; }
+  #overlay:has(.resignation-recipient-modal) { padding: 8px; }
+  .drawer.confirmation-modal.resignation-recipient-modal { max-height: calc(100dvh - 16px); }
+  .resignation-recipient-modal .drawer-body { padding: 12px; }
+  .resignation-recipient-search input { min-height: 44px; }
+  .resignation-recipient-table tr { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .resignation-recipient-table td { padding: 0 6px; border: 0; }
+  .resignation-recipient-table td:first-child { grid-column: 1; grid-row: 1 / 4; align-self: center; }
+  .resignation-recipient-table td:nth-child(3) { grid-column: 2; grid-row: 1; font-weight: 600; }
+  .resignation-recipient-table label, .resignation-recipient-pages button { min-width: 44px; min-height: 44px; }
+  .resignation-recipient-modal .drawer-foot button { min-height: 44px; }
+  .approval-page tbody tr[data-resignation], .approval-page .resignation-only-table { display: none; }
+  .resignation-approval-cards { display: grid; gap: 10px; }
+  .resignation-approval-card { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 4px; }
+  .resignation-approval-card header, .resignation-approval-card footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .resignation-approval-card header > button { flex: 1; min-height: 44px; padding: 0; text-align: left; white-space: normal; }
+  .resignation-approval-card p { margin: 0; overflow-wrap: anywhere; }
+  .resignation-approval-card footer button { min-height: 44px; }
+}
 
 </style></head>
 <body>
@@ -1065,6 +1194,1075 @@ window.BudgetIterationMarks = {
 })(typeof window==='undefined'?globalThis:window);
 
 </script><script>
+(function () {
+  'use strict';
+
+  const storageKey = 'erp-fixed-assets-demo-v1';
+  const categories = {
+    'CE-电脑设备': ['01-笔记本电脑', '02-显示器', '03-电脑主机', '04-打印机'],
+    'EE-数码通讯设备': ['02-手机(数码通讯设备)'],
+    'B-电器设备': ['01-空调', '02-冰箱', '03-投影仪'],
+    'C-办公家具': ['01-办公桌', '02-办公椅', '03-文件柜']
+  };
+  const legacyComputerSubtypes = {
+    '02-台式电脑': '03-电脑主机',
+    '03-显示器': '02-显示器'
+  };
+  const statuses = ['良好', '维修中', '闲置', '已转让', '已报废', '报废', '损坏还未报废', '丢失', '闲置无归属'];
+  const units = ['台', '件', '个', '套', '张', '把', '部', '条', '支', '组', '只'];
+  const channels = ['音麦购销群', '京东', '供应商采购', '其他'];
+  const organizations = [
+    ['博商集团', '行政部', '财务部'], ['博商深圳', '深圳三部', '质量部'],
+    ['博商广州', '运营部'], ['博商东莞', '综合部'], ['博商佛山'], ['博商苏州'],
+    ['博商长沙'], ['博商重庆'], ['博商管理'], ['博商海外'], ['博商无锡'], ['博商上海'],
+    ['博商武汉'], ['博商杭州'], ['博商北京'], ['博商成都'], ['博商中山']
+  ];
+  const people = [
+    ['D00234', '周晓宁', '院长助理', '博商集团', '行政部', '综合支持组'],
+    ['B00000', '超级管理员', '助理', '博商集团', '行政部', '博商科技'],
+    ['D00015', '测试账号', '助理', '博商集团', '行政部', '综合支持组'],
+    ['D00021', '陈晓冰', '副秘书长', '博商集团', '行政部', '综合支持组'],
+    ['D00111', '陆文清', '董事长', '博商集团', '行政部', '综合支持组'],
+    ['D00318', '唐若宁', '会计', '博商集团', '财务部', '财务组'],
+    ['D00036', '林启明', '项目顾问', '博商深圳', '深圳三部', '深圳三部'],
+    ['D00048', '周维新', '质检专员', '博商深圳', '质量部', '项目服务团队'],
+    ['D00057', '陈思远', '项目顾问', '博商深圳', '深圳三部', '深圳三部'],
+    ['D00062', '李禾', '运营专员', '博商广州', '运营部', '运营组'],
+    ['D00078', '许宁', '行政专员', '博商东莞', '综合部', '行政组'],
+    ['D00081', '方云', '行政专员', '博商集团', '行政部', '综合支持组']
+  ].map(([id, name, title, company, department, team]) => ({
+    id, name, title, company, department: company + '/' + department, team
+  }));
+  const person = id => people.find(item => item.id === id);
+  // 原型组织数据，演示团队负责人带出规则。
+  const demoTeamLeaders = new Map([
+    ['行政服务部', '陈敏', '行政部'],
+    ['财务组', '许清妍', '财务部'],
+    ['深圳三部', '梁景航', '深圳三部'],
+    ['项目服务团队', '沈亦安', '质量部'],
+    ['运营组', '程悦宁', '运营部'],
+    ['综合支持组', '周晓宁', '行政部'],
+    ['市场推广组', '顾思齐', '市场部'],
+    ['商务拓展组', '罗景川', '商务部'],
+    ['客户服务组', '林嘉禾', '客户服务部'],
+    ['人力资源组', '许若晴', '人力资源部'],
+    ['信息技术组', '宋子谦', '信息技术部'],
+    ['教务支持组', '唐夕文', '教务部'],
+    ['品牌传播组', '郑言溪', '品牌部'],
+    ['产品运营组', '周予桐', '产品部'],
+    ['供应链支持组', '方书宁', '供应链部'],
+    ['博商科技', '沈亦舟', '行政部'],
+    ['行政组', '顾安然', '综合部']
+  ].map(([team, name, department]) => [team, {name, department}]));
+  const admin = 'B00000';
+  const assetProperties = ['自有资产', '租赁资产'];
+  const leaseExpenseColumns = ['费用月份', '资产名称', '资产编码', '租赁日期', '出租方', '当前使用团队', '当前使用人', '当月应计租金（元）'];
+  const leasePaymentColumns = ['已付金额（元）', '未付金额（元）', '付款状态', '付款单号'];
+  const leasePaymentStatuses = ['待付款', '付款申请中', '已付款'];
+  const leaseOrderStatuses = {submitted: '待审批', approved: '待支付', paid: '已付款', rejected: '已驳回'};
+  const leaseOrderNumber = id => 'ZLFK-' + id.slice(0, 12).toUpperCase();
+  const assetProperty = asset => asset.property || assetProperties[0];
+  const isLeased = asset => assetProperty(asset) === assetProperties[1];
+  const numberLead = asset => isLeased(asset) ? 'ZL' : 'BS';
+  const assetNumbers = asset => [asset.number, ...(asset.previousNumbers || [])];
+  const blankLease = () => ({lessor: '', startDate: '', monthlyRent: '', term: '', rates: [], charges: []});
+  const charge = (year, month, amount) => ({year, month, amount});
+  const businessCalendar = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+
+  function businessDate(date = new Date()) {
+    const parts = businessCalendar.formatToParts(date);
+    return ['year', 'month', 'day'].map(type => parts.find(part => part.type === type).value).join('-');
+  }
+
+  const recordClock = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium'
+  });
+
+  function recordAsset(asset, changes, type, detail, fields = []) {
+    const actor = person(admin);
+    const record = {type, detail, fields, actor: actor.name, actorId: actor.id, at: recordClock.format(new Date())};
+    return {...asset, ...changes, revision: (asset.revision || 0) + 1, records: [...asset.records, record]};
+  }
+
+  function leaseStatus(lease, date = new Date()) {
+    if (!lease.stop) return '租赁中';
+    return lease.stop.lastDate <= businessDate(date) ? '已停租' : '待停租';
+  }
+
+  function assignment(asset) {
+    const employee = person(asset.userId);
+    const name = asset.userName ?? employee?.name ?? '';
+    const team = asset.useTeam ?? employee?.team ?? '';
+    return {name, team, department: employee?.department, company: employee?.company};
+  }
+
+  function amountCents(value) {
+    const text = String(value).trim();
+    if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return null;
+    const [whole, fraction = ''] = text.split('.');
+    return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
+  }
+
+  function periodLabel({year, month}) {
+    return year ? year + '年' + Number(month) + '月' : Number(month) + '月（年份未注明）';
+  }
+
+  function monthNumber(period) {
+    if (!/^(?!0000)\d{4}-(?:0[1-9]|1[0-2])$/.test(period)) return null;
+    return Number(period.slice(0, 4)) * 12 + Number(period.slice(5)) - 1;
+  }
+
+  function monthParts(index) {
+    return {year: String(Math.floor(index / 12)).padStart(4, '0'), month: String(index % 12 + 1).padStart(2, '0')};
+  }
+
+  function generatedExpensePeriods(periods, date = new Date()) {
+    const current = businessDate(date).slice(0, 7);
+    return [...new Set(periods)].filter(period => monthNumber(period) !== null && period <= current);
+  }
+
+  function nextExpenseMonthStarts(date = new Date()) {
+    const next = monthParts(monthNumber(businessDate(date).slice(0, 7)) + 1);
+    return Date.parse(next.year + '-' + next.month + '-01T00:00:00+08:00');
+  }
+
+  function leaseRange(lease) {
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(lease.startDate) ? monthNumber(lease.startDate.slice(0, 7)) : null;
+    const term = Number(lease.term);
+    if (start === null || !Number.isSafeInteger(term) || term < 1 || start + term > 10000 * 12) return null;
+    return {start, end: start + term - 1};
+  }
+
+  function rentRates(rates, range) {
+    const prices = new Map();
+    const duplicatePrices = new Set();
+    for (const rate of rates) {
+      const month = monthNumber(rate.period);
+      if (month === null || month < range.start || month > range.end || amountCents(rate.amount) === null) continue;
+      if (prices.has(month)) duplicatePrices.add(month);
+      prices.set(month, rate.amount);
+    }
+    for (const month of duplicatePrices) prices.delete(month);
+    return prices;
+  }
+
+  function rentSchedule(lease) {
+    const {rates = [], stop} = lease;
+    const cutoff = stop ? monthNumber(stop.lastDate.slice(0, 7)) : null;
+    const charges = stop ? lease.charges.filter(item => {
+      const index = monthNumber(item.year + '-' + item.month);
+      return index === null || index < cutoff;
+    }) : lease.charges;
+    if (stop) {
+      const [year, month] = stop.lastDate.split('-');
+      charges.push({year, month, amount: stop.amount, settled: true});
+    }
+    const range = leaseRange(lease);
+    if (!range || amountCents(lease.monthlyRent) === null) return {months: [], extra: charges};
+    const end = cutoff === null ? range.end : Math.min(range.end, cutoff);
+    const manual = new Map(charges.filter(item => amountCents(item.amount) !== null)
+      .map(item => [monthNumber(item.year + '-' + item.month), item]));
+    const prices = rentRates(rates, range);
+    const months = [];
+    let amount = lease.monthlyRent;
+    for (let index = range.start; index <= end; index++) {
+      amount = prices.get(index) ?? amount;
+      const entry = manual.get(index);
+      months.push({...monthParts(index), amount: entry?.amount ?? amount, manual: Boolean(entry), settled: entry?.settled});
+    }
+    const extra = charges.filter(item => {
+      const index = monthNumber(item.year + '-' + item.month);
+      return index === null || index < range.start || index > end;
+    });
+    return {months, extra};
+  }
+
+  function rentForMonth(lease, period) {
+    const index = monthNumber(period);
+    if (index === null) return '';
+    const [year, month] = period.split('-');
+    const stopMonth = lease.stop?.lastDate.slice(0, 7);
+    if (stopMonth && period >= stopMonth) return period === stopMonth ? lease.stop.amount : '';
+    const manual = lease.charges.find(item => item.year === year && item.month === month && amountCents(item.amount) !== null);
+    if (manual) return manual.amount;
+    const range = leaseRange(lease);
+    if (!range || index < range.start || index > range.end || amountCents(lease.monthlyRent) === null) return '';
+    let latest = range.start - 1;
+    let amount = lease.monthlyRent;
+    for (const [effective, price] of rentRates(lease.rates || [], range)) {
+      if (effective <= index && effective > latest) {
+        latest = effective;
+        amount = price;
+      }
+    }
+    return amount;
+  }
+
+  function formatCents(cents) {
+    return cents === null ? '' : String(cents / 100n) + '.' + String(cents % 100n).padStart(2, '0');
+  }
+
+  function currentRent(lease, date = new Date()) {
+    return formatCents(amountCents(rentForMonth(lease, businessDate(date).slice(0, 7))));
+  }
+
+  function receivedRent(request) {
+    return (request.receipts || []).reduce((sum, receipt) => sum + (amountCents(receipt.amount) ?? 0n), 0n);
+  }
+
+  function leaseOrderLineStatus(request) {
+    if (request.status) return request.status;
+    if (receivedRent(request) >= amountCents(request.amount)) return 'paid';
+    return request.releasedAt ? 'rejected' : 'submitted';
+  }
+
+  function leasePaymentState(asset, period, due) {
+    const requests = (asset.leasePayments || []).filter(item => item.period === period);
+    const paid = requests.reduce((sum, request) => sum + receivedRent(request), 0n);
+    const unpaid = due > paid ? due - paid : 0n;
+    const active = requests.some(request => ['submitted', 'approved'].includes(leaseOrderLineStatus(request)));
+    const status = active || paid > 0n && unpaid > 0n ? '付款申请中' : paid > 0n ? '已付款' : '待付款';
+    const orderIds = [...new Set(requests.filter(request => receivedRent(request) > 0n ||
+      leaseOrderLineStatus(request) !== 'rejected').map(request => request.id))];
+    return {paid: formatCents(paid), unpaid: formatCents(unpaid), canApply: status === '待付款' && unpaid > 0n, status, orderIds, requests};
+  }
+
+  function rentPaymentStatus(asset, period) {
+    return asset?.lease ? leasePaymentState(asset, period, amountCents(rentForMonth(asset.lease, period)) ?? 0n).status : '';
+  }
+
+  const rentIsLocked = status => status === '已付款' || status === '付款申请中';
+
+  function rentChangeIssue(before, after) {
+    if (!before.leasePayments?.length || after.deleted) return '';
+    const periods = new Set(before.leasePayments.map(item => item.period));
+    for (const period of periods) {
+      const previous = isLeased(before) && before.lease ? amountCents(rentForMonth(before.lease, period)) : null;
+      const next = isLeased(after) && after.lease ? amountCents(rentForMonth(after.lease, period)) : null;
+      if (previous === next) continue;
+      const {status} = leasePaymentState(before, period, previous ?? 0n);
+      if (rentIsLocked(status)) return period + ' 租金' + (status === '付款申请中' ? '正在申请付款' : status) + '，不能修改';
+    }
+    return '';
+  }
+
+  function leaseExpenses(assets, periods, date = new Date()) {
+    const entries = [];
+    let total = 0n;
+    const leased = assets.filter(asset => (!asset.deleted && isLeased(asset) && asset.lease) || asset.leasePayments?.length);
+    for (const period of generatedExpensePeriods(periods, date)) {
+      for (const asset of leased) {
+        const cents = isLeased(asset) && asset.lease ? amountCents(rentForMonth(asset.lease, period)) : null;
+        const payment = leasePaymentState(asset, period, cents ?? 0n);
+        if ((asset.deleted || cents === null) && !payment.requests.length) continue;
+        if (asset.deleted) payment.canApply = false;
+        entries.push({asset, period, amount: formatCents(cents ?? 0n), payment,
+          settled: asset.lease?.stop?.lastDate.slice(0, 7) === period});
+        total += cents ?? 0n;
+      }
+    }
+    return {entries, total: formatCents(total)};
+  }
+
+  function leasePayment(assets, period, lessor, selected) {
+    const expenses = leaseExpenses(assets, [period]).entries.filter(({asset, amount}) =>
+      !asset.deleted && isLeased(asset) && amountCents(amount) > 0n);
+    const lessors = [...new Set(expenses.map(({asset}) => asset.lease.lessor?.trim()).filter(Boolean))];
+    const hasAvailable = expenses.some(({asset, payment}) => asset.lease.lessor?.trim() && payment.canApply);
+    const teams = new Map();
+    const missingTeams = [];
+    const candidates = [];
+    const lines = [];
+    const missingLessors = expenses.filter(({asset, payment}) => !asset.lease.lessor?.trim() && payment.canApply).length;
+    let total = 0n;
+    for (const {asset, payment, amount} of expenses) {
+      if (!lessor || asset.lease.lessor?.trim() !== lessor) continue;
+      const team = assignment(asset).team?.trim();
+      const {canApply, status, orderIds} = payment;
+      candidates.push({id: asset.id, name: asset.name, number: asset.number, team, amount, canApply, status, orderIds});
+      if (!canApply || selected && !selected.has(asset.id)) continue;
+      const cents = amountCents(amount);
+      if (!team) missingTeams.push(asset.number);
+      else teams.set(team, (teams.get(team) || 0n) + cents);
+      lines.push({id: asset.id, number: asset.number, name: asset.name, team, amount});
+      total += cents;
+    }
+    const allocations = [...teams].map(([team, cents]) => ({team, amount: formatCents(cents), leader: demoTeamLeaders.get(team)}));
+    const missingLeaders = allocations.filter(({leader}) => !leader).map(({team}) => team);
+    return {lessors, hasAvailable, allocations, lines, candidates, total: formatCents(total), count: lines.length,
+      missingTeams, missingLeaders, missingLessors};
+  }
+
+  function submitLeasePayment(assets, draft) {
+    if (assets.some(asset => asset.leasePayments?.some(item => item.id === draft.id))) return assets;
+    const selected = new Set(draft.lines.map(line => line.id));
+    const current = leasePayment(assets, draft.period, draft.lessor, selected);
+    if (!current.count || current.count !== draft.lines.length || current.missingTeams.length || current.total !== draft.total ||
+        current.lines.some(line => !draft.lines.some(item => item.id === line.id && item.team === line.team && item.amount === line.amount))) {
+      throw new LeasePaymentError('所选明细的付款状态、租金或分摊团队已变化，请返回固定资产重新选择');
+    }
+    if (current.missingLeaders.length) throw new LeasePaymentError('团队未配置负责人：' + current.missingLeaders.join('、'));
+    const lines = new Map(current.lines.map(line => [line.id, line]));
+    const leaders = new Map(current.allocations.map(({team, leader}) => [team, leader]));
+    return assets.map(asset => {
+      const line = lines.get(asset.id);
+      if (!line) return asset;
+      const request = {id: draft.id, period: draft.period, lessor: draft.lessor, team: line.team,
+        name: asset.name, number: asset.number, leader: leaders.get(line.team), amount: line.amount,
+        submittedAt: businessDate(), status: 'submitted', receipts: []};
+      if (line.id === current.lines[0].id) request.application = draft.application;
+      return recordAsset(asset, {leasePayments: [...(asset.leasePayments || []), request]}, '租赁付款申请',
+        '提交租赁付款申请 ' + leaseOrderNumber(draft.id), [draft.period + ' 应付租金 ' + line.amount + ' 元', '申请状态 待审批']);
+    });
+  }
+
+  class LeasePaymentError extends Error {}
+
+  function leasePaymentOrders(assets) {
+    const orders = new Map();
+    for (const asset of assets) {
+      for (const request of asset.leasePayments || []) {
+        let order = orders.get(request.id);
+        if (!order) {
+          order = {id: request.id, number: leaseOrderNumber(request.id), period: request.period, lessor: request.lessor,
+            submittedAt: request.submittedAt, lines: [], cents: 0n};
+          orders.set(request.id, order);
+        }
+        if (request.application) order.application = request.application;
+        if (request.updatedAt) order.updatedAt = request.updatedAt;
+        const rent = asset.lease ? amountCents(rentForMonth(asset.lease, request.period)) : null;
+        order.cents += amountCents(request.amount) ?? 0n;
+        order.lines.push({name: request.name || asset.name, number: request.number || asset.number, team: request.team,
+          amount: request.amount, leader: request.leader, status: leaseOrderLineStatus(request),
+          legacy: !request.status, hasReceipts: receivedRent(request) > 0n, fullAmount: rent === amountCents(request.amount)});
+      }
+    }
+    return [...orders.values()].map(({cents, ...order}) => {
+      const states = order.lines.map(line => line.status);
+      const status = ['submitted', 'approved', 'paid', 'rejected'].find(state => states.includes(state));
+      const needsReview = order.lines.some(line => line.legacy && (!line.fullAmount || line.status !== 'paid' && line.hasReceipts));
+      return {...order, status, needsReview, total: formatCents(cents)};
+    });
+  }
+
+  function updateLeasePaymentOrder(assets, id, action) {
+    const order = leasePaymentOrders(assets).find(item => item.id === id);
+    const allowed = {approve: ['submitted', 'approved'], reject: ['submitted', 'rejected'], pay: ['approved', 'paid']};
+    const transition = allowed[action];
+    if (!order || !transition || order.status !== transition[0]) throw new LeasePaymentError('付款单状态已变化，请重新核对');
+    if (order.needsReview && action !== 'reject') throw new LeasePaymentError('历史付款金额需先对账');
+    const status = transition[1];
+    const date = businessDate();
+    const operation = {approve: '租赁付款审批通过', reject: '租赁付款申请驳回', pay: '租赁确认付款'}[action];
+    return assets.map(asset => {
+      const pending = item => item.id === id && ['submitted', 'approved'].includes(leaseOrderLineStatus(item));
+      const request = asset.leasePayments?.find(pending);
+      if (!request) return asset;
+      const leasePayments = asset.leasePayments.map(item => {
+        if (!pending(item)) return item;
+        const receipts = action === 'pay' ? [{date, amount: item.amount}] : item.receipts || [];
+        return {...item, status, updatedAt: date, receipts};
+      });
+      return recordAsset(asset, {leasePayments}, operation, operation + ' ' + order.number,
+        [request.period + ' 租金 ' + request.amount + ' 元', '申请状态 ' + leaseOrderStatuses[leaseOrderLineStatus(request)] + ' → ' + leaseOrderStatuses[status]]);
+    });
+  }
+
+  function blank() {
+    return {
+      name: '', spec: '', type: '', subtype: '', config: '', configPrice: '', unit: '', quantity: '',
+      purchasedAt: '', channel: '', buyerId: admin, months: '', cost: '', storagePoint: '',
+      method: '年限法', depreciation: '', remaining: '', userId: admin, formerUser: '',
+      status: '良好', originalNumber: '', remark: '', location: '当前位置', records: [], revision: 0,
+      property: assetProperties[0]
+    };
+  }
+
+  function seed() {
+    const commonAppliance = {
+      type: 'B-电器设备', subtype: '02-冰箱', spec: '2222', unit: '个', quantity: '1',
+      originalNumber: '11222222', channel: '音麦购销群', purchasedAt: '2024-10-15T17:10:52',
+      months: '60', cost: '5.2', depreciation: '3', remaining: '2'
+    };
+    const archivedSamples = [
+      ['0161', '冰箱'], ['0158', '冰箱'], ['0021', '冰箱'], ['0059', '冰箱'],
+      ['0164', '冰箱'], ['0172', '冰箱'], ['0108', '冰箱'], ['0136', '冰箱']
+    ].map(([suffix, name]) => ({...commonAppliance, name, number: 'BS-B022411-' + suffix}));
+    const owned = [
+      {name: '测试戴尔显示器', number: 'BS-A032612-0001', originalNumber: 'CS9032', type: 'A-电子设备',
+        subtype: '03-显示器', unit: '台', quantity: '1', purchasedAt: '2026-12-01T00:12:00',
+        cost: '2000', depreciation: '2000', remaining: '2000', months: '60', userId: 'D00036',
+        formerUser: '超级管理员'},
+      {name: '电脑', number: 'BS-A012509-0001', originalNumber: '1356', type: 'A-电子设备',
+        subtype: '01-笔记本电脑', unit: '件', quantity: '1', purchasedAt: '2025-09-15T00:00:00',
+        depreciation: '0', remaining: '0', buyerId: '', userId: ''},
+      {name: '1119资产', number: 'BS-A012411-0001', originalNumber: '123456', type: 'A-电子设备',
+        subtype: '01-笔记本电脑', unit: '个', quantity: '1', purchasedAt: '2024-11-19T17:11:03',
+        cost: '2.222', depreciation: '2', remaining: '1', months: '60', buyerId: 'D00048',
+        userId: 'D00048', formerUser: '赵旭', status: '已转让'},
+      ...archivedSamples,
+      {name: '会议室投影仪', number: 'BS-B032410-0001', originalNumber: 'PJ201', type: 'B-电器设备',
+        subtype: '03-投影仪', unit: '台', quantity: '1', purchasedAt: '2024-10-10T09:30:00',
+        cost: '3600', userId: 'D00062', storagePoint: '第二会议室'},
+      {name: '财务部文件柜', number: 'BS-C032409-0001', originalNumber: 'CW103', type: 'C-办公家具',
+        subtype: '03-文件柜', unit: '个', quantity: '2', purchasedAt: '2024-09-21T14:05:00',
+        cost: '980', userId: 'D00318', status: '闲置'}
+    ].map((asset, index) => ({...blank(), id: 'demo-' + (index + 1), ...asset}));
+    return withRentalExamples(owned);
+  }
+
+  function rentalExamples() {
+    const laptops = [
+      ['0001', '联想昭阳 K4E 14英寸 16G+512G 黑', '2024-03-20', '95', '林启明', '深圳三部'],
+      ['0002', '联想 ThinkPad L13 13.3英寸 8+256G', '2024-03-25', '68', '行政服务部', '行政服务部'],
+      ['0003', '联想 S14 14英寸 i5/16G+512G 银色', '2024-03-18', '95', '陈思远', '深圳三部']
+    ].map(([serial, spec, date, rent, userName, useTeam]) => ({
+      id: 'lease-demo-' + serial, number: 'ZL-CE-01-' + serial,
+      name: '租赁笔记本电脑', spec, type: 'CE-电脑设备', subtype: '01-笔记本电脑', unit: '台', quantity: '1',
+      purchasedAt: date + 'T00:00:00', userName, useTeam,
+      lease: {lessor: '小熊U租', monthlyRent: rent, term: '6', charges: [charge('', '11', '0'), charge('', '12', rent)]}
+    }));
+    const equipment = [
+      {id: 'lease-demo-monitor', number: 'ZL-CE-02-0001', name: '租赁显示器', spec: '戴尔 24英寸 IPS',
+        deviceName: '戴尔 24英寸 IPS 显示器',
+        type: 'CE-电脑设备', subtype: '02-显示器', purchasedAt: '2026-11-12T00:00:00', useTeam: '行政服务部',
+        userName: '行政服务部', lease: {lessor: '小熊U租', monthlyRent: '45', term: '12',
+          charges: [charge('2026', '11', '28.50'), charge('2026', '12', '45')]}},
+      {id: 'lease-demo-projector', number: 'ZL-B-03-0001', name: '租赁会议投影仪', spec: '1080P 短焦投影',
+        type: 'B-电器设备', subtype: '03-投影仪', purchasedAt: '2026-11-18T00:00:00', useTeam: '运营组',
+        userName: '李禾', lease: {lessor: '示例会务设备服务商', monthlyRent: '180', term: '3',
+          charges: [charge('2026', '11', '0'), charge('2026', '12', '180')]}, remark: '11月试用，租金为0元'},
+      {id: 'lease-demo-phone', number: 'ZL-EE-02-0001', name: '租赁测试手机', spec: '安卓 128G',
+        deviceName: '安卓测试手机 128G',
+        type: 'EE-数码通讯设备', subtype: '02-手机(数码通讯设备)', purchasedAt: '2026-12-05T00:00:00',
+        useTeam: '项目服务团队', userName: '周维新', lease: {lessor: '示例设备服务商', monthlyRent: '88', term: '3',
+          charges: []}, remark: '待登记首月租金'},
+      {id: 'lease-demo-printer', number: 'ZL-CE-04-0001', name: '租赁激光打印机', spec: 'A4 双面黑白激光打印',
+        deviceName: 'A4 双面黑白激光打印机',
+        type: 'CE-电脑设备', subtype: '04-打印机', purchasedAt: '2026-10-20T00:00:00', useTeam: '财务组',
+        userName: '唐若宁', lease: {lessor: '示例办公设备服务商', monthlyRent: '120', term: '12',
+          charges: [charge('2026', '10', '40'), charge('2026', '11', '120'), charge('2026', '12', '120')]}}
+    ];
+    return [...laptops, ...equipment].map(asset => ({
+      ...blank(), property: assetProperties[1], unit: '台', quantity: '1', userId: '', ...asset
+    }));
+  }
+
+  function rentalPaymentExamples() {
+    const teams = ['行政服务部', '财务组', '深圳三部', '项目服务团队', '运营组', '综合支持组', '市场推广组', '商务拓展组',
+      '客户服务组', '人力资源组', '信息技术组', '教务支持组', '品牌传播组', '产品运营组', '供应链支持组'];
+    const equipment = [
+      ['办公电脑主机', 'CE-电脑设备', '03-电脑主机', 1, 18500, '台'],
+      ['办公激光打印机', 'CE-电脑设备', '04-打印机', 2, 11600, '台'],
+      ['办公桌', 'C-办公家具', '01-办公桌', 1, 6300, '张']
+    ];
+    const period = '2026-12';
+    const lessor = '示例设备租赁商（批量）';
+    const applications = [
+      {id: '8733aa87-ee28-49df-b01a-6b92486d038b', paid: 'full'},
+      {id: 'cb30835b-305a-4203-a826-db5eea3152c2', paid: 'none'}
+    ];
+    return Array.from({length: 36}, (_, index) => {
+      const team = teams[index % teams.length];
+      const [device, type, subtype, firstSerial, baseRent, unit] = equipment[Math.floor(index / teams.length)];
+      const serial = String(firstSerial + index % teams.length).padStart(4, '0');
+      const cents = BigInt(baseRent + (index % 5) * 250);
+      const amount = formatCents(cents);
+      const application = applications[Math.floor((index - 27) / 3)];
+      const leasePayments = [];
+      if (application) {
+        const status = application.paid === 'none' ? 'submitted' : 'paid';
+        const receipts = status === 'paid' ? [{date: period + '-18', amount}] : [];
+        leasePayments.push({id: application.id, period, lessor, team, amount, status,
+          leader: demoTeamLeaders.get(team), submittedAt: period + '-15', receipts});
+      }
+      return {...blank(), id: 'lease-payment-demo-' + (index + 1), name: team + ' · ' + device,
+        property: assetProperties[1], number: 'ZL-' + type.split('-')[0] + '-' + subtype.split('-')[0] + '-' + serial,
+        type, subtype, unit, quantity: '1', userId: '', useTeam: team, purchasedAt: period + '-01T00:00:00',
+        lease: {...blankLease(), lessor, startDate: period + '-01', term: '1', monthlyRent: amount},
+        leasePayments, remark: '租赁付款演示数据'};
+    });
+  }
+
+  function withRentalExamples(assets) {
+    const payments = rentalPaymentExamples();
+    const examples = [...rentalExamples(), ...payments];
+    const byId = new Map(examples.map(asset => [asset.id, asset]));
+    const existing = assets.map(asset => {
+      const example = byId.get(asset.id);
+      if (example?.spec && isLeased(asset) && asset.name === example.name && asset.spec === example.spec) {
+        return {...asset, name: example.deviceName || example.spec, spec: ''};
+      }
+      return asset;
+    });
+    const existingIds = new Set(existing.map(asset => asset.id));
+    const numbers = new Set(existing.flatMap(assetNumbers).map(number => number.toUpperCase()));
+    const missing = [];
+    for (const {deviceName, ...asset} of examples) {
+      if (existingIds.has(asset.id)) continue;
+      asset.name = deviceName || asset.spec || asset.name;
+      asset.spec = '';
+      if (numbers.has(asset.number)) {
+        try {
+          asset.number = nextNumber(asset, [...existing, ...missing]);
+        } catch (error) {
+          if (error instanceof AssetNumberError) continue;
+          throw error;
+        }
+      }
+      numbers.add(asset.number);
+      missing.push(asset);
+    }
+    if (!missing.length) return existing;
+    const paymentIds = new Set(payments.map(asset => asset.id));
+    const remaining = missing.filter(asset => !paymentIds.has(asset.id));
+    const batch = missing.filter(asset => paymentIds.has(asset.id));
+    const firstRepeatedDemo = existing.findIndex(asset => asset.id === 'demo-4');
+    const index = firstRepeatedDemo === -1 ? existing.length : firstRepeatedDemo;
+    return [...existing.slice(0, index), ...remaining, ...existing.slice(index), ...batch];
+  }
+
+  function read() {
+    const saved = localStorage.getItem(storageKey);
+    if (saved === null) return null;
+    const assets = JSON.parse(saved);
+    if (!Array.isArray(assets) || !assets.every(asset => asset?.id && asset.number && Array.isArray(asset.records))) {
+      throw new Error('无效的固定资产本地数据');
+    }
+    for (const [index, asset] of assets.entries()) {
+      if (!isLeased(asset) || !/^BS-/i.test(asset.number)) continue;
+      try {
+        assets[index] = numberForProperty(asset, assets);
+      } catch (error) {
+        // A full sequence must not prevent access to existing assets.
+        if (!(error instanceof AssetNumberError)) throw error;
+      }
+    }
+    return withRentalExamples(assets);
+  }
+
+  function write(assets) {
+    localStorage.setItem(storageKey, JSON.stringify(assets));
+  }
+
+  function classification(asset) {
+    if (asset.type !== 'A-电子设备') return {type: asset.type, subtype: asset.subtype};
+    return {type: 'CE-电脑设备', subtype: legacyComputerSubtypes[asset.subtype] || asset.subtype};
+  }
+
+  function creationDate(asset) {
+    if (asset.createdAt) return asset.createdAt.slice(0, 10);
+    const record = asset.records?.find(item => ['新增固定资产', '通过 Excel 导入资产'].includes(item.detail));
+    const date = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?=\D|$)/.exec(record?.at || '');
+    return date ? date.slice(1).map(part => part.padStart(2, '0')).join('-') : '';
+  }
+
+  function matchesDates(date, from, to) {
+    return (!from && !to) || Boolean(date && (!from || date >= from) && (!to || date <= to));
+  }
+
+  function filter(assets, query) {
+    const keyword = query.keyword.trim().toLowerCase();
+    return assets.filter(asset => {
+      if (asset.deleted) return false;
+      const owner = assignment(asset);
+      return (!query.property || assetProperty(asset) === query.property)
+        && (!query.userId || asset.userId === query.userId || !asset.userId && owner.name === person(query.userId)?.name)
+        && (!query.department || owner.company === query.department || owner.department === query.department ||
+          !owner.department && owner.team === query.department.split('/').at(-1))
+        && (!query.type || classification(asset).type === query.type)
+        && (!query.status || asset.status === query.status)
+        && (!query.unit || asset.unit === query.unit)
+        && (!(query.createdFrom || query.createdTo) || matchesDates(creationDate(asset), query.createdFrom, query.createdTo))
+        && matchesDates(isLeased(asset) ? '' : asset.purchasedAt?.slice(0, 10), query.purchasedFrom, query.purchasedTo)
+        && [asset.name, ...assetNumbers(asset), asset.originalNumber, asset.spec, owner.name, asset.formerUser, owner.team,
+          isLeased(asset) ? asset.lease?.lessor : asset.channel]
+          .some(value => String(value ?? '').toLowerCase().includes(keyword));
+    });
+  }
+
+  function numberPrefix(asset) {
+    const {type, subtype} = classification(asset);
+    if (!Object.hasOwn(categories, type) || !categories[type].includes(subtype)) return '';
+    return numberLead(asset) + '-' + type.split('-')[0] + '-' + subtype.split('-')[0] + '-';
+  }
+
+  class AssetNumberError extends Error {}
+
+  function numberForProperty(asset, assets) {
+    const lead = numberLead(asset);
+    if (!/^(BS|ZL)-/i.test(asset.number) || asset.number.startsWith(lead + '-')) return asset;
+    const candidate = lead + asset.number.slice(2);
+    const conflict = assets.some(row => row.id !== asset.id &&
+      assetNumbers(row).some(number => number.toUpperCase() === candidate.toUpperCase()));
+    const number = conflict ? nextNumber(asset, assets) : candidate;
+    const previousNumbers = [...new Set(assetNumbers(asset))].filter(previous => previous !== number);
+    return {...asset, number, previousNumbers};
+  }
+
+  function nextNumber(asset, assets) {
+    const prefix = numberPrefix(asset);
+    if (!prefix) throw new AssetNumberError('请选择有效的资产类型和资产子类型');
+    let largest = 0;
+    for (const row of assets) {
+      for (const number of assetNumbers(row)) {
+        if (!number.toUpperCase().startsWith(prefix)) continue;
+        const serial = number.slice(prefix.length);
+        if (/^\d{4}$/.test(serial)) largest = Math.max(largest, Number(serial));
+      }
+    }
+    if (largest === 9999) throw new AssetNumberError('分类 ' + prefix.slice(0, -1) + ' 的四位流水码已用完');
+    return prefix + String(largest + 1).padStart(4, '0');
+  }
+
+  window.FixedAssetsModel = {
+    storageKey, categories, statuses, units, channels, organizations, people, person,
+    assetProperties, assetProperty, isLeased, blankLease, assignment, amountCents, formatCents, periodLabel,
+    businessDate, leaseStatus, monthNumber, leaseRange, rentSchedule, rentForMonth, currentRent, leaseExpenses, leaseExpenseColumns,
+    generatedExpensePeriods, nextExpenseMonthStarts, rentPaymentStatus, rentIsLocked, rentChangeIssue,
+    leasePayment, leasePaymentState, leasePaymentColumns, leasePaymentStatuses, submitLeasePayment, LeasePaymentError,
+    leaseOrderStatuses, leaseOrderNumber, leaseOrderLineStatus, leasePaymentOrders, updateLeasePaymentOrder, recordAsset,
+    blank, seed, read, write, classification, filter, numberLead, numberPrefix, nextNumber, numberForProperty, assetNumbers, AssetNumberError
+  };
+})();
+
+</script><script>
+(function (global) {
+  'use strict';
+
+  const assetsModel = global.FixedAssetsModel;
+  const storageKey = 'erp-office-resignation-demo-v1';
+  const applicantId = 'B00000';
+  const handovers = {
+    customer: '客户资料交接人', companyCustomer: '企业客户交接人', work: '工作资料交接人'
+  };
+  const supplemental = ['台式机', '笔记本电脑', '显示器', '手机', '手机卡', '短视频账号', '其他（如系统账号等）'];
+  const demoAssetAdmin = {id: 'DEMO-ASSET-ADMIN', name: '行政部资产管理员', title: '资产管理员', department: '博商集团/行政部'};
+  const handoverPeople = [demoAssetAdmin, ...assetsModel.people];
+  const recipientFor = id => handoverPeople.find(person => person.id === id);
+  const assetColumns = ['资产编码', '资产名称', '资产属性', '资产接收人'];
+  const dateTime = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium'});
+  const now = () => dateTime.format(new Date());
+  const today = () => assetsModel.businessDate();
+
+  const employment = {
+    B00000: ['2023-11-19', '主管'], D00036: ['2021-08-09', '专员'],
+    D00318: ['2020-03-23', '主管'], D00062: ['2022-06-13', '专员']
+  };
+  const blank = () => ({employeeId: applicantId, lastDay: '', email: '', customer: '', companyCustomer: '', work: '',
+    remark: '', attachments: [], assetRecipients: {}, extra: {}, extraCodes: {}, other: ''});
+
+  function profile(id, date = today()) {
+    const person = assetsModel.person(id);
+    const [joined, grade] = employment[id] || ['2023-03-01', '专员'];
+    const days = (Date.parse(date) - Date.parse(joined)) / 86400000;
+    return {...person, joined, grade, tenure: Math.max(0, days / 365.25).toFixed(2) + '年'};
+  }
+
+  function assetInfo(asset) {
+    const {type, subtype} = assetsModel.classification(asset);
+    return {id: asset.id, category: [type, subtype].filter(Boolean).join('~') || '其他资产', number: asset.number,
+      name: asset.name, property: assetsModel.assetProperty(asset), count: Number(asset.quantity) || 1};
+  }
+
+  function assignedAssets(person, source = assetsModel.read() || assetsModel.seed()) {
+    return source.filter(asset => !asset.deleted && (asset.userId === person.id ||
+      !asset.userId && assetsModel.assignment(asset).name === person.name)).map(assetInfo);
+  }
+
+  function historicalAssets(assets) {
+    if (assets.every(asset => asset.name && asset.property)) return assets;
+    const ledger = assetsModel.read() || assetsModel.seed();
+    return assets.map(asset => {
+      if (asset.name && asset.property) return asset;
+      const match = ledger.find(item => assetsModel.assetNumbers(item).includes(asset.number));
+      return match ? {...assetInfo(match), ...asset} : asset;
+    });
+  }
+
+  function sample() {
+    const applicant = profile('D00318', '2026-12-28');
+    const employee = profile('D00036', '2026-12-28');
+    const date = '2026-12-28 15:12:29';
+    return {
+      id: 'resignation-demo-1', number: '20261228151229362180', title: '博商集团-财务部-唐若宁-离职申请',
+      person: applicant.name, employeeNo: applicant.id, department: applicant.department, created: date, date,
+      documentType: '离职单', status: '待审批', statusTime: date, approver: '超级管理员(B00000)', mine: true,
+      cc: false, tags: [], history: [], revision: 0,
+      resignation: {...blank(), employeeId: employee.id, applicant, employee, lastDay: '2026-12-31',
+        email: 'lin.qiming@example.com', customer: '周晓宁', companyCustomer: '周晓宁', work: '陈思远',
+        assets: assignedAssets(employee, assetsModel.seed())}
+    };
+  }
+
+  function read() {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      try {
+        const state = JSON.parse(saved);
+        if (Array.isArray(state?.records)) return state;
+      } catch { /* Use the sample when the local demo data cannot be read. */ }
+    }
+    return {draft: null, records: [sample()]};
+  }
+
+  function write(state) {
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+    catch { throw new Error('浏览器无法保存离职单，请检查本地存储空间或移除较大的附件。'); }
+  }
+
+  function update(record) {
+    const state = read();
+    const index = state.records.findIndex(item => item.id === record.id);
+    if (index < 0 || state.records[index].revision !== record.revision) throw new Error('单据已更新，请关闭窗口后重新查看。');
+    state.records[index] = {...record, revision: record.revision + 1};
+    write(state);
+  }
+
+  function readAttachment(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({id: crypto.randomUUID(), name: file.name, data: reader.result});
+      reader.onerror = () => reject(new Error('无法读取附件：' + file.name));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function createPage({esc, render, dirty, close, confirmDialog, closeDrawer, notify}) {
+    let draft;
+    let loadingFiles = false;
+    let missingAsset = '';
+    let picker;
+    const sections = new Map();
+    const current = () => (draft ||= {...blank(), ...read().draft});
+    const action = (label, kind, attrs = '', className = 'primary') =>
+      `<button type="button" class="${className}" data-action="${kind}" ${attrs}>${label}</button>`;
+    const options = (selected, people = assetsModel.people) => '<option value="">请选择</option>' + people.map(person =>
+      `<option value="${esc(person.id)}" ${selected === person.id ? 'selected' : ''}>${esc(person.name)}（${esc(person.id)}）</option>`).join('');
+    const required = '<span class="resignation-required" aria-hidden="true">*</span>';
+    const field = (label, control, {mandatory = false, wide = false} = {}) =>
+      `<div class="resignation-field${wide ? ' wide' : ''}"><span>${mandatory ? required : ''}${label}：</span>${control}</div>`;
+    const readonly = (label, value, config) => field(label, `<input aria-label="${label}" value="${esc(value)}" readonly>`, config);
+
+    function basics(form, readOnly) {
+      const employee = form.employee || profile(form.employeeId);
+      const applicant = form.applicant || profile(applicantId);
+      const leaving = readOnly ? readonly('离职人', employee.name) : field('离职人',
+        action(esc(employee.name), 'resignation-employee', 'aria-label="选择离职人，当前为' + esc(employee.name) + '"', 'link'));
+      return `<section class="resignation-section" aria-labelledby="resignation-basics"><h2 id="resignation-basics">基础信息</h2>
+        <div class="resignation-basics">${readonly('申请人', applicant.name)}${readonly('申请部门', applicant.department)}${leaving}
+        ${readonly('离职人部门', employee.department)}${readonly('岗位/职位', employee.title)}${readonly('ERP 登录账号', employee.id)}
+        ${readonly('入职日期', employee.joined)}${readonly('司龄', employee.tenure)}${readonly('职级', employee.grade)}
+        ${field('最后工作日', `<input type="date" name="lastDay" aria-label="最后工作日" value="${esc(form.lastDay)}" ${readOnly ? 'readonly' : 'required'}>`, {mandatory: true, wide: true})}
+        ${field('个人邮箱', `<input class="resignation-long" type="email" name="email" aria-label="个人邮箱" value="${esc(form.email)}" placeholder="离职证明将发送至此邮箱，请填写个人邮箱" ${readOnly ? 'readonly' : 'required'}>`, {mandatory: true, wide: true})}</div></section>`;
+    }
+
+    function assetGroups(assets, form, readOnly) {
+      const groups = new Map();
+      for (const asset of assets) {
+        if (!groups.has(asset.category)) groups.set(asset.category, []);
+        groups.get(asset.category).push(asset);
+      }
+      if (!groups.size) return '<p class="muted">该离职人名下暂无登记资产。</p>';
+      const renderRow = asset => {
+        const name = readOnly ? asset.recipient?.name : recipientFor(form.assetRecipients[asset.id])?.name;
+        const missing = !readOnly && asset.id === missingAsset;
+        const receiver = readOnly ? esc(name || '—') : action(esc(name || '请选择'), 'resignation-pick-recipient',
+          `data-id="${esc(asset.id)}" aria-haspopup="dialog" aria-label="${esc(asset.number)} 资产接收人，${esc(name || '请选择')}"${missing ? ' aria-describedby="resignation-recipient-error"' : ''}`, 'link resignation-recipient');
+        const cells = [esc(asset.number), esc(asset.name || '—'), esc(asset.property || '—'), receiver];
+        return `<tr role="row">${cells.map((cell, index) => `<td role="cell" data-label="${assetColumns[index]}">${cell}</td>`).join('')}</tr>`;
+      };
+      return [...groups].map(([category, lines]) => `<details class="resignation-asset-group" open><summary>
+        <span>${esc(category)}</span><span>× ${lines.reduce((count, line) => count + line.count, 0)}</span></summary>
+        <table class="resignation-asset-table" role="table" aria-label="${esc(category)}资产"><thead role="rowgroup"><tr role="row">
+          ${assetColumns.map(label => `<th scope="col" role="columnheader">${label}${!readOnly && label === '资产接收人' ? ' ' + required : ''}</th>`).join('')}
+        </tr></thead><tbody role="rowgroup">${lines.map(renderRow).join('')}</tbody></table></details>`).join('') +
+        '<p class="resignation-asset-note">备注：如其他同事承接使用该资产，请选择其为交接人；如资产移交行政部，接收人请选择行政部资产管理员。</p>' +
+        (missingAsset && !readOnly ? '<p id="resignation-recipient-error" role="alert">请为每项已有资产选择资产接收人。</p>' : '');
+    }
+
+    function drawRecipients() {
+      const search = picker.query.trim().toLowerCase();
+      const matches = handoverPeople.filter(person => person.id !== current().employeeId &&
+        [person.id, person.name, person.title, person.department].some(value => value.toLowerCase().includes(search)));
+      const perPage = 5;
+      const pages = Math.max(1, Math.ceil(matches.length / perPage));
+      const visible = matches.slice((picker.page - 1) * perPage, picker.page * perPage);
+      const pageButton = (label, page, disabled) => action(label, 'resignation-recipient-page',
+        `data-page="${page}"${disabled ? ' disabled' : ''}${page === picker.page ? ' aria-current="page"' : ''}`, 'small');
+      const rows = visible.map(person => `<tr><td><label><input type="radio" name="asset-recipient" value="${esc(person.id)}"
+        aria-label="选择${esc(person.name)}" ${picker.value === person.id ? 'checked' : ''}></label></td><td>${esc(person.id)}</td>
+        <td>${esc(person.name)}</td><td>${esc(person.title)}</td></tr>`).join('');
+      document.getElementById('resignation-recipient-results').innerHTML =
+        `<table class="resignation-recipient-table" aria-label="可选资产接收人"><thead><tr><th scope="col">选择</th><th scope="col">员工编号</th>
+        <th scope="col">员工名称</th><th scope="col">职位</th></tr></thead><tbody>${rows}</tbody></table>
+        ${rows ? '' : '<p class="resignation-recipient-empty">暂无匹配的员工。</p>'}
+        <nav class="resignation-recipient-pages" aria-label="人员分页">${pageButton('上一页', picker.page - 1, picker.page === 1)}
+        ${Array.from({length: pages}, (_, index) => pageButton(index + 1, index + 1, false)).join('')}
+        ${pageButton('下一页', picker.page + 1, picker.page === pages)}<span>共 ${matches.length} 人</span></nav>`;
+    }
+
+    function openRecipient(assetId) {
+      picker = {assetId, value: current().assetRecipients[assetId] || '', query: '', page: 1};
+      confirmDialog('选择用户信息', `<div class="resignation-recipient-search"><input type="search" id="resignation-recipient-query"
+        placeholder="搜索员工编号、姓名或职位" aria-label="搜索资产接收人"></div><div id="resignation-recipient-results"></div>
+        <p id="resignation-recipient-selection" aria-live="polite"></p>`,
+      action('确认', 'resignation-confirm-recipient') + action('关闭', 'resignation-cancel-recipient', '', ''));
+      const modal = document.querySelector('#overlay .drawer');
+      modal.classList.add('resignation-recipient-modal');
+      modal.querySelector('.drawer-head button').dataset.action = 'resignation-cancel-recipient';
+      const search = document.getElementById('resignation-recipient-query');
+      const selection = document.getElementById('resignation-recipient-selection');
+      const showSelected = () => { selection.textContent = picker.value ? '已选 ' + recipientFor(picker.value).name : ''; };
+      search.addEventListener('input', () => {
+        picker.query = search.value;
+        picker.page = 1;
+        drawRecipients();
+      });
+      const results = document.getElementById('resignation-recipient-results');
+      results.addEventListener('click', event => {
+        if (!event.target.closest('input, label')) event.target.closest('tbody tr')?.querySelector('input').click();
+      });
+      results.addEventListener('change', event => {
+        if (event.target.name !== 'asset-recipient') return;
+        picker.value = event.target.value;
+        showSelected();
+      });
+      drawRecipients();
+      showSelected();
+      search.focus();
+    }
+
+    function focusRecipient(assetId) {
+      const button = [...document.querySelectorAll('[data-action="resignation-pick-recipient"]')].find(item => item.dataset.id === assetId);
+      button?.focus();
+    }
+
+    function attachmentRows(form, readOnly) {
+      return `<div class="resignation-attachments">${readOnly ? '' : action('请点击上传', 'resignation-upload', '', 'link') +
+        '<input type="file" id="resignation-files" aria-label="工作资料附件" multiple hidden>'}
+        ${form.attachments.map(file => `<span>${action(esc(file.name), 'resignation-download', `data-id="${esc(file.id)}"`, 'link')}
+          ${readOnly ? '' : action('移除', 'resignation-remove-file', `data-id="${esc(file.id)}" aria-label="移除 ${esc(file.name)}"`, 'link')}</span>`).join('')}
+        ${readOnly && !form.attachments.length ? '<span class="muted">—</span>' : ''}</div>`;
+    }
+
+    function extraFields(form, readOnly) {
+      return supplemental.map((name, index) => {
+        const selected = Object.hasOwn(form.extra, index);
+        const quantity = form.extra[index];
+        const code = form.extraCodes?.[index] || '';
+        const assetCode = readOnly ? `<p class="resignation-extra-code">资产编码：${esc(code || '—')}</p>` :
+          `<input class="resignation-extra-code" type="text" data-extra-code="${index}" aria-label="${esc(name)}资产编码"
+            value="${esc(code)}" placeholder="请填写资产编码" required pattern=".*\\S.*">`;
+        return `<div class="resignation-extra-row"><label><input type="checkbox" data-extra="${index}" ${selected ? 'checked' : ''}
+          ${readOnly ? 'disabled' : ''}> ${esc(name)}</label>${selected ? `<span class="resignation-stepper">
+          ${readOnly ? `<span>× ${esc(quantity)}</span>` : action('−', 'resignation-step', `data-index="${index}" data-delta="-1" aria-label="减少${esc(name)}数量"`) +
+          `<input type="number" min="1" step="1" required data-quantity="${index}" aria-label="${esc(name)}数量" value="${esc(quantity)}">` +
+          action('+', 'resignation-step', `data-index="${index}" data-delta="1" aria-label="增加${esc(name)}数量"`)}</span>` : ''}</div>${selected ? assetCode : ''}`;
+      }).join('') + (Object.hasOwn(form.extra, 6) ? `<input class="resignation-long" name="other" aria-label="其他资产说明" value="${esc(form.other)}" placeholder="填写其他资产说明" ${readOnly ? 'readonly' : ''}>` : '');
+    }
+
+    function handover(form, readOnly) {
+      const assets = readOnly ? historicalAssets(form.assets || []) : assignedAssets(profile(form.employeeId));
+      const recipients = Object.entries(handovers).map(([name, label]) => field(label, readOnly ?
+        `<span>${esc(form[name])}</span>` : `<select name="${name}" aria-label="${label}" required>${options(form[name])}</select>`, {mandatory: true})).join('');
+      return `<section class="resignation-section" aria-labelledby="resignation-handover"><h2 id="resignation-handover">资产交接情况清点</h2>
+        <h3>本部门信息资料</h3><div class="resignation-handover-fields">${recipients}
+        ${field('备注', `<textarea class="resignation-long" name="remark" aria-label="备注" placeholder="备注信息" ${readOnly ? 'readonly' : ''}>${esc(form.remark)}</textarea>`)}
+        ${field('工作资料附件', attachmentRows(form, readOnly))}</div><h3>行政类资产</h3><p>请确认您名下已借用/管理哪些资产？</p>
+        <div class="resignation-assets">${assetGroups(assets, form, readOnly)}</div><p>如若有其他资产，请补充：</p>${extraFields(form, readOnly)}</section>`;
+    }
+
+    function application() {
+      const form = current();
+      return `<form id="resignation-form" class="resignation-page" aria-label="新增离职单"><div class="resignation-toolbar">
+        ${action('暂存草稿', 'resignation-save')}<button class="primary" type="submit">提交送审</button>${action('取消', 'resignation-close')}</div>
+        <div class="resignation-paper"><h1>离职单</h1>${basics(form, false)}${handover(form, false)}</div></form>`;
+    }
+
+    function detail(record) {
+      if (!record) return '<p class="resignation-paper">未找到该离职单。</p>';
+      const form = record.resignation;
+      const history = sections.get(record.id) === 'history';
+      const controls = (label, kind) => action(label, 'approval-' + kind, `data-id="${esc(record.id)}"`);
+      const pending = record.mine && ['待审批', '审批中'].includes(record.status);
+      const historyItems = [{time: record.date, text: record.person + ' 提交离职单'}, ...record.history];
+      return `<article class="resignation-page" aria-label="离职单详情"><div class="resignation-toolbar">
+        ${pending ? controls('同意', 'agree') + controls('驳回', 'reject') + controls('转审', 'transfer') : ''}
+        ${action('取消', 'resignation-close')}${controls('评论', 'comment')}${controls('标签', 'tag')}</div>
+        <nav class="resignation-tabs" aria-label="离职单详情">${action('表单详情', 'resignation-section', `data-id="${esc(record.id)}" data-section="form" aria-pressed="${!history}"`, '')}
+        ${action('审批记录', 'resignation-section', `data-id="${esc(record.id)}" data-section="history" aria-pressed="${history}"`, '')}</nav>
+        <div class="resignation-paper">${history ? `<section class="resignation-section"><h2>审批记录</h2>
+          <ol class="resignation-history">${historyItems.map(item => `<li><span>${esc(item.text)}</span><time>${esc(item.time)}</time></li>`).join('')}
+          ${['待审批', '审批中'].includes(record.status) ? `<li><span>待审批</span><span>${esc(record.approver)}</span></li>` : ''}</ol></section>` :
+          basics(form, true) + handover(form, true)}</div></article>`;
+    }
+
+    function save() {
+      if (loadingFiles) return notify('请等待附件读取完成。');
+      try { write({...read(), draft: current()}); dirty(false); notify('离职单草稿已暂存'); }
+      catch (error) { notify(error.message); }
+    }
+
+    function submit() {
+      if (loadingFiles) return notify('请等待附件读取完成。');
+      const form = current();
+      const applicant = profile(applicantId);
+      const employee = profile(form.employeeId);
+      const assets = assignedAssets(employee).map(asset => {
+        const recipient = recipientFor(form.assetRecipients[asset.id]);
+        return {...asset, recipient: recipient && recipient.id !== employee.id ? {id: recipient.id, name: recipient.name} : null};
+      });
+      const unassigned = assets.find(asset => !asset.recipient);
+      if (unassigned) {
+        missingAsset = unassigned.id;
+        render();
+        focusRecipient(missingAsset);
+        return;
+      }
+      const date = now();
+      const state = read();
+      let number;
+      do { number = date.replace(/\D/g, '') + String(crypto.getRandomValues(new Uint32Array(1))[0] % 100000).padStart(5, '0'); }
+      while (state.records.some(record => record.number === number));
+      const recipients = Object.fromEntries(Object.keys(handovers).map(key => [key, assetsModel.person(form[key]).name]));
+      const extraCodes = Object.fromEntries(Object.keys(form.extra).map(index => [index, form.extraCodes[index].trim()]));
+      const record = {id: 'resignation-' + crypto.randomUUID(), number,
+        title: `${employee.department.replaceAll('/', '-')}-${employee.name}-离职申请`, person: applicant.name,
+        employeeNo: applicant.id, department: applicant.department, created: date, date, documentType: '离职单', status: '待审批',
+        statusTime: date, approver: `${applicant.name}(${applicant.id})`, mine: true, cc: false, tags: [], history: [], revision: 0,
+        resignation: {...form, ...recipients, applicant, employee, extraCodes, assets}};
+      try {
+        write({draft: null, records: [record, ...state.records]});
+        draft = null;
+        dirty(false);
+        close();
+        notify('离职单已提交送审，可在审批列表查看');
+      } catch (error) { notify(error.message); }
+    }
+
+    function input(control) {
+      if (control.form?.id !== 'resignation-form' || control.type === 'file' || control.type === 'checkbox') return;
+      if (control.dataset.quantity !== undefined) current().extra[control.dataset.quantity] = control.value;
+      else if (control.dataset.extraCode !== undefined) current().extraCodes[control.dataset.extraCode] = control.value;
+      else if (control.name) current()[control.name] = control.value;
+      dirty(true);
+    }
+
+    async function change(control) {
+      if (control.dataset.extra !== undefined) {
+        if (control.checked) current().extra[control.dataset.extra] = '1';
+        else {
+          delete current().extra[control.dataset.extra];
+          delete current().extraCodes[control.dataset.extra];
+        }
+        dirty(true);
+        render();
+        document.querySelector(`[data-extra="${control.dataset.extra}"]`)?.focus();
+      } else if (control.id === 'resignation-files' && control.files.length) {
+        const target = current();
+        const files = [...control.files];
+        loadingFiles = true;
+        dirty(true);
+        try {
+          const attachments = await Promise.all(files.map(readAttachment));
+          if (draft !== target) return;
+          target.attachments.push(...attachments);
+          if (document.getElementById('resignation-form')) { dirty(true); render(); }
+        } catch (error) { notify(error.message); }
+        finally { loadingFiles = false; }
+      }
+    }
+
+    function click(button, record) {
+      const {action: kind, id, section, index, delta} = button.dataset;
+      switch (kind) {
+        case 'resignation-close': close(); break;
+        case 'resignation-save': save(); break;
+        case 'resignation-employee':
+          confirmDialog('选择离职人', `<label class="resignation-picker">离职人<select id="resignation-person" aria-label="离职人">${options(current().employeeId)}</select></label>`,
+            '<button type="button" data-action="close">取消</button>' + action('确认', 'resignation-confirm-person'));
+          break;
+        case 'resignation-confirm-person': {
+          const id = document.getElementById('resignation-person').value;
+          if (!id) return notify('请选择离职人');
+          if (current().employeeId !== id) {
+            current().assetRecipients = {};
+            missingAsset = '';
+          }
+          current().employeeId = id;
+          dirty(true);
+          closeDrawer();
+          render();
+          document.querySelector('[data-action="resignation-employee"]')?.focus();
+          break;
+        }
+        case 'resignation-pick-recipient': openRecipient(id); break;
+        case 'resignation-recipient-page':
+          picker.page = Number(button.dataset.page);
+          drawRecipients();
+          document.querySelector('.resignation-recipient-pages [aria-current="page"]')?.focus();
+          break;
+        case 'resignation-cancel-recipient':
+          closeDrawer();
+          focusRecipient(picker.assetId);
+          picker = null;
+          break;
+        case 'resignation-confirm-recipient': {
+          if (!picker.value) return notify('请选择资产接收人');
+          const {assetId, value} = picker;
+          picker = null;
+          current().assetRecipients[assetId] = value;
+          if (missingAsset === assetId) missingAsset = '';
+          dirty(true);
+          closeDrawer();
+          render();
+          focusRecipient(assetId);
+          break;
+        }
+        case 'resignation-upload':
+          if (!loadingFiles) document.getElementById('resignation-files').click();
+          break;
+        case 'resignation-remove-file':
+          current().attachments = current().attachments.filter(file => file.id !== id);
+          dirty(true);
+          render();
+          break;
+        case 'resignation-download': {
+          const file = (record?.resignation || current()).attachments.find(item => item.id === id);
+          if (!file) return;
+          const link = document.createElement('a');
+          link.href = file.data;
+          link.download = file.name;
+          link.click();
+          break;
+        }
+        case 'resignation-step': {
+          const form = current();
+          form.extra[index] = String(Math.max(1, (Number(form.extra[index]) || 1) + Number(delta)));
+          document.querySelector(`[data-quantity="${index}"]`).value = form.extra[index];
+          dirty(true);
+          break;
+        }
+        case 'resignation-section':
+          sections.set(id, section);
+          render();
+          document.querySelector('.resignation-tabs [aria-pressed="true"]')?.focus();
+          break;
+      }
+    }
+
+    function discard() { draft = null; missingAsset = ''; picker = null; }
+    return {application, detail, submit, input, change, click, discard,
+      reset: () => { discard(); sections.clear(); localStorage.removeItem(storageKey); }};
+  }
+
+  global.ResignationDemo = {storageKey, records: () => read().records, update, createPage};
+})(window);
+
+</script><script>
 /* Document-level AI review presentation. No workflow-node or approval-action coupling. */
 (function(root){
   'use strict';
@@ -1370,7 +2568,7 @@ window.BudgetIterationMarks = {
 /* Approval list prototype. Records and workflow actions are local demonstration data. */
 (function(global){
   'use strict';
-  global.createApprovalPage=function({esc,drawer,closeDrawer,notify,render,openAdjustment,openContract}){
+  global.createApprovalPage=function({esc,drawer,closeDrawer,notify,render,openAdjustment,openContract,openResignation,resignation}){
     const state={tab:'pending',keyword:'',time:'全部',start:'',end:'',type:'全部',overseas:'全部',invoice:'全部',tag:'全部',applicant:'',department:'',more:false,selected:new Set(),expanded:new Set(),page:1,size:20,sort:'date',descending:true};
     const records=[
       ...(global.ContractApprovalDemo?.createRecords()||[]),
@@ -1379,25 +2577,39 @@ window.BudgetIterationMarks = {
       {id:'adj3',number:'20260827143020628174',title:'李倩发起的团队预算调整申请单',person:'李倩',employeeNo:'B03618',department:'博商深圳/财务部',created:'2026-08-27 14:30:12',date:'2026-08-27 14:30:20',status:'待审批',statusTime:'2026-08-27 14:30:21',approver:'陈杰(B02847)',mine:false,cc:true,tags:[],reason:'补充团队预算调整说明。',history:[]}
     ];
     const initialState=structuredClone(state),initialRecords=structuredClone(records);
-    const find=id=>records.find(r=>r.id===id);
+    const allRecords=()=>[...(resignation?.records()||[]),...records];
+    const find=id=>allRecords().find(r=>r.id===id);
     const isPending=r=>['待审批','审批中'].includes(r.status);
     const documentType=r=>r.documentType||'团队预算调整申请单';
     const now=()=>new Date().toLocaleString('sv-SE');
     function filtered(){
-      return records.filter(r=>(state.tab==='pending'?r.mine&&isPending(r):state.tab==='processed'?r.mine&&!isPending(r):state.tab==='copied'?r.cc:isPending(r))&&(!state.keyword||`${r.number}${r.title}${documentType(r)}`.includes(state.keyword))&&(!state.start||r.date.slice(0,10)>=state.start)&&(!state.end||r.date.slice(0,10)<=state.end)&&(state.type==='全部'||state.type===documentType(r))&&state.overseas!=='是'&&state.invoice!=='是'&&(state.tag==='全部'||r.tags.includes(state.tag))&&(!state.applicant||`${r.person}${r.employeeNo}`.includes(state.applicant))&&(!state.department||r.department.includes(state.department))).sort((a,b)=>(state.descending?-1:1)*(a[state.sort]||'').localeCompare(b[state.sort]||''));
+      return allRecords().filter(r=>(state.tab==='pending'?r.mine&&isPending(r):state.tab==='processed'?r.mine&&!isPending(r):state.tab==='copied'?r.cc:isPending(r))&&(!state.keyword||`${r.number}${r.title}${documentType(r)}${r.resignation?.employee.name||''}`.includes(state.keyword))&&(!state.start||r.date.slice(0,10)>=state.start)&&(!state.end||r.date.slice(0,10)<=state.end)&&(state.type==='全部'||state.type===documentType(r))&&state.overseas!=='是'&&state.invoice!=='是'&&(state.tag==='全部'||r.tags.includes(state.tag))&&(!state.applicant||`${r.person}${r.employeeNo}`.includes(state.applicant))&&(!state.department||r.department.includes(state.department))).sort((a,b)=>(state.descending?-1:1)*(a[state.sort]||'').localeCompare(b[state.sort]||''));
     }
     const choices=(key,items)=>items.map(label=>`<button type="button" class="approval-choice ${state[key]===label?'active':''}" data-action="approval-filter" data-key="${key}" data-value="${esc(label)}">${esc(label)}</button>`).join('');
     const action=(label,kind,r)=>`<button type="button" data-action="approval-${kind}" data-id="${r.id}">${label}</button>`;
+    const checkbox=r=>`<input type="checkbox" data-approval-check="${r.id}" aria-label="选择单据${r.number}" ${state.selected.has(r.id)?'checked':''}>`;
+    const statusLabel=r=>`<span class="approval-status ${isPending(r)?'pending':''}">${esc(r.status)}</span>`;
     function row(r){
       const canAct=isPending(r)&&r.mine;
-      return `<tr><td><input type="checkbox" data-approval-check="${r.id}" aria-label="选择单据${r.number}" ${state.selected.has(r.id)?'checked':''}></td><td><div class="approval-row-actions">${action('详情','detail',r)}${action('日志','log',r)}${canAct?action('同意','agree',r)+action('驳回','reject',r)+action('转审','transfer',r)+action('加签','countersign',r):''}${action('标签','tag',r)}</div></td><td>${r.number}</td><td>${action(esc(r.title),'detail',r)}</td><td>--</td><td>--</td><td>${r.date}</td><td>${esc(r.person)}</td><td>${esc(r.department)}</td><td></td><td><div class="approval-content">标题：${esc(r.title)}<br>申请时间：${r.created}${state.expanded.has(r.id)?`<br>申请人：${esc(r.person)}（${r.employeeNo}）<br>调整说明：${esc(r.reason)}`:''}<button type="button" class="approval-content-toggle" data-action="approval-expand" data-id="${r.id}" aria-label="${state.expanded.has(r.id)?'收起':'展开'}申请内容" aria-expanded="${state.expanded.has(r.id)}">${state.expanded.has(r.id)?'⌃':'⌄'}</button></div></td><td>--</td><td>--</td><td>${esc(documentType(r))}</td><td><span class="approval-status ${isPending(r)?'pending':''}">${esc(r.status)}</span></td><td>${r.statusTime}</td><td>--</td><td>${esc(r.approver)}</td><td>${esc(r.tags.join('、'))}</td></tr>`;
+      const expanded=state.expanded.has(r.id);
+      const handover=r.resignation;
+      const summary=handover?`岗位/职位：${esc(handover.employee.title)}${expanded?`<br>离职人：${esc(handover.employee.name)}<br>最后工作日：${esc(handover.lastDay)}`:''}`:
+        `申请时间：${r.created}${expanded?`<br>申请人：${esc(r.person)}（${r.employeeNo}）<br>调整说明：${esc(r.reason)}`:''}`;
+      return `<tr${handover?' data-resignation':''}><td>${checkbox(r)}</td><td><div class="approval-row-actions">
+        ${action('详情','detail',r)}${action('日志','log',r)}${canAct?action('同意','agree',r)+action('驳回','reject',r)+action('转审','transfer',r)+action('加签','countersign',r):''}${action('标签','tag',r)}
+        </div></td><td>${r.number}</td><td>${action(esc(r.title),'detail',r)}</td><td>--</td><td>--</td><td>${r.date}</td><td>${esc(r.person)}</td><td>${esc(r.department)}</td><td></td>
+        <td><div class="approval-content">标题：${esc(r.title)}<br>${summary}<button type="button" class="approval-content-toggle" data-action="approval-expand" data-id="${r.id}" aria-label="${expanded?'收起':'展开'}申请内容" aria-expanded="${expanded}">${expanded?'⌃':'⌄'}</button></div></td>
+        <td>--</td><td>--</td><td>${esc(documentType(r))}</td><td>${statusLabel(r)}</td><td>${r.statusTime}</td><td>${esc(r.failureReason||'--')}</td><td>${esc(r.approver)}</td><td>${esc(r.tags.join('、'))}</td></tr>`;
     }
+    const resignationCard=r=>`<article class="resignation-approval-card"><header>${checkbox(r)}${action(esc(r.title),'detail',r)}${statusLabel(r)}</header>
+      <p>离职单 · ${esc(r.number)}</p><p>${esc(r.person)} · ${esc(r.department)}</p><p>${esc(r.date)}</p>
+      <footer>${action('详情','detail',r)}${action('日志','log',r)}</footer></article>`;
     function renderPage(){
       const rows=filtered(),pages=Math.max(1,Math.ceil(rows.length/state.size));state.page=Math.min(state.page,pages);
       const shown=rows.slice((state.page-1)*state.size,state.page*state.size),checked=shown.length>0&&shown.every(r=>state.selected.has(r.id));
-      return `<section class="approval-page" aria-label="审批"><div class="approval-toolbar"><div class="approval-tabs" role="tablist" aria-label="审批申请单分类">${[['pending','待审批申请单'],['processed','已审批申请单'],['copied','抄送我的申请单'],['all','全部待审批申请单']].map(([id,label])=>`<button role="tab" aria-selected="${state.tab===id}" class="${state.tab===id?'active':''}" data-action="approval-tab" data-tab="${id}">${label}</button>`).join('')}</div><div class="approval-search"><div><input id="approval-search" aria-label="搜索单号或标题" value="${esc(state.keyword)}" placeholder="单号／标题"><button data-action="approval-query" aria-label="搜索">⌕</button></div><button class="approval-red" data-action="approval-more" aria-expanded="${state.more}">更多☰</button></div></div><div class="approval-filters"><div class="approval-filter-row"><strong>创建时间：</strong><div class="approval-filter-options">${choices('time',['全部','昨天','今天','本周','上周','本月','上月','本季度','上季度','本年','去年'])}<label class="approval-date"><input type="date" id="approval-start" aria-label="创建开始日期" value="${state.start}"></label><span>到</span><label class="approval-date"><input type="date" id="approval-end" aria-label="创建结束日期" value="${state.end}"></label><button class="approval-red" data-action="approval-query">查询</button></div></div><div class="approval-filter-row"><strong>单据类型：</strong><div class="approval-filter-options">${choices('type',['全部','报销单类型','售后单类型','培训合同上传申请单','（项目合同）合同录入申请'])}</div></div><div class="approval-filter-row"><strong>是否涉及海外：</strong><div class="approval-filter-options">${choices('overseas',['全部','是','否'])}</div></div><div class="approval-filter-row"><strong>是否有发票：</strong><div class="approval-filter-options">${choices('invoice',['全部','是','否'])}</div></div><div class="approval-filter-row"><strong>标　签：</strong><div class="approval-filter-options">${choices('tag',['全部','3333','合适的','11112312'])}</div></div>${state.more?`<div class="approval-filter-row approval-more-row"><strong>更多条件：</strong><div class="approval-filter-options"><label>申请人 <input id="approval-applicant" value="${esc(state.applicant)}" placeholder="姓名／工号"></label><label>申请部门 <input id="approval-department" value="${esc(state.department)}" placeholder="部门名称"></label><button class="approval-red" data-action="approval-query">查询</button><button data-action="approval-reset">重置</button></div></div>`:''}</div><div class="approval-bulk"><button data-action="approval-print" ${state.selected.size?'':'disabled'}>批量打印</button><span>（当前已选${state.selected.size}条，最多可选30条）</span></div><div class="table-wrap approval-table-wrap"><table class="approval-table"><thead><tr><th><input type="checkbox" id="approval-check-all" aria-label="全选当前页申请单" ${checked?'checked':''}></th><th>操作</th><th>单号</th><th>标题</th><th>是否有发票</th><th>是否涉及海外</th><th><button data-action="approval-sort" data-key="date">申请时间${state.sort==='date'?(state.descending?'⌄':'⌃'):''}</button></th><th><button data-action="approval-sort" data-key="person">申请人${state.sort==='person'?(state.descending?'⌄':'⌃'):''}</button></th><th>申请部门</th><th>付款主体</th><th>内容</th><th>金额(人民币)</th><th>金额(外币)</th><th>单据类型</th><th>状态</th><th>状态时间</th><th>失败原因</th><th>审批人</th><th>流程标签</th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table></div>${rows.length?'':'<div class="approval-empty">暂无符合条件的申请单</div>'}<div class="approval-pagination"><button data-action="approval-page" data-page="1" ${state.page===1?'disabled':''}>首页</button><button data-action="approval-page" data-page="${state.page-1}" ${state.page===1?'disabled':''}>前一页</button><button class="current" aria-current="page">${state.page}</button><button data-action="approval-page" data-page="${state.page+1}" ${state.page>=pages?'disabled':''}>下一页</button><button data-action="approval-page" data-page="${pages}" ${state.page>=pages?'disabled':''}>尾页</button><select id="approval-page-size" aria-label="每页条数">${[20,30,50].map(n=>`<option ${n===state.size?'selected':''}>${n}</option>`).join('')}</select><span>条/每页　第</span><input id="approval-page-number" aria-label="跳转页码" type="number" min="1" max="${pages}" value="${state.page}"><span>页　总共 ${rows.length} 条</span></div></section>`;
+      return `<section class="approval-page" aria-label="审批"><div class="approval-toolbar"><div class="approval-tabs" role="tablist" aria-label="审批申请单分类">${[['pending','待审批申请单'],['processed','已审批申请单'],['copied','抄送我的申请单'],['all','全部待审批申请单']].map(([id,label])=>`<button role="tab" aria-selected="${state.tab===id}" class="${state.tab===id?'active':''}" data-action="approval-tab" data-tab="${id}">${label}</button>`).join('')}</div><div class="approval-search"><div><input id="approval-search" aria-label="搜索单号或标题" value="${esc(state.keyword)}" placeholder="单号／标题"><button data-action="approval-query" aria-label="搜索">⌕</button></div><button class="approval-red" data-action="approval-more" aria-expanded="${state.more}">更多☰</button></div></div><div class="approval-filters"><div class="approval-filter-row"><strong>创建时间：</strong><div class="approval-filter-options">${choices('time',['全部','昨天','今天','本周','上周','本月','上月','本季度','上季度','本年','去年'])}<label class="approval-date"><input type="date" id="approval-start" aria-label="创建开始日期" value="${state.start}"></label><span>到</span><label class="approval-date"><input type="date" id="approval-end" aria-label="创建结束日期" value="${state.end}"></label><button class="approval-red" data-action="approval-query">查询</button></div></div><div class="approval-filter-row"><strong>单据类型：</strong><div class="approval-filter-options">${choices('type',['全部','报销单类型','售后单类型','培训合同上传申请单','（项目合同）合同录入申请','离职单'])}</div></div><div class="approval-filter-row"><strong>是否涉及海外：</strong><div class="approval-filter-options">${choices('overseas',['全部','是','否'])}</div></div><div class="approval-filter-row"><strong>是否有发票：</strong><div class="approval-filter-options">${choices('invoice',['全部','是','否'])}</div></div><div class="approval-filter-row"><strong>标　签：</strong><div class="approval-filter-options">${choices('tag',['全部','3333','合适的','11112312'])}</div></div>${state.more?`<div class="approval-filter-row approval-more-row"><strong>更多条件：</strong><div class="approval-filter-options"><label>申请人 <input id="approval-applicant" value="${esc(state.applicant)}" placeholder="姓名／工号"></label><label>申请部门 <input id="approval-department" value="${esc(state.department)}" placeholder="部门名称"></label><button class="approval-red" data-action="approval-query">查询</button><button data-action="approval-reset">重置</button></div></div>`:''}</div><div class="approval-bulk"><button data-action="approval-print" ${state.selected.size?'':'disabled'}>批量打印</button><span>（当前已选${state.selected.size}条，最多可选30条）</span></div><div class="table-wrap approval-table-wrap${shown.length && shown.every(r=>r.resignation)?' resignation-only-table':''}"><table class="approval-table"><thead><tr><th><input type="checkbox" id="approval-check-all" aria-label="全选当前页申请单" ${checked?'checked':''}></th><th>操作</th><th>单号</th><th>标题</th><th>是否有发票</th><th>是否涉及海外</th><th><button data-action="approval-sort" data-key="date">申请时间${state.sort==='date'?(state.descending?'⌄':'⌃'):''}</button></th><th><button data-action="approval-sort" data-key="person">申请人${state.sort==='person'?(state.descending?'⌄':'⌃'):''}</button></th><th>申请部门</th><th>付款主体</th><th>内容</th><th>金额(人民币)</th><th>金额(外币)</th><th>单据类型</th><th>状态</th><th>状态时间</th><th>失败原因</th><th>审批人</th><th>流程标签</th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table></div><div class="resignation-approval-cards">${shown.filter(r=>r.resignation).map(resignationCard).join('')}</div>${rows.length?'':'<div class="approval-empty">暂无符合条件的申请单</div>'}<div class="approval-pagination"><button data-action="approval-page" data-page="1" ${state.page===1?'disabled':''}>首页</button><button data-action="approval-page" data-page="${state.page-1}" ${state.page===1?'disabled':''}>前一页</button><button class="current" aria-current="page">${state.page}</button><button data-action="approval-page" data-page="${state.page+1}" ${state.page>=pages?'disabled':''}>下一页</button><button data-action="approval-page" data-page="${pages}" ${state.page>=pages?'disabled':''}>尾页</button><select id="approval-page-size" aria-label="每页条数">${[20,30,50].map(n=>`<option ${n===state.size?'selected':''}>${n}</option>`).join('')}</select><span>条/每页　第</span><input id="approval-page-number" aria-label="跳转页码" type="number" min="1" max="${pages}" value="${state.page}"><span>页　总共 ${rows.length} 条</span></div></section>`;
     }
-    function detail(r){if(r.contractKind)openContract(r.id);else openAdjustment(r.id);}
+    function detail(r){if(r.resignation)openResignation(r.id);else if(r.contractKind)openContract(r.id);else openAdjustment(r.id);}
     function readQuery(){
       state.keyword=$value('approval-search',state.keyword);state.start=$value('approval-start',state.start);state.end=$value('approval-end',state.end);state.applicant=$value('approval-applicant',state.applicant);state.department=$value('approval-department',state.department);
       if(state.start&&state.end&&state.start>state.end){notify('开始日期不能晚于结束日期');return;}state.selected.clear();state.page=1;render();
@@ -1407,6 +2619,47 @@ window.BudgetIterationMarks = {
       const today=new Date(),base=new Date(today.getFullYear(),today.getMonth(),today.getDate()),start=new Date(base),end=new Date(base),day=(base.getDay()+6)%7;
       switch(label){case '全部':return ['',''];case '昨天':start.setDate(start.getDate()-1);end.setDate(end.getDate()-1);break;case '本周':start.setDate(start.getDate()-day);end.setTime(start.getTime());end.setDate(end.getDate()+6);break;case '上周':start.setDate(start.getDate()-day-7);end.setTime(start.getTime());end.setDate(end.getDate()+6);break;case '本月':start.setDate(1);end.setMonth(end.getMonth()+1,0);break;case '上月':start.setMonth(start.getMonth()-1,1);end.setDate(0);break;case '本季度':start.setMonth(Math.floor(start.getMonth()/3)*3,1);end.setMonth(start.getMonth()+3,0);break;case '上季度':start.setMonth(Math.floor(start.getMonth()/3)*3-3,1);end.setTime(start.getTime());end.setMonth(end.getMonth()+3,0);break;case '本年':start.setMonth(0,1);end.setMonth(11,31);break;case '去年':start.setFullYear(start.getFullYear()-1,0,1);end.setFullYear(end.getFullYear()-1,11,31);break;}
       const format=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return [format(start),format(end)];
+    }
+    const actionLabels={agree:'同意',reject:'驳回',transfer:'转审',countersign:'加签',tag:'标签',comment:'评论'};
+    const requiresPending=kind=>!['tag','comment'].includes(kind);
+    function openAction(r,kind){
+      if(!r)return;
+      if(requiresPending(kind)&&(!isPending(r)||!r.mine)){notify('该申请单当前无需您审批');return;}
+      const label=actionLabels[kind];
+      let body;
+      if(kind==='tag')body=`<label class="approval-dialog-field">流程标签<input id="approval-action-value" value="${esc(r.tags.join('、'))}" placeholder="多个标签以顿号分隔"></label>`;
+      else if(['transfer','countersign'].includes(kind)){
+        const people=r.resignation?global.FixedAssetsModel.people.filter(person=>person.id!=='B00000').map(person=>`${person.name}(${person.id})`):['李倩(B03618)','陈杰(B02847)','张敏(B04231)'];
+        body=`<label class="approval-dialog-field">处理人<select id="approval-action-value">${people.map(person=>`<option>${esc(person)}</option>`).join('')}</select></label>`;
+      }else{
+        const field=kind==='comment'?'评论内容':'审批意见';
+        body=`<label class="approval-dialog-field">${field}${['reject','comment'].includes(kind)?'（必填）':''}<textarea id="approval-action-value" rows="4" placeholder="请输入${field}"></textarea></label>`;
+      }
+      drawer(`${label}申请单`,r.number,body,`<button class="primary" data-action="approval-confirm" data-id="${r.id}" data-kind="${kind}"${r.resignation?` data-revision="${r.revision}"`:''}>确认${label}</button>`);
+    }
+    function confirmAction(record,button){
+      if(!record)return;
+      const kind=button.dataset.kind,value=$value('approval-action-value','');
+      if(kind==='reject'&&!value){notify('请填写驳回意见');return;}
+      if(kind==='comment'&&!value){notify('请填写评论内容');return;}
+      if(requiresPending(kind)&&(!isPending(record)||!record.mine)){notify('该申请单已处理');return;}
+      if(record.resignation&&Number(button.dataset.revision)!==record.revision){notify('单据已更新，请关闭窗口后重新查看。');return;}
+      const r=record.resignation?structuredClone(record):record;
+      if(kind==='tag')r.tags=value.split(/[、,，]/).map(s=>s.trim()).filter(Boolean);
+      else{
+        const time=now();
+        if(kind!=='comment')r.statusTime=time;
+        if(kind==='agree'||kind==='reject')r.status=kind==='agree'?'已同意':'已驳回';
+        if(kind==='reject'&&r.resignation)r.failureReason=value;
+        if(kind==='transfer'){r.approver=value;r.mine=false;}
+        if(kind==='countersign')r.approver+='、'+value;
+        const text={agree:'超级管理员同意申请',reject:'超级管理员驳回申请',transfer:'转审至',countersign:'加签审批人',comment:'超级管理员评论'}[kind];
+        r.history.push({time,text:text+(value?'：'+value:'')});
+      }
+      if(r.resignation){
+        try{resignation.update(r);}catch(error){notify(error.message);return;}
+      }
+      state.selected.delete(r.id);closeDrawer();render();notify('操作已在原型中更新');
     }
     function handleClick(button){
       const action=button.dataset.action,r=find(button.dataset.id);
@@ -1421,15 +2674,9 @@ window.BudgetIterationMarks = {
         case 'approval-detail':if(r)detail(r);break;
         case 'approval-expand':if(r){state.expanded.has(r.id)?state.expanded.delete(r.id):state.expanded.add(r.id);render();}break;
         case 'approval-log':if(r)drawer('审批日志',r.number,`<div class="timeline"><div>申请人提交<p>${r.date} · ${esc(r.person)}</p></div>${r.history.map(h=>`<div>${esc(h.text)}<p>${h.time}</p></div>`).join('')}${isPending(r)?`<div>待审批<p>${esc(r.approver)}</p></div>`:''}</div>`);break;
-        case 'approval-agree':case 'approval-reject':case 'approval-transfer':case 'approval-countersign':case 'approval-tag':
-          if(!r)return;
-          if(action!=='approval-tag'&&(!isPending(r)||!r.mine)){notify('该申请单当前无需您审批');return;}
-          {const kind=action.slice(9),label={agree:'同意',reject:'驳回',transfer:'转审',countersign:'加签',tag:'标签'}[kind];drawer(`${label}申请单`,r.number,kind==='tag'?`<label class="approval-dialog-field">流程标签<input id="approval-action-value" value="${esc(r.tags.join('、'))}" placeholder="多个标签以顿号分隔"></label>`:['transfer','countersign'].includes(kind)?'<label class="approval-dialog-field">处理人<select id="approval-action-value"><option>李倩(B03618)</option><option>陈杰(B02847)</option><option>张敏(B04231)</option></select></label>':`<label class="approval-dialog-field">审批意见${kind==='reject'?'（必填）':''}<textarea id="approval-action-value" rows="4" placeholder="请输入审批意见"></textarea></label>`,`<button class="primary" data-action="approval-confirm" data-id="${r.id}" data-kind="${kind}">确认${label}</button>`);}break;
-        case 'approval-confirm':{
-          if(!r)return;const kind=button.dataset.kind,value=$value('approval-action-value','');if(kind==='reject'&&!value){notify('请填写驳回意见');return;}
-          if(kind==='tag')r.tags=value.split(/[、,，]/).map(s=>s.trim()).filter(Boolean);else{if(!isPending(r)){notify('该申请单已处理');return;}r.statusTime=now();if(kind==='agree'||kind==='reject')r.status=kind==='agree'?'已同意':'已驳回';if(kind==='transfer'){r.approver=value;r.mine=false;}if(kind==='countersign')r.approver+='、'+value;r.history.push({time:r.statusTime,text:{agree:'超级管理员同意申请',reject:'超级管理员驳回申请',transfer:'转审至',countersign:'加签审批人'}[kind]+(value?'：'+value:'')});}state.selected.delete(r.id);closeDrawer();render();notify('操作已在原型中更新');break;
-        }
-        case 'approval-print':{const selected=records.filter(r=>state.selected.has(r.id));if(!selected.length)return;drawer('批量打印预览',`已选 ${selected.length} 条申请单`,selected.map(r=>`<article class="approval-print-sheet"><h3>${esc(documentType(r))}</h3><p>${r.number}</p><p>${esc(r.title)}</p><p>申请人：${esc(r.person)}（${r.employeeNo}）</p><p>申请部门：${esc(r.department)}</p><p>申请时间：${r.date}</p><p>状态：${r.status}</p></article>`).join(''),'<button class="primary" data-action="approval-print-confirm">打印</button>',true);break;}
+        case 'approval-agree':case 'approval-reject':case 'approval-transfer':case 'approval-countersign':case 'approval-tag':case 'approval-comment':openAction(r,action.slice(9));break;
+        case 'approval-confirm':confirmAction(r,button);break;
+        case 'approval-print':{const selected=allRecords().filter(r=>state.selected.has(r.id));if(!selected.length)return;drawer('批量打印预览',`已选 ${selected.length} 条申请单`,selected.map(r=>`<article class="approval-print-sheet"><h3>${esc(documentType(r))}</h3><p>${r.number}</p><p>${esc(r.title)}</p><p>申请人：${esc(r.person)}（${r.employeeNo}）</p><p>申请部门：${esc(r.department)}</p><p>申请时间：${r.date}</p><p>状态：${r.status}</p></article>`).join(''),'<button class="primary" data-action="approval-print-confirm">打印</button>',true);break;}
         case 'approval-print-confirm':global.print();break;
       }
     }
@@ -1441,7 +2688,14 @@ window.BudgetIterationMarks = {
       else if(el.id==='approval-start'||el.id==='approval-end'){state.start=$value('approval-start','');state.end=$value('approval-end','');state.time='自定义';}
     }
     function reset(){Object.assign(state,structuredClone(initialState));records.splice(0,records.length,...structuredClone(initialRecords));}
-    return {render:renderPage,click:handleClick,change:handleChange,query:readQuery,reset,record:find,add:record=>{records.unshift(record);}};
+    function showResignations(){
+      const entries=resignation?.records()||[];
+      if(!entries.length)return;
+      const tab=entries.some(record=>record.mine&&isPending(record))?'pending':
+        entries.some(isPending)?'all':'processed';
+      Object.assign(state,structuredClone(initialState),{tab,type:'离职单'});
+    }
+    return {render:renderPage,click:handleClick,change:handleChange,query:readQuery,reset,showResignations,record:find,add:record=>{records.unshift(record);}};
   };
 })(window);
 
@@ -1536,7 +2790,12 @@ window.BudgetIterationMarks = {
     const rate=(before,value)=>before===0?(value===0?'0.00%':'新增预算'):((value-before)>0?'+':'')+((value-before)/Math.abs(before)*100).toFixed(2)+'%';
     const changes=s=>s.snapshot.filter(c=>Number.isFinite(after(s,c))&&after(s,c)!==c.before).map(c=>({...c,after:after(s,c),reason:s.reasons[c.subject]?.trim()||''}));
     function summary(s){const rows=changes(s);return `本次调整 <strong>${rows.length}</strong> 笔<span>增加 <strong>${amount(rows.reduce((a,c)=>a+Math.max(0,c.after-c.before),0))}</strong></span><span>减少 <strong>${amount(rows.reduce((a,c)=>a+Math.min(0,c.after-c.before),0))}</strong></span><span>净调整 <strong>${amount(rows.reduce((a,c)=>a+c.after-c.before,0))}</strong></span>`;}
-    function entry(){return `<section class="application-entry-page" aria-label="申请入口"><button class="application-entry" data-action="application-select"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 10 4 5 4-5m-4 5v9m-5-8h10m-10 4h10m3-10v7m-3-3.5h6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><strong>团队预算调整申请单</strong></button></section>`;}
+    function entry(){
+      const icon='<svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 10 4 5 4-5m-4 5v9m-5-8h10m-10 4h10m3-10v7m-3-3.5h6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+      const exitIcon='<svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4h14v6h-2V6h-8l5 3v15h3v-5h2v7h-5v3l-9-5zm15 8v-3l7 7-7 6v-4h-5v-4h5z" fill="currentColor"/></svg>';
+      const entries=[['reimbursement','报销申请'],['payment','付款申请']];
+      return `<section class="application-entry-page" aria-label="申请入口"><button type="button" class="application-entry" data-action="application-select">${icon}<strong>团队预算调整申请单</strong></button>${entries.map(([page,label])=>`<a class="application-entry" data-application-entry="${page}" href="../../付款报销/自动审批/index.html?page=${page}">${icon}<strong>${label}</strong></a>`).join('')}<button type="button" class="application-entry" data-action="resignation-open" data-application-entry="resignation">${exitIcon}<strong>离职单</strong></button></section>`;
+    }
     function select(){
       drawer('预算调整选择','',`<div class="application-selection"><label class="application-year"><strong>财　年 <span>*</span></strong><select id="application-year" aria-label="财年"><option>2026</option></select></label><div class="application-team-label"><strong>团　队 <span>*</span></strong></div><div class="application-team-options">${M.teams.map((t,i)=>`<label><input type="radio" name="application-team" value="${t.id}" ${i===0?'checked':''}>${esc(t.name)}</label>`).join('')}</div></div>`,`<button class="primary" data-action="application-confirm-team">确认</button>`);
       document.querySelector('#overlay .drawer').classList.add('application-selection-modal');
@@ -1617,8 +2876,10 @@ window.BudgetIterationMarks = {
 const M=window.BudgetModel, $=s=>document.querySelector(s), money=v=>Number(v).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let latest=M.createData(), view=structuredClone(latest), toastTimer;
-const S={page:['overview','execute','budget','actual','frozen','import','rules','approval','adjustment','contract','application','request','reimbursement','empty'].includes(location.hash.slice(1))?location.hash.slice(1):'execute',team:'t1',approvalId:'adj1',month:'2026-10',mode:'monthly',annualMetric:'actual',collapsed:new Set(),search:'',overviewSearch:'',overviewTeam:'',onlyFrozen:false,pending:'',refreshFail:false,empty:false,denied:false,ctx:null,history:[],filter:{origin:'',source:'',subject:'',month:'',keyword:'',status:'',person:''},pageNo:1,sortDesc:true,editing:{},dirty:false};
-const titles={overview:'财务预算概览',execute:'团队预算执行',budget:'团队预算编制',actual:'实际使用明细',frozen:'在途冻结明细',import:'实际值导入',rules:'预算管控规则',approval:'审批',adjustment:'团队预算调整申请单详情',contract:'合同申请单详情',application:'申请',request:'申请团队预算调整申请单',reimbursement:'报销申请审批详情'};
+let officeApprovalView='general', officeApprovalFrame;
+const [initialPage, initialRecord]=location.hash.slice(1).split(':');
+const S={page:['overview','execute','budget','actual','frozen','import','rules','approval','adjustment','contract','application','request','reimbursement','resignation-apply','resignation-detail','empty'].includes(initialPage)?initialPage:'execute',team:'t1',approvalId:initialPage==='resignation-detail'?initialRecord:'adj1',month:'2026-10',mode:'monthly',annualMetric:'actual',collapsed:new Set(),search:'',overviewSearch:'',overviewTeam:'',onlyFrozen:false,pending:'',refreshFail:false,empty:false,denied:false,ctx:null,history:[],filter:{origin:'',source:'',subject:'',month:'',keyword:'',status:'',person:''},pageNo:1,sortDesc:true,editing:{},dirty:false};
+const titles={overview:'财务预算概览',execute:'团队预算执行',budget:'团队预算编制',actual:'实际使用明细',frozen:'在途冻结明细',import:'实际值导入',rules:'预算管控规则',approval:'审批',adjustment:'团队预算调整申请单详情',contract:'合同申请单详情',application:'申请',request:'申请团队预算调整申请单',reimbursement:'报销申请审批详情','resignation-apply':'新增离职单','resignation-detail':'离职单详情'};
 const team=()=>M.teams.find(t=>t.id===S.team), groupRule=g=>view.ruleOverrides[g.id]||g.rule;
 const link=(text,action,attrs='',cls='')=>`<button type="button" class="link ${cls}" data-action="${action}" ${attrs}>${text}</button>`;
 const options=(items,value)=>items.map(([v,t])=>`<option value="${esc(v)}" ${v===value?'selected':''}>${esc(t)}</option>`).join('');
@@ -1627,7 +2888,8 @@ function notify(text){$('#toast').textContent=text;$('#toast').hidden=false;clea
 const workspaceKeys=['page','approvalId','team','month','mode','annualMetric','collapsed','search','ctx','history','filter','pageNo','sortDesc','editing','dirty'];
 function captureWorkspace(){return structuredClone(Object.fromEntries(workspaceKeys.map(k=>[k,S[k]])));}
 function freshWorkspace(page,teamId=S.team){return {page,team:teamId,approvalId:'adj1',month:'2026-10',mode:'monthly',annualMetric:'actual',collapsed:new Set(),search:'',ctx:null,history:[],filter:{origin:'',source:'',subject:'',month:'',keyword:'',status:'',person:''},pageNo:1,sortDesc:true,editing:{},dirty:false};}
-function workspaceKey(page,teamId){return ['adjustment','contract'].includes(page)?`${page}-${S.approvalId}`:['budget','request'].includes(page)?`${page}-${teamId}`:page;}
+function workspaceKey(page,teamId){return ['adjustment','contract','resignation-detail'].includes(page)?`${page}-${S.approvalId}`:['budget','request'].includes(page)?`${page}-${teamId}`:page;}
+const workspaceHash=()=>S.page==='resignation-detail'&&S.approvalId?`#${S.page}:${S.approvalId}`:`#${S.page}`;
 function openAdjustment(id){
   const key=`adjustment-${id}`;
   if(!workspace.tabs.some(t=>t.key===key))workspace.tabs.push({key,page:'adjustment',team:S.team,state:{...freshWorkspace('adjustment'),approvalId:id},scroll:0});
@@ -1651,6 +2913,13 @@ function openReimbursement(){
   if(returnKey!==key)tab.returnKey=returnKey;
   activateWorkspace(key);
 }
+function openResignation(page,id){
+  const key=id?`${page}-${id}`:page;
+  let tab=workspace.tabs.find(item=>item.key===key);
+  if(!tab){tab={key,page,team:S.team,state:{...freshWorkspace(page),approvalId:id},scroll:0};workspace.tabs.push(tab);}
+  if(workspace.active!==key)tab.returnKey=workspace.active;
+  activateWorkspace(key);
+}
 const workspace={active:S.page==='empty'?null:'overview',tabs:S.page==='empty'?[]:[{key:'overview',page:'overview',team:'t1',state:freshWorkspace('overview','t1'),scroll:0}]};
 if(!['overview','empty'].includes(S.page)){
   const root=['actual','frozen'].includes(S.page)?'execute':S.page;
@@ -1658,7 +2927,7 @@ if(!['overview','empty'].includes(S.page)){
   workspace.tabs.push({key:workspace.active,page:root,team:S.team,state:captureWorkspace(),scroll:0});
 }
 function saveWorkspace(){const tab=workspace.tabs.find(t=>t.key===workspace.active);if(tab){tab.state=captureWorkspace();tab.scroll=window.scrollY;}}
-function activateWorkspace(key){const tab=workspace.tabs.find(t=>t.key===key);if(!tab)return;saveWorkspace();workspace.active=key;Object.assign(S,structuredClone(tab.state));closeDrawer();history.replaceState(null,'',`#${S.page}`);render();window.scrollTo(0,tab.scroll||0);}
+function activateWorkspace(key){const tab=workspace.tabs.find(t=>t.key===key);if(!tab)return;saveWorkspace();workspace.active=key;Object.assign(S,structuredClone(tab.state));closeDrawer();history.replaceState(null,'',workspaceHash());render();window.scrollTo(0,tab.scroll||0);}
 function openWorkspace(page,teamId=S.team){
   const key=workspaceKey(page,teamId);
   if(!workspace.tabs.some(t=>t.key===key))workspace.tabs.push({key,page,team:teamId,state:freshWorkspace(page,teamId),scroll:0});
@@ -1675,8 +2944,10 @@ function closeWorkspace(key,discard=false){
   const tab=workspace.tabs[index];
   if(tab.state.dirty&&!discard){confirmDialog('放弃未保存的修改？','<p>关闭后将丢弃当前页签中未保存的修改，已保存的数据不受影响。</p>',`<button data-action="close">继续编辑</button><button class="primary" data-action="discard-workspace" data-key="${esc(key)}">放弃修改并关闭</button>`);return;}
   if(tab.page==='request')applicationUI.discard(tab.team);
+  if(tab.page==='resignation-apply')resignationUI.discard();
+  if(tab.page==='approval')resetOfficeApproval();
   const wasActive=workspace.active===key;workspace.tabs.splice(index,1);closeDrawer();
-  if(wasActive){const next=workspace.tabs.find(t=>t.key===tab.returnKey)||workspace.tabs[Math.max(0,index-1)];workspace.active=next?.key||null;Object.assign(S,next?structuredClone(next.state):freshWorkspace('empty',S.team));history.replaceState(null,'',`#${S.page}`);render();window.scrollTo(0,next?.scroll||0);}else render();
+  if(wasActive){const next=workspace.tabs.find(t=>t.key===tab.returnKey)||workspace.tabs[Math.max(0,index-1)];workspace.active=next?.key||null;Object.assign(S,next?structuredClone(next.state):freshWorkspace('empty',S.team));history.replaceState(null,'',workspaceHash());render();window.scrollTo(0,next?.scroll||0);}else render();
 }
 function workspaceLabel(t){return t.page==='overview'?'财务预算':t.page==='execute'?'预算执行':t.page==='budget'?`年度预算 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='request'?`调整申请 · ${M.teams.find(team=>team.id===t.team).name}`:t.page==='contract'?(approvalUI.record(t.state.approvalId)?.feedbackDemo?approvalUI.record(t.state.approvalId).title:(approvalUI.record(t.state.approvalId)?.contractKind==='training'?'培训合同上传申请单详情':'（项目合同）合同录入申请详情')):t.page==='adjustment'?`预算调整 · ${approvalUI.record(t.state.approvalId)?.person||''}`:titles[t.page];}
 function renderWorkspace(){
@@ -1690,7 +2961,7 @@ function renderWorkspace(){
 function erpSnapshot(){
   return {active:workspace.active,tabs:workspace.tabs.map(t=>{
     const page=t.key===workspace.active?S.page:t.state.page;
-    const nav=['request','application'].includes(page)?'application':['approval','adjustment','contract'].includes(page)?'approval':page==='rules'?'rules':'overview';
+    const nav=['request','application','resignation-apply'].includes(page)?'application':['approval','adjustment','contract','resignation-detail'].includes(page)?'approval':page==='rules'?'rules':'overview';
     const label=workspaceLabel(t);
     return {key:t.key,label,nav,dirty:t.key===workspace.active?S.dirty:t.state.dirty};
   })};
@@ -1802,23 +3073,52 @@ function renderImport(){
   return header('实际值导入','财务预算 / 批量操作 / 导入实际 · 复用已有导入功能',true)+`<div class="panel"><div class="import-hero"><div><h2>实际数据批量导入</h2><p class="notice-text">通过已有入口导入系统外实际金额，按团队、预算科目及归属月归集。</p></div><span class="tag">既有功能示意</span></div><div class="upload-box">已有实际值导入流程<br><span class="batch-note">本原型不提交文件，不修改真实数据</span></div></div><div class="panel"><div class="section-heading"><h2>导入记录 · ${team().name}</h2></div><div class="table-wrap"><table><thead><tr><th>导入批次</th><th>归属月份</th><th>导入人</th><th>导入时间</th><th>导入明细数</th><th class="right">导入金额</th><th>操作</th></tr></thead><tbody>${batches.map(b=>`<tr><td>${b.number}</td><td>${b.month}</td><td>${esc(M.importerLabel(b))}</td><td>${b.imported}</td><td>${b.count}</td><td class="right money">${money(b.total)}</td><td>${link('查看导入实际','import-actual',`data-month="${b.month}"`)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function renderRules(){return header('预算管控规则','复用现有配置 · 当前展示生效规则，不在执行页面编辑')+`<div class="rule-grid">${M.groups.filter(g=>!g.income).map(g=>`<div class="rule-card"><span class="tag">${groupRule(g)[0]==='1'?'一级科目管控':'二级科目管控'}</span><h2>${g.name}</h2><div>${M.ruleNames[groupRule(g)]}</div><p>管控科目：${groupRule(g)[0]==='1'?g.name:g.children.map(c=>c.name).join('、')}<br>期间范围：${groupRule(g)[1]==='c'?'财年起始月至预算归属月':'仅预算归属月'}<br>${groupRule(g)[0]==='1'?'下属科目共享一级额度，不重复累计。':'各二级科目独立计算可用额度。'}</p>${link('查看执行','nav',`data-page="execute"`)}</div>`).join('')}</div><div class="mapping">原型演示：使用顶部“行政办公管控方式变更”场景切换四种规则。触发后先提示变化，刷新才应用新规则及重算结果。</div>`;}
-const approvalUI=window.createApprovalPage({esc,drawer,closeDrawer,notify,render,openAdjustment,openContract});
+const approvalUI=window.createApprovalPage({esc,drawer,closeDrawer,notify,render,openAdjustment,openContract,
+  openResignation:id=>openResignation('resignation-detail',id), resignation:window.ResignationDemo});
+const resignationUI=window.ResignationDemo.createPage({esc,render,dirty:value=>{S.dirty=value;renderWorkspace();},
+  close:()=>closeWorkspace(workspace.active),confirmDialog,closeDrawer,notify});
 const applicationUI=window.createApplicationPage({esc,money,model:M,getData:()=>latest,getTeam:()=>S.team,render,dirty:value=>{S.dirty=value;renderWorkspace();},openRequest:id=>openWorkspace('request',id),openAdjustment,submitRecord:record=>approvalUI.add(record),close:()=>closeWorkspace(workspace.active),drawer,confirmDialog,closeDrawer,notify});
 const adjustmentUI=window.createAdjustmentPage({esc,money,model:M,record:id=>approvalUI.record(id),getId:()=>S.approvalId,render,close:()=>closeWorkspace(workspace.active),drawer,closeDrawer,notify});
 const contractUI=window.createContractApprovalPage({esc,record:id=>approvalUI.record(id),getId:()=>S.approvalId,render,close:()=>closeWorkspace(workspace.active),drawer,closeDrawer,notify});
 function renderSidebar(page=S.page){
-  const office=['approval','application','request','adjustment','contract'].includes(page),active=page==='request'?'application':['adjustment','contract'].includes(page)?'approval':['execute','budget','actual','frozen','import','reimbursement'].includes(page)?'overview':page;
+  const office=['approval','application','request','adjustment','contract','resignation-apply','resignation-detail'].includes(page),active=['request','resignation-apply'].includes(page)?'application':['adjustment','contract','resignation-detail'].includes(page)?'approval':['execute','budget','actual','frozen','import','reimbursement'].includes(page)?'overview':page;
   document.querySelectorAll('.sidebar .subnav button').forEach(b=>{const selected=(b.dataset.page||b.dataset.navKey)===active;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('.budget-menu>summary').classList.toggle('selected',!office&&page!=='empty');
   $('.office-menu>summary').classList.toggle('selected',office);
 }
+function resetOfficeApproval(){
+  officeApprovalView='general';
+  officeApprovalFrame?.remove();
+  officeApprovalFrame=null;
+}
+function renderOfficeApproval(){
+  const buttons=[['general','审批列表'],['expense','报销付款审批']].map(([key,label])=>
+    `<button type="button" data-action="office-approval-view" data-view="${key}" aria-pressed="${officeApprovalView===key}">${label}</button>`).join('');
+  return `<div class="office-approval-views" role="group" aria-label="审批视图">${buttons}</div>`+
+    (officeApprovalView==='general'?approvalUI.render():'');
+}
+function syncOfficeApproval(){
+  const visible=S.page==='approval'&&officeApprovalView==='expense';
+  if(visible&&!officeApprovalFrame){
+    officeApprovalFrame=document.createElement('iframe');
+    officeApprovalFrame.className='office-approval-frame';
+    officeApprovalFrame.title='报销付款审批';
+    const file=matchMedia('(max-width:600px)').matches?'移动端审批列表页原型.html':'审批列表原型.html';
+    officeApprovalFrame.src='../../../付款报销/自动审批/'+file;
+    $('#content').after(officeApprovalFrame);
+  }
+  if(officeApprovalFrame)officeApprovalFrame.hidden=!visible;
+}
 function render(){
   renderWorkspace();
   document.getElementById('contract-ai-tools').hidden=true;
-  $('#content').classList.toggle('approval-content-page',['approval','adjustment','contract','application','request','reimbursement'].includes(S.page));
+  $('#content').classList.toggle('approval-content-page',['approval','adjustment','contract','application','request','reimbursement','resignation-apply','resignation-detail'].includes(S.page));
   renderSidebar();
   $('#content').dataset.erpPage=S.page;
-  $('#content').innerHTML=({overview,execute,budget:budgetPage,actual:details,frozen:details,import:renderImport,rules:renderRules,approval:approvalUI.render,adjustment:adjustmentUI.render,contract:contractUI.render,application:applicationUI.entry,request:applicationUI.render,reimbursement:window.renderReimbursementExample,empty:()=>'<div class="empty workspace-empty"><div class="empty-symbol">▤</div><b>暂无打开的页面</b><span>请从左侧菜单打开页面</span></div>'}[S.page])();
+  $('#content').innerHTML=({overview,execute,budget:budgetPage,actual:details,frozen:details,import:renderImport,rules:renderRules,approval:renderOfficeApproval,adjustment:adjustmentUI.render,contract:contractUI.render,application:applicationUI.entry,request:applicationUI.render,reimbursement:window.renderReimbursementExample,
+    'resignation-apply':resignationUI.application,'resignation-detail':()=>resignationUI.detail(approvalUI.record(S.approvalId)),
+    empty:()=>'<div class="empty workspace-empty"><div class="empty-symbol">▤</div><b>暂无打开的页面</b><span>请从左侧菜单打开页面</span></div>'}[S.page])();
+  syncOfficeApproval();
   if(S.page==='contract')contractUI.sync();
 }
 function drawer(title,subtitle,body,foot='',wide=false){$('#overlay').hidden=false;$('#overlay').innerHTML=`<section class="drawer ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><div class="drawer-head"><div><h2>${title}</h2><p>${subtitle}</p></div><button class="close" data-action="close" aria-label="关闭">×</button></div><div class="drawer-body">${body}</div><div class="drawer-foot">${foot}<button data-action="close">关闭</button></div></section>`;document.body.style.overflow='hidden';$('#overlay .drawer').focus();}
@@ -1868,15 +3168,28 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('.execution-note-trigger,#execution-note'))hideExecutionNote();
   const cascade=document.querySelector('.subject-cascader[open]');if(cascade&&!cascade.contains(e.target))cascade.open=false;
   const batch=document.querySelector('.legacy-batch[open]');if(batch&&(!batch.contains(e.target)||e.target.closest('.legacy-batch-menu button')))batch.open=false;
+  const applicationEntry=e.target.closest('a[data-application-entry]');
+  if(applicationEntry&&window.ERPClient?.hosted&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){
+    e.preventDefault();
+    parent.postMessage({protocol:'erp-workspace-v1',type:'open-application',page:applicationEntry.dataset.applicationEntry},'*');
+    return;
+  }
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.id==='simulate'){simulate();return;}
-  if(b.id==='reset-demo'){adjustmentUI.reset();contractUI.reset();applicationUI.reset();approvalUI.reset();latest=M.createData();view=structuredClone(latest);Object.assign(S,{pending:'',refreshFail:false,empty:false,denied:false,editing:{},dirty:false});render();closeDrawer();notify('演示已恢复初始数据');return;}
+  if(b.id==='reset-demo'){adjustmentUI.reset();contractUI.reset();applicationUI.reset();approvalUI.reset();resignationUI.reset();resetOfficeApproval();latest=M.createData();view=structuredClone(latest);Object.assign(S,{pending:'',refreshFail:false,empty:false,denied:false,editing:{},dirty:false});render();closeDrawer();notify('演示已恢复初始数据');return;}
   const action=b.dataset.action||(b.dataset.page?'nav':'');previousFocus=b;
+  if(action==='resignation-open'){openResignation('resignation-apply');return;}
+  if(action.startsWith('resignation-')){resignationUI.click(b,S.page==='resignation-detail'?approvalUI.record(S.approvalId):null);return;}
   if(action.startsWith('application-')){applicationUI.click(b);return;}
   if(action.startsWith('contract-')){contractUI.click(b);return;}
   if(action.startsWith('adjustment-')){adjustmentUI.click(b);return;}
   if(action.startsWith('approval-')){approvalUI.click(b);return;}
   switch(action){
+    case 'office-approval-view':
+      if(officeApprovalView!==b.dataset.view){
+        officeApprovalView=b.dataset.view;render();$('.office-approval-views [aria-pressed="true"]').focus();
+      }
+      break;
     case 'nav':openWorkspace(b.dataset.page);break;
     case 'activate-workspace':activateWorkspace(b.dataset.key);break;
     case 'close-workspace':closeWorkspace(b.dataset.key);break;
@@ -1925,6 +3238,7 @@ window.addEventListener('resize',hideExecutionNote);
 document.addEventListener('focusin',e=>{if(e.target.closest('.execution-note-trigger'))showExecutionNote();const row=e.target.closest('.cascader-parent');if(row)showSubjectBranch(row.dataset.cascaderGroup);});
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.closest('#resignation-form')){resignationUI.change(el);return;}
   if(el.id==='contract-ai-state'){contractUI.setReviewState(el.value);return;}
   if(el.id?.startsWith('approval-')||el.dataset.approvalCheck){approvalUI.change(el);return;}
   if(el.id==='team-select'){openWorkspace(S.page,el.value);return;}
@@ -1935,7 +3249,8 @@ document.addEventListener('change',e=>{
   if(el.id==='only-frozen'){S.onlyFrozen=el.checked;render();return;}
   if(el.id?.startsWith('filter-')&&el.tagName==='SELECT')readDetailFilters();
 });
-document.addEventListener('input',e=>{const el=e.target;if(el.dataset.applicationValue||el.dataset.applicationReason){applicationUI.input(el);return;}if(el.dataset.budget){S.editing[`${S.team}|${el.dataset.budget}|${el.dataset.month}`]=el.value;S.dirty=true;$('#dirty-label').textContent='有未保存的预算修改';renderWorkspace();}});
+document.addEventListener('input',e=>{const el=e.target;if(el.closest('#resignation-form')){resignationUI.input(el);return;}if(el.dataset.applicationValue||el.dataset.applicationReason){applicationUI.input(el);return;}if(el.dataset.budget){S.editing[`${S.team}|${el.dataset.budget}|${el.dataset.month}`]=el.value;S.dirty=true;$('#dirty-label').textContent='有未保存的预算修改';renderWorkspace();}});
+document.addEventListener('submit',e=>{if(e.target.id==='resignation-form'){e.preventDefault();resignationUI.submit();}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('#execution-note')?.matches(':popover-open')){hideExecutionNote();return;}const cascade=document.querySelector('.subject-cascader[open]');if(cascade){cascade.open=false;$('#execution-subject').focus();return;}closeDrawer();const batch=document.querySelector('.legacy-batch[open]');if(batch){batch.open=false;batch.querySelector('summary').focus();}}
   if(e.key==='Enter'){if(e.target.id==='approval-search'||e.target.id==='approval-applicant'||e.target.id==='approval-department'){approvalUI.query();return;}if(e.target.id==='overview-search'){S.overviewSearch=e.target.value.trim();render();}else if(e.target.id?.startsWith('filter-'))readDetailFilters();}
@@ -1943,7 +3258,15 @@ document.addEventListener('keydown',e=>{
 });
 $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeDrawer();});
 window.addEventListener('message',event=>{const frame=$('.reimbursement-frame');if(frame&&event.source===frame.contentWindow&&event.data?.type==='budget-close-reimbursement')closeWorkspace('reimbursement');});
-window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(titles[p]){if(['actual','frozen'].includes(p)){S.page=p;closeDrawer();render();}else openWorkspace(p);}});
+window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split(':');if(p==='resignation-detail'&&id){openResignation(p,id);return;}if(titles[p]){if(['actual','frozen'].includes(p)){S.page=p;closeDrawer();render();}else openWorkspace(p);}});
+window.addEventListener('storage',event=>{if(event.key===window.ResignationDemo.storageKey&&['approval','resignation-detail'].includes(S.page)&&$('#overlay').hidden)render();});
+function locateResignationReview(mark){
+  if(S.page!=='approval')openWorkspace('approval');
+  if(officeApprovalView==='general'&&document.querySelector(mark.selector))return;
+  officeApprovalView='general';
+  approvalUI.showResignations();
+  render();
+}
 render();
 const linkedDocument=new URLSearchParams(location.search).get('document');
 if(linkedDocument)openLinkedContract(linkedDocument);
@@ -1952,7 +3275,7 @@ document.querySelector('erp-iteration-marks')?.configure(window.BudgetIterationM
   toolbar:!window.ERPClient?.hosted,storage:!window.ERPClient?.hosted,
   configGlobal:'BudgetIterationMarks',mergeNewVersions:true,
   documentBase:window.BudgetMarkDocumentBase||new URL('../../../../',location.href).href,
-  navigate:(page,mark)=>{if(page==='contract'){if(S.page!=='contract')openLinkedContract('contract-feedback-pass-01');const section=mark.id==='contract-approval-order'?'form':'history';if(mark.selector)document.querySelector('[data-action="contract-section"][data-section="'+section+'"]')?.click();return;}if(!titles[page])return;if(page!==S.page){if(['actual','frozen'].includes(page))openDetail(page,'',M.months[0],M.months[11]);else openWorkspace(page);}if(page==='execute'){if(mark.id==='execution-annual')S.mode='annual';if(['execution-monthly','execution-balance'].includes(mark.id))S.mode='monthly';render();}}
+  navigate:(page,mark)=>{if(mark.id==='resignation-review-entry'){locateResignationReview(mark);return;}if(page==='contract'){if(S.page!=='contract')openLinkedContract('contract-feedback-pass-01');const section=mark.id==='contract-approval-order'?'form':'history';if(mark.selector)document.querySelector('[data-action="contract-section"][data-section="'+section+'"]')?.click();return;}if(!titles[page])return;if(page!==S.page){if(['actual','frozen'].includes(page))openDetail(page,'',M.months[0],M.months[11]);else if(page==='resignation-detail'){const record=ResignationDemo.records()[0];if(record)openResignation(page,record.id);}else if(page==='resignation-apply')openResignation(page);else openWorkspace(page);}if(page==='resignation-detail'&&!document.querySelector('.resignation-assets'))document.querySelector('[data-action="resignation-section"][data-section="form"]')?.click();if(page==='execute'){if(mark.id==='execution-annual')S.mode='annual';if(['execution-monthly','execution-balance'].includes(mark.id))S.mode='monthly';render();}}
 });
 window.ERPClient?.connect({snapshot:erpSnapshot,navigate:page=>{if(page.startsWith('contract:')){openLinkedContract(page.slice(9));return;}if(['overview','rules','application','approval'].includes(page))openWorkspace(page);},activate:activateWorkspace,close:closeWorkspace});
 if(window.ERPClient?.hosted)window.ERPIterationBridge.renderer(document.querySelector('erp-iteration-marks'),'budget');

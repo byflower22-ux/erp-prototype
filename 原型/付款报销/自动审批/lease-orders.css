@@ -1,0 +1,38 @@
+:root { color: #222c3f; background: #f2f4f8; font: 14px/1.5 "Microsoft YaHei", "PingFang SC", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.order-toolbar { position: sticky; top: 0; z-index: 1; padding: 4px 20px; background: #fff; border-bottom: 1px solid #e1e6ec; }
+.order-toolbar a { display: inline-flex; min-height: 40px; align-items: center; color: #a53335; text-decoration: none; }
+.order-detail, .order-feedback { max-width: 1100px; margin: 16px auto; padding-inline: 20px; }
+.order-detail section { margin-bottom: 12px; padding: 16px; border: 1px solid #e1e6ec; border-radius: 6px; background: #fff; }
+.order-detail h1 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.order-detail h2, #order-confirm h2 { margin: 0 0 10px; font-size: 16px; }
+.order-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.order-status { padding: 4px 8px; border-radius: 4px; color: #9c3138; background: #fff1f2; white-space: nowrap; }
+.order-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; margin: 12px 0 0; }
+.order-fields dt { color: #596578; }
+.order-fields dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.order-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.order-actions button { min-height: 40px; padding: 0 14px; color: #333f54; border: 1px solid #d5dde7; border-radius: 4px; background: #fff; font: inherit; cursor: pointer; }
+.order-actions button.order-primary { color: #fff; background: #bf3b40; border-color: #bf3b40; }
+.order-detail table { width: 100%; border-spacing: 0; text-align: left; }
+.order-detail :is(th, td) { padding: 10px 8px; border-bottom: 1px solid #e1e6ec; overflow-wrap: anywhere; }
+.order-detail th { background: #f3f5f9; }
+.order-detail :is(th, td):last-child { text-align: right; }
+.order-feedback, .order-note { color: #8a402b; }
+#order-confirm { width: min(400px, calc(100% - 32px)); padding: 16px; border: 1px solid #d5dde7; border-radius: 6px; }
+#order-confirm::backdrop { background: #202a3f75; }
+#order-confirm .order-actions { justify-content: flex-end; }
+.order-lines { display: none; }
+@media (max-width: 600px) {
+  .order-toolbar { padding-inline: 12px; }
+  .order-toolbar a, .order-actions button { min-height: 44px; }
+  .order-detail, .order-feedback { padding-inline: 10px; }
+  .order-detail section { padding: 12px; }
+  .order-detail h1 { font-size: 17px; }
+  .order-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .order-detail table { display: none; }
+  .order-lines { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+  .order-lines li { padding: 10px; border: 1px solid #e1e6ec; border-radius: 4px; overflow-wrap: anywhere; }
+}

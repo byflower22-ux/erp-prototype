@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>个人资产盘点 · ERP</title>
+  <link rel="stylesheet" href="styles.css?v=20261230-release1">
+  <link rel="stylesheet" href="mobile.css?v=20261230-release1">
+</head>
+<body class="inventory-mobile">
+  <details class="h5-mark-tools" hidden><summary>版本标记</summary><erp-iteration-marks></erp-iteration-marks></details>
+  <main id="inventory-h5" class="inventory-h5"></main>
+  <dialog id="login-info" class="h5-sheet" aria-labelledby="login-info-title">
+    <form method="dialog">
+      <h2 id="login-info-title"></h2>
+      <p></p>
+      <button class="primary" autofocus>关闭</button>
+    </form>
+  </dialog>
+  <dialog id="photo-source" class="h5-sheet" aria-labelledby="photo-source-title">
+    <form method="dialog">
+      <h2 id="photo-source-title"></h2>
+      <button type="button" data-source="photo-camera" autofocus>拍照</button>
+      <button type="button" data-source="photo-library">从相册选择</button>
+      <button value="cancel">取消</button>
+      <input type="file" id="photo-camera" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+      <input type="file" id="photo-library" accept="image/jpeg,image/png,image/webp" multiple hidden>
+    </form>
+  </dialog>
+  <dialog id="photo-examples" class="h5-sheet" aria-labelledby="photo-examples-title">
+    <header><h2 id="photo-examples-title">盘点照片示例</h2><form method="dialog"><button autofocus>关闭</button></form></header>
+    <section data-example-kind="overall">
+      <h3>资产全景照</h3><p>拍全设备外观。可从不同角度补拍。</p>
+      <div class="example-pair">
+        <button type="button" data-example-preview><img src="photo-examples/demo-laptop-open.jpg" alt="笔记本开盖全景示意"><span aria-hidden="true">开盖全景</span></button>
+        <button type="button" data-example-preview><img src="photo-examples/demo-laptop-closed.jpg" alt="笔记本合盖全景示意"><span aria-hidden="true">合盖全景</span></button>
+      </div>
+    </section>
+    <section data-example-kind="label">
+      <h3>资产标签照</h3><p>对准标签近拍，确保资产编号清晰可读。</p>
+      <button type="button" data-example-preview><img src="photo-examples/demo-laptop-label.jpg" alt="虚构的笔记本固定资产标签示例"></button>
+    </section>
+    <section data-example-kind="scene" hidden>
+      <h3>查找现场照片 · 拍摄示意</h3><p>拍摄实际查找的位置，保留能识别现场的环境信息。</p>
+      <button type="button" data-example-preview><img src="photo-examples/demo-search-scene.jpg" alt="原存放位置的空桌面示意"></button>
+    </section>
+  </dialog>
+  <dialog id="photo-preview" aria-labelledby="photo-title"><form method="dialog"><header><h2 id="photo-title">照片</h2><button>关闭</button></header><p role="status"></p><img alt="" hidden></form></dialog>
+  <script src="../固定资产/model.js?v=20261230-release1"></script>
+  <script src="model.js?v=20261230-release1"></script>
+  <script src="evidence.js?v=20261230-release1"></script>
+  <script src="../../公共/iteration-marks.js?v=20261230-release1"></script>
+  <script src="../../公共/version-marks-config.js?v=20261230-release1"></script>
+  <script src="mobile.js?v=20261230-release1"></script>
+</body>
+</html>

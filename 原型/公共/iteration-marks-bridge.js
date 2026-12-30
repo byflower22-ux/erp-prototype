@@ -29,7 +29,7 @@
     }
     function cancelPick(){if(!picking)return;send(picking.module,{type:'cancel-pick',request:picking.request});const editor=picking.editor;picking=null;editor.finishPick(false);editor.message('已取消选择，原标记内容保留。');}
     element.configure(window.ERPVersionMarks,{
-      root:document.querySelector('nav'),scopes:true,mergeNewVersions:true,modules:[{id:'budget',label:'办公审批与预算'},{id:'project',label:'项目管理与移动审批'},{id:'sales',label:'销售合同管理'},{id:'orders',label:'订单管理'},{id:'audit',label:'AI审单记录'}],
+      root:document.querySelector('nav'),scopes:true,mergeNewVersions:true,modules:[{id:'budget',label:'办公审批与预算'},{id:'project',label:'项目管理与移动审批'},{id:'sales',label:'销售合同管理'},{id:'orders',label:'订单管理'},{id:'audit',label:'AI审单记录'},{id:'assets',label:'固定资产'},{id:'inventory',label:'资产盘点'}],
       configGlobal:'ERPVersionMarks',documentBase:new URL('./',location.href).href,
       getPage:()=>pages.get(activeModule())||getActive()?.nav||'overview',getModule:()=>activeModule()||'budget',
       getExternalCount:()=>renderers.get(activeModule())?.count||0,
@@ -48,7 +48,7 @@
         const request=Date.now().toString(36)+Math.random().toString(36).slice(2);picking={module,request,editor};element.refresh();send(module,{type:'pick',request});frames[module].focus();return true;
       }
     });
-    const pendingLocate=new Map();migrate(element);window.ERPApplyContractEntryMarks?.(element);element.refresh();
+    const pendingLocate=new Map();migrate(element);window.ERPApplyContractEntryMarks?.(element);window.ERPApplyFixedAssetMarks?.(element);window.ERPApplyAutoApprovalEntryMarks?.(element);element.refresh();
     window.addEventListener('message',event=>{
       const module=Object.keys(frames).find(key=>frames[key].contentWindow===event.source),data=event.data;
       if(!module||data?.protocol!==protocol)return;

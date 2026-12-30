@@ -1,0 +1,121 @@
+.resignation-page { color: var(--ink); font-size: 13px; }
+body:has(.resignation-page) #prototype-bar { display: none; }
+.resignation-toolbar, .resignation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: var(--paper);
+}
+.resignation-toolbar .primary { min-width: 70px; padding: 6px 12px; }
+.resignation-tabs { gap: 4px; padding: 0; border-bottom: 1px solid var(--border); }
+.resignation-tabs button { border: 0; border-top: 2px solid var(--nav); border-radius: 0; color: var(--blue); }
+.resignation-tabs [aria-pressed="true"] { border-color: var(--red); background: var(--bg); color: var(--ink); }
+.resignation-paper { min-width: 0; padding-bottom: 20px; border-radius: 4px; background: var(--paper); }
+.resignation-paper h1 { padding: 11px 15px; border-bottom: 1px solid var(--border); font-size: 15px; }
+.resignation-section { max-width: 1280px; padding: 16px 15px 2px; }
+.resignation-section h2 { margin: 0 0 13px; color: #c83c34; font-size: 15px; }
+.resignation-section h3 { margin: 0 0 9px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 500; }
+.resignation-section h3:not(:first-child) { margin-top: 16px; }
+.resignation-section p { margin: 10px 0; }
+.resignation-basics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px 28px; }
+.resignation-field { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 6px; min-width: 0; }
+.resignation-field.wide { grid-column: 1 / -1; }
+.resignation-field > :is(input, select) { width: min(100%, 220px); }
+.resignation-field > :is(input, textarea).resignation-long, .resignation-long { width: min(100%, 560px); }
+.resignation-field > button.link { justify-self: start; }
+.resignation-page :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+.resignation-page :is(input, textarea)[readonly] { background: #f1f1f1; color: var(--ink); }
+.resignation-page textarea { min-height: 78px; padding: 8px 10px; border: 1px solid #dfe4ec; border-radius: 4px; font: inherit; resize: vertical; }
+.resignation-page :is(select, input, textarea):focus-visible { outline-offset: 1px; }
+.resignation-required { color: #c83c34; }
+.resignation-handover-fields { display: grid; gap: 10px; }
+.resignation-attachments, .resignation-attachments > span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.resignation-attachments button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.resignation-asset-group { margin-bottom: 10px; }
+.resignation-asset-group summary { display: list-item; padding: 10px 3px; cursor: pointer; }
+.resignation-asset-group summary > span:first-child { margin-inline-end: 12px; font-weight: 600; }
+.resignation-asset-table, .resignation-recipient-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.resignation-asset-table :is(th, td), .resignation-recipient-table :is(th, td) { padding: 9px 12px; text-align: left; }
+.resignation-asset-table thead, .resignation-recipient-table thead { background: var(--bg); }
+.resignation-asset-table td, .resignation-recipient-table td { border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.resignation-asset-table th:nth-child(2) { width: 37%; }
+.resignation-asset-table th:nth-child(3) { width: 16%; }
+.resignation-asset-table th:nth-child(4) { width: 24%; }
+.resignation-asset-table td button { white-space: normal; text-align: left; }
+.resignation-asset-note { color: #606b7c; line-height: 1.65; }
+#resignation-recipient-error, .resignation-recipient[aria-describedby] { color: #c83c34; }
+.drawer.confirmation-modal.resignation-recipient-modal { width: min(900px, 100%); }
+.resignation-recipient-modal .drawer-head { padding: 12px 18px; background: var(--nav); color: var(--paper); }
+.resignation-recipient-modal .drawer-head .close { color: var(--paper); }
+.resignation-recipient-modal .drawer-body { min-height: 0; overflow-y: auto; }
+.resignation-recipient-search { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.resignation-recipient-search input { width: min(360px, 100%); }
+.resignation-recipient-table th:first-child { width: 13%; }
+.resignation-recipient-table tbody tr { cursor: pointer; }
+.resignation-recipient-table tbody tr:has(:checked) { background: var(--soft-red); }
+.resignation-recipient-table label { display: grid; place-items: center; width: 28px; min-height: 24px; cursor: pointer; }
+.resignation-recipient-table input[type="radio"] { width: 14px; height: 14px; margin: 0; accent-color: var(--red); }
+.resignation-recipient-pages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 13px; }
+.resignation-recipient-pages [aria-current="page"] { border-color: var(--red); background: var(--red); color: white; }
+.resignation-recipient-pages button:disabled { cursor: default; opacity: .55; }
+.resignation-recipient-pages > span { padding-inline-start: 8px; }
+.resignation-recipient-empty, #resignation-recipient-selection { padding-block: 8px; }
+#resignation-recipient-selection:empty { display: none; }
+.resignation-extra-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 28px; }
+.resignation-extra-row label { display: inline-flex; align-items: center; gap: 5px; min-width: 157px; }
+.resignation-extra-row input[type="checkbox"] { width: 14px; height: 14px; margin: 0; accent-color: var(--red); }
+.resignation-stepper { display: inline-flex; align-items: center; }
+.resignation-stepper button { min-width: 26px; padding: 2px 5px; }
+.resignation-stepper input { width: 54px; height: 25px; padding: 2px 4px; text-align: center; }
+.resignation-section .resignation-extra-code { display: block; width: min(calc(100% - 20px), 246px); margin: 4px 0 8px 20px; }
+.resignation-section p.resignation-extra-code { color: #606b7c; overflow-wrap: anywhere; }
+.resignation-history { display: grid; gap: 14px; margin: 0; padding-left: 22px; }
+.resignation-history li > :last-child { display: block; margin-top: 4px; color: #606b7c; }
+.resignation-picker { display: grid; gap: 8px; }
+.resignation-approval-cards { display: none; }
+
+@media (max-width: 990px) {
+  .resignation-basics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .resignation-field { grid-template-columns: 105px minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .resignation-toolbar { gap: 6px; padding: 8px; }
+  .resignation-toolbar button, .resignation-tabs button { min-height: 44px; }
+  .resignation-section { padding: 13px 12px 2px; }
+  .resignation-basics { grid-template-columns: minmax(0, 1fr); }
+  .resignation-field { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .resignation-field > :is(input, select, button.link) { min-height: 44px; }
+  .resignation-field > :is(input, select) { width: 100%; }
+  .resignation-extra-row label { min-height: 44px; }
+  .resignation-stepper button { min-width: 44px; min-height: 44px; }
+  .resignation-section input.resignation-extra-code { height: 44px; }
+  .resignation-asset-group summary { min-height: 44px; }
+  .resignation-asset-table :is(thead), .resignation-recipient-table :is(thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(.resignation-asset-table, .resignation-recipient-table), :is(.resignation-asset-table, .resignation-recipient-table) tbody { display: block; }
+  .resignation-asset-table tr { display: grid; gap: 4px; padding: 8px; border-top: 1px solid var(--border); }
+  .resignation-asset-table td { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 6px; padding: 2px 0; border: 0; }
+  .resignation-asset-table td::before { content: attr(data-label); color: #606b7c; }
+  .resignation-asset-table td button { min-height: 44px; justify-self: start; }
+  #overlay:has(.resignation-recipient-modal) { padding: 8px; }
+  .drawer.confirmation-modal.resignation-recipient-modal { max-height: calc(100dvh - 16px); }
+  .resignation-recipient-modal .drawer-body { padding: 12px; }
+  .resignation-recipient-search input { min-height: 44px; }
+  .resignation-recipient-table tr { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .resignation-recipient-table td { padding: 0 6px; border: 0; }
+  .resignation-recipient-table td:first-child { grid-column: 1; grid-row: 1 / 4; align-self: center; }
+  .resignation-recipient-table td:nth-child(3) { grid-column: 2; grid-row: 1; font-weight: 600; }
+  .resignation-recipient-table label, .resignation-recipient-pages button { min-width: 44px; min-height: 44px; }
+  .resignation-recipient-modal .drawer-foot button { min-height: 44px; }
+  .approval-page tbody tr[data-resignation], .approval-page .resignation-only-table { display: none; }
+  .resignation-approval-cards { display: grid; gap: 10px; }
+  .resignation-approval-card { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 4px; }
+  .resignation-approval-card header, .resignation-approval-card footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .resignation-approval-card header > button { flex: 1; min-height: 44px; padding: 0; text-align: left; white-space: normal; }
+  .resignation-approval-card p { margin: 0; overflow-wrap: anywhere; }
+  .resignation-approval-card footer button { min-height: 44px; }
+}

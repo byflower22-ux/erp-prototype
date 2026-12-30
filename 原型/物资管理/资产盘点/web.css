@@ -1,0 +1,255 @@
+.inventory-web {
+  --blue: #409eff;
+  --ink: #303133;
+  --muted: #606266;
+  --line: #ebeef5;
+  color: var(--ink);
+  background: #f3f5f9;
+}
+
+.inventory-admin .paper {
+  background: #fff;
+}
+
+.inventory-admin h1 {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.inventory-web :is(button, .button) {
+  border-color: #dcdfe6;
+  border-radius: 3px;
+  font-size: 13px;
+}
+
+.inventory-web .primary {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.inventory-web .primary:hover {
+  background: #66b1ff;
+  border-color: #66b1ff;
+}
+
+.inventory-web .link,
+.inventory-web a:not(.button) {
+  color: var(--blue);
+}
+
+.inventory-web .link:hover {
+  text-decoration: underline;
+}
+
+.inventory-admin.delivery-view input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+}
+
+.inventory-admin.delivery-view .delivery-filter-panel {
+  padding: 16px 20px;
+}
+
+.task-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 8px;
+}
+
+.task-filter-group {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.task-filter-group > input {
+  width: 220px;
+}
+
+.task-filter-group .delivery-date-range {
+  display: grid;
+  grid-template-columns: minmax(0, 130px) auto minmax(0, 130px);
+  gap: 0;
+  min-width: 0;
+}
+
+.inventory-admin.delivery-view .delivery-date-range input {
+  width: 100%;
+  border: 0;
+}
+
+.inventory-admin .delivery-filter-actions,
+.inventory-admin #task-filter .form-error {
+  margin-left: 100px;
+}
+
+.inventory-admin #task-filter .form-error {
+  margin-top: 8px;
+}
+
+.inventory-admin .task-status-tabs {
+  gap: 14px;
+}
+
+.inventory-admin .tabs button {
+  border-bottom-color: transparent;
+  border-radius: 0;
+  color: var(--ink);
+  padding-inline: 16px;
+  font-size: 14px;
+}
+
+.inventory-admin .tabs [aria-pressed="true"] {
+  border-bottom-color: var(--blue);
+  color: var(--blue);
+}
+
+.inventory-admin.delivery-view table {
+  white-space: normal;
+}
+
+.inventory-admin.delivery-view th {
+  color: var(--muted);
+}
+
+.inventory-admin.delivery-view td {
+  height: 48px;
+  padding: 9px 12px;
+}
+
+.inventory-admin table[aria-label="盘点通知"] th:nth-child(5),
+.inventory-admin table[aria-label="盘点通知"] th:nth-child(6),
+.inventory-admin table[aria-label="盘点通知"] th:nth-child(7) {
+  width: 16%;
+}
+
+.inventory-admin .inventory-section {
+  padding: 0;
+}
+
+.review-options {
+  min-width: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.review-options > legend {
+  margin: 0;
+  padding: 0;
+  font-weight: normal;
+}
+
+.review-options > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+.review-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.inventory-admin .review-options input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.inventory-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  background: #fafafa;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.inventory-section-heading::before {
+  width: 3px;
+  height: 16px;
+  flex: none;
+  background: var(--blue);
+  content: "";
+}
+
+.inventory-section-body {
+  padding: 16px;
+}
+
+.inventory-section-body .asset-filters {
+  margin-top: 0;
+}
+
+.inventory-section-body .scope-preview {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.inventory-admin .badge.blue {
+  color: #2469a9;
+  background: #ecf5ff;
+}
+
+.inventory-admin .badge.green {
+  color: #407e27;
+  background: #f0f9eb;
+}
+
+.inventory-admin .badge.amber {
+  color: #8e5a16;
+  background: #fdf6ec;
+}
+
+@media (max-width: 690px) {
+  .inventory-admin.delivery-view .delivery-filter-panel {
+    padding: 12px;
+  }
+
+  .task-filter-group {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .task-filter-group > input {
+    width: 100%;
+  }
+
+  .task-filter-group .delivery-date-range {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .inventory-admin.delivery-view :is(input:not([type="checkbox"]), select) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .inventory-admin.delivery-view .delivery-date-range input {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+
+  .inventory-admin .delivery-filter-actions,
+  .inventory-admin #task-filter .form-error {
+    margin-left: 0;
+  }
+
+  .inventory-section-body {
+    padding: 12px;
+  }
+}
