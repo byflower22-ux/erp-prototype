@@ -1954,6 +1954,6 @@
       }
     });
     if (ERPClient.hosted) ERPIterationBridge.renderer(markRenderer, module);
-    else window.ERPApplyFixedAssetMarks(markRenderer);
+    else window.ERPApplyPublishedMarks?.(markRenderer);
   }
 })();

@@ -6,15 +6,15 @@
   const workspace = ERPWorkspace.createWorkspace();
   const frames = {}, ready = new Set(), pending = {};
   const sources = {
-    orders:'原型/订单管理/订单列表/index.html?erp=1&v=20261231-release1',
-    sales:'原型/销售管理/合同管理/index.html?erp=1&v=20261231-release1',
-    budget:'原型/预算管理/预算优化/prototype/index.html?erp=1&v=20261231-release1#overview',
+    orders:'原型/订单管理/订单列表/index.html?erp=1&v=20261231-marks2',
+    sales:'原型/销售管理/合同管理/index.html?erp=1&v=20261231-marks2',
+    budget:'原型/预算管理/预算优化/prototype/index.html?erp=1&v=20261231-marks2#overview',
     receipt:'原型/付款报销/回单对接/index.html?erp=1',
-    audit:'原型/财务管理/AI审单记录/index.html?erp=1&v=20261231-release1',
-    assets:'原型/物资管理/固定资产/index.html?erp=1&v=20261231-release1',
-    inventory:'原型/物资管理/资产盘点/index.html?erp=1&v=20261231-release1',
+    audit:'原型/财务管理/AI审单记录/index.html?erp=1&v=20261231-marks2',
+    assets:'原型/物资管理/固定资产/index.html?erp=1&v=20261231-marks2',
+    inventory:'原型/物资管理/资产盘点/index.html?erp=1&v=20261231-marks2',
     autoApproval:'原型/付款报销/自动审批/index.html?erp=1&v=20261231-release1',
-    project:'原型/项目管理/项目管理优化/index.html?erp=1&v=20261231-release1'+(performance.getEntriesByType('navigation')[0]?.type==='reload'?'&reload=1':'')
+    project:'原型/项目管理/项目管理优化/index.html?erp=1&v=20261231-marks2'+(performance.getEntriesByType('navigation')[0]?.type==='reload'?'&reload=1':'')
   };
   let requestedModule = null, previousNav = null;
   let leaveRequest=null,leaveSequence=0;

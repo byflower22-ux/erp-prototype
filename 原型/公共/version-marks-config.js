@@ -1,5 +1,4 @@
-/* Prototype markers; supporting documents are maintained locally. */
-window.ERPVersionMarks = {
+window["ERPVersionMarks"] = {
   "id": "erp-version-marks",
   "versions": [
     {
@@ -17,6 +16,10 @@ window.ERPVersionMarks = {
     {
       "id": "ERP-I001",
       "label": "自动审批"
+    },
+    {
+      "id": "ERP-I007",
+      "label": "AI合同审批"
     }
   ],
   "marks": [
@@ -307,193 +310,809 @@ window.ERPVersionMarks = {
       "documents": []
     },
     {
+      "id": "auto-approval-reimbursement",
+      "version": "ERP-I001",
+      "scope": "page",
+      "module": "budget",
+      "page": "application",
+      "pageLabel": "申请",
+      "type": "new",
+      "title": "报销申请",
+      "description": "同步普通报销和项目报销的申请表单、费用及分摊、发票与附件。",
+      "selector": "[data-application-entry=\"reimbursement\"]",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "auto-approval-payment",
+      "version": "ERP-I001",
+      "scope": "page",
+      "module": "budget",
+      "page": "application",
+      "pageLabel": "申请",
+      "type": "new",
+      "title": "付款申请",
+      "description": "同步普通付款和项目付款的申请表单、收款信息、发票与附件。",
+      "selector": "[data-application-entry=\"payment\"]",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "auto-approval-office-approval",
+      "version": "ERP-I001",
+      "scope": "page",
+      "module": "budget",
+      "page": "approval",
+      "pageLabel": "审批",
+      "type": "new",
+      "title": "报销付款审批",
+      "description": "在办公管理的审批页切换查看报销付款单据及审批详情。",
+      "selector": "[data-action=\"office-approval-view\"][data-view=\"expense\"]",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "auto-approval-todo",
+      "version": "ERP-I001",
+      "scope": "menu",
+      "module": "autoApproval",
+      "page": "navigation",
+      "pageLabel": "财务管理",
+      "type": "new",
+      "title": "AI审单",
+      "description": "同步财务待办、AI 审批建议、逐项核验、结果反馈和文件预览。",
+      "selector": "[data-module=\"autoApproval\"][data-page=\"todo\"]",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
       "id": "asset-number-rule",
-      "version": "ERP-I008",
+      "title": "FA-01 按属性和分类生成资产编码",
       "type": "rule",
-      "title": "固定资产编号按资产分类生成",
+      "module": "assets",
       "page": "create",
       "pageLabel": "新增固定资产",
-      "description": "自有资产以 BS 开头，租赁资产以 ZL 开头，例如 BS-CE-01-0073 和 ZL-CE-01-0073。流水按属性、类型及子类型分别递增。",
-      "delivery": "原型可演示",
-      "scope": "page",
-      "module": "assets",
       "selector": "#asset-number-rule",
+      "description": "自有资产用 BS，租赁资产用 ZL。按属性、类型和子类型分别递增四位流水。历史编号可用于查询和导入更新。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
       "documents": []
     },
     {
       "id": "lease-asset-property",
-      "version": "ERP-I008",
+      "title": "FA-02 资产属性和更多筛选",
       "type": "new",
-      "title": "新增租赁资产属性",
+      "module": "assets",
       "page": "assets",
       "pageLabel": "固定资产",
-      "description": "在固定资产列表筛选自有或租赁资产。列表展示当前月租金，分月租金在详情和编辑页查看及维护。",
-      "delivery": "原型可演示",
+      "selector": "[data-action=\"advanced\"]",
+      "description": "在同一台账维护自有和租赁资产。Web 点更多展开资产属性，与时间、类型、单位和状态组合查询。",
+      "version": "ERP-I008",
       "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "asset-ledger-display",
+      "title": "FA-03 台账日期和租金展示",
+      "type": "improved",
       "module": "assets",
-      "selector": "#asset-property-filter",
+      "page": "assets",
+      "pageLabel": "固定资产",
+      "selector": ".asset-table thead, .asset-cards .asset-card",
+      "description": "租赁资产展示起租日和当前月租金。资产名称以文本展示，分月租金可从修改页查看。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
       "documents": []
     },
     {
       "id": "lease-rent-schedule",
-      "version": "ERP-I008",
+      "title": "RL-01 生成和调整分月租金",
       "type": "improved",
-      "title": "自动生成分月租金，支持按月份调价",
+      "module": "assets",
       "page": "create",
       "pageLabel": "新增固定资产",
-      "description": "选择租赁资产，填写起租日、租期和初始月租金。从起租当月生成分月金额，调价从生效月份起适用，单月手工金额优先。",
-      "delivery": "原型可演示",
-      "scope": "page",
-      "module": "assets",
       "selector": "#field-property",
+      "description": "选择租赁资产后，填写起租日和初始月租金，按租期生成月租金。按年查看，从生效月调价，改单月通过弹窗并随资产提交。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
       "documents": []
     },
     {
       "id": "lease-stop",
-      "version": "ERP-I008",
+      "title": "RL-02 单项和批量停租",
       "type": "new",
-      "title": "租赁资产支持单项及批量停租",
+      "module": "assets",
       "page": "assets",
       "pageLabel": "固定资产",
-      "description": "在操作列停止租赁，或勾选多项后使用批量操作。填写最后计租日和每项结算租金，停租当月保留结算额，后续月份停止计租。",
-      "delivery": "原型可演示",
+      "selector": "[data-action=\"batch-stop-lease\"]",
+      "description": "在操作列或批量菜单停租，确认最后计租日及每项结算租金。停租后的月份停止计租。",
+      "version": "ERP-I008",
       "scope": "page",
-      "module": "assets",
-      "selector": ".batch > summary",
+      "delivery": "Demo 可演示",
       "documents": []
     },
     {
       "id": "asset-excel",
-      "version": "ERP-I008",
+      "title": "FA-04 下载模板、导入和导出",
       "type": "improved",
-      "title": "固定资产模板及导入导出支持租赁资产",
+      "module": "assets",
       "page": "assets",
       "pageLabel": "固定资产",
-      "description": "批量操作中可下载模板、导入资产及导出列表。租赁资产导入后按起租日、租期和初始月租金生成分月计划，导出列出当前月租金及租赁状态。",
-      "delivery": "原型可演示",
+      "selector": "[data-action=\"download-template\"]",
+      "description": "资产属性紧跟资产编号。导入沿用 P 列使用人工号并带出团队，租赁资产自动生成月租金。台账导出显示当前月租金。",
+      "version": "ERP-I008",
       "scope": "page",
-      "module": "assets",
-      "selector": ".batch",
+      "delivery": "Demo 可演示",
       "documents": []
     },
     {
       "id": "lease-expenses",
-      "version": "ERP-I008",
+      "title": "RL-03 租赁费用按年或按月查询",
       "type": "new",
-      "title": "按月查看租赁费用明细",
+      "module": "assets",
       "page": "lease-expenses",
       "pageLabel": "租赁费用明细",
-      "description": "默认按年查看当年费用，可改按月查询。明细以资产和费用月份为单位，展示租赁起租日及应计租金。汇总和 Excel 导出覆盖筛选范围内的全部明细。",
-      "delivery": "原型可演示",
-      "scope": "page",
-      "module": "assets",
       "selector": "#lease-expense-month",
+      "description": "默认按年展示当年。每项资产每月一条，可按团队多选并导出筛选范围内的全部页。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "lease-expense-sync",
+      "title": "RL-04 月初生成和资产台账同步",
+      "type": "rule",
+      "module": "assets",
+      "page": "lease-expenses",
+      "pageLabel": "租赁费用明细",
+      "selector": ".expense-summary",
+      "description": "每月 1 日起生成当月费用。新增、删除和有效租金调整同步，付款申请中或已付款的月份锁定租金。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
       "documents": []
     },
     {
       "id": "lease-payment",
-      "version": "ERP-I008",
+      "title": "RL-05 批量申请付款和团队分摊",
       "type": "new",
-      "title": "租赁费用按团队分摊并发起付款",
+      "module": "assets",
       "page": "lease-expenses",
       "pageLabel": "租赁费用明细",
-      "description": "在租赁费用明细勾选当次付款的资产，同一团队合并分摊。每项资产按月记录申请、实付和余额，可分次付款。",
-      "delivery": "原型可演示",
-      "scope": "page",
-      "module": "assets",
       "selector": "#lease-payment-entry",
+      "description": "同月份、同出租方的待付款明细可多选，按每条全额申请。先核对团队汇总，再带入原付款表单和团队负责人。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "lease-payment-state",
+      "title": "RL-06 逐条付款状态和付款单号",
+      "type": "rule",
+      "module": "assets",
+      "page": "lease-expenses",
+      "pageLabel": "租赁费用明细",
+      "selector": "#lease-expense-payment-status",
+      "description": "明细使用待付款、付款申请中、已付款三种状态。申请中和已付款显示关联单号，并拦截重复申请。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "inventory-menu",
+      "title": "IV-01 新增资产盘点入口",
+      "type": "new",
+      "module": "inventory",
+      "page": "navigation",
+      "pageLabel": "物资管理",
+      "selector": "[data-module=\"inventory\"][data-page=\"inventory\"]",
+      "description": "进入盘点计划列表，发起盘点并跟踪提交和复核。详情显示通知设置与盘点结果。",
+      "version": "ERP-I008",
+      "scope": "menu",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "inventory-list",
+      "title": "IV-01 日期筛选和计划操作",
+      "type": "improved",
+      "module": "inventory",
+      "page": "inventory",
+      "pageLabel": "资产盘点",
+      "selector": "#task-filter",
+      "description": "分别按开始、结束日期范围筛选。未开始可删除，满足条件可修改或延长截止日期，进行中可中止。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "inventory-create",
+      "title": "IV-02 发起计划和勾选资产",
+      "type": "new",
+      "module": "inventory",
+      "page": "inventory-create",
+      "pageLabel": "发起资产盘点",
+      "selector": "#asset-picker-heading",
+      "description": "按年月日设定起止日期，搜索和筛选后多选资产，跨页保留已选项。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "inventory-notify",
+      "title": "IV-03 设置发送时间和渠道",
+      "type": "new",
+      "module": "inventory",
+      "page": "inventory-create",
+      "pageLabel": "发起资产盘点",
+      "selector": "#plan-notice-heading",
+      "description": "默认开始日北京时间 09:00，发送时间须在当前时间之后。可多选邮箱、企微和博商管理 APP。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "inventory-progress",
+      "title": "IV-05 复核数量、复核率和计划进度",
+      "type": "improved",
+      "module": "inventory",
+      "page": "inventory-detail",
+      "pageLabel": "盘点计划详情",
+      "selector": "#task-progress-heading",
+      "description": "人工通过和退回计入复核数量。复核率按已提交记录数计算，自动跳过只计入分母。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "inventory-export",
+      "title": "IV-07 导出盘点结果",
+      "type": "new",
+      "module": "inventory",
+      "page": "inventory-detail",
+      "pageLabel": "盘点计划详情",
+      "selector": "[data-action=\"export-results\"]",
+      "description": "按当前处理状态筛选导出本计划各资产最新一轮的盘点记录，支持 Excel。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "inventory-review",
+      "title": "IV-06 逐项复核、退回和超期处理",
+      "type": "rule",
+      "module": "inventory",
+      "page": "inventory-line",
+      "pageLabel": "资产盘点记录",
+      "selector": ".record-page > .page-heading",
+      "description": "退回直接在原计划按资产发复盘通知，消息打开该资产。截止后自动跳过待复核记录，超期未提交的只保留查看。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "inventory-employee",
+      "title": "IV-04 员工 H5 入口",
+      "type": "new",
+      "module": "inventory",
+      "page": "inventory",
+      "pageLabel": "资产盘点",
+      "selector": ".page-heading a[href=\"mobile.html\"]",
+      "description": "员工从通知进入个人盘点，在 H5 的版本标记中可继续查看消息、清单、结果和照片的改动。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": [
+        {
+          "title": "带标记的员工盘点 H5",
+          "url": "原型/物资管理/资产盘点/mobile.html?marks=1"
+        }
+      ]
+    },
+    {
+      "id": "fixed-assets-menu",
+      "title": "FA-02 固定资产入口",
+      "module": "assets",
+      "pageLabel": "物资管理 → 固定资产",
+      "selector": "[data-module=\"assets\"][data-page=\"assets\"]",
+      "description": "进入固定资产台账，可筛选自有和租赁资产，并切换到租赁费用明细。",
+      "version": "ERP-I008",
+      "page": "navigation",
+      "scope": "menu",
+      "type": "improved",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "asset-create-entry",
+      "title": "FA-01 新增固定资产入口",
+      "type": "improved",
+      "module": "assets",
+      "page": "assets",
+      "pageLabel": "固定资产",
+      "selector": ".list-toolbar [data-action=\"create\"]",
+      "description": "点击新增，选择资产属性、类型和子类型，提交后按规则取号。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "asset-batch-entry",
+      "title": "FA-04 批量操作入口",
+      "type": "improved",
+      "module": "assets",
+      "page": "assets",
+      "pageLabel": "固定资产",
+      "selector": ".batch > summary",
+      "description": "展开批量操作，查看新版模板、导入、导出和批量停止租赁入口。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "lease-edit-entry",
+      "title": "RL-01 租赁资产修改入口",
+      "type": "improved",
+      "module": "assets",
+      "page": "assets",
+      "pageLabel": "固定资产",
+      "selector": "[data-action=\"edit\"][data-lease-asset]",
+      "description": "进入租赁资产编辑页，按年查看分月租金，维护调价和改单月。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "lease-stop-entry",
+      "title": "RL-02 单项停止租赁入口",
+      "type": "new",
+      "module": "assets",
+      "page": "assets",
+      "pageLabel": "固定资产",
+      "selector": "[data-action=\"stop-lease\"]",
+      "description": "从资产行发起停租，确认最后计租日和停租当月结算额。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "lease-expenses-entry",
+      "title": "RL-03 租赁费用明细入口",
+      "type": "new",
+      "module": "assets",
+      "page": "assets",
+      "pageLabel": "固定资产",
+      "selector": ".asset-view-tabs [data-key=\"lease-expenses\"]",
+      "description": "从台账上方进入租赁费用明细，可按年、按月和使用团队查询。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "lease-expenses-export-entry",
+      "title": "RL-03 租赁费用导出入口",
+      "type": "new",
+      "module": "assets",
+      "page": "lease-expenses",
+      "pageLabel": "租赁费用明细",
+      "selector": "[data-action=\"export-expenses\"]",
+      "description": "导出当前筛选范围内的全部明细及付款单号。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "inventory-launch-entry",
+      "title": "IV-02 发起盘点入口",
+      "type": "new",
+      "module": "inventory",
+      "page": "inventory",
+      "pageLabel": "资产盘点",
+      "selector": ".delivery-toolbar [data-action=\"create\"]",
+      "description": "打开发起盘点表单，设置日期、通知时间和渠道，并选择盘点资产。",
+      "version": "ERP-I008",
+      "scope": "page",
+      "delivery": "Demo 可演示",
+      "documents": []
+    },
+    {
+      "id": "contract-menu-approval",
+      "version": "ERP-I007",
+      "scope": "menu",
+      "module": "budget",
+      "page": "navigation",
+      "pageLabel": "办公管理",
+      "type": "improved",
+      "title": "现有合同审批增加AI审单参考",
+      "selector": "[data-module=\"budget\"][data-page=\"approval\"]",
+      "description": "审批入口与原审批为现有功能；本期增加AI意见、核验详情与准确性反馈。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-menu-sales",
+      "version": "ERP-I007",
+      "scope": "menu",
+      "module": "sales",
+      "page": "navigation",
+      "pageLabel": "销售管理",
+      "type": "improved",
+      "title": "现有合同管理优化订单关联",
+      "selector": "[data-module=\"sales\"][data-page=\"contracts\"]",
+      "description": "合同管理及客户选择为现有功能；本期新增关联订单、校验、编辑只读与详情订单信息。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-menu-orders",
+      "version": "ERP-I007",
+      "scope": "menu",
+      "module": "orders",
+      "page": "navigation",
+      "pageLabel": "订单管理",
+      "type": "improved",
+      "title": "现有订单创建合同自动带入",
+      "selector": "[data-module=\"orders\"][data-page=\"orders\"]",
+      "description": "订单列表、详情和创建合同入口为现有功能；本期带入订单总额、客户及订单并锁定。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-menu-records",
+      "version": "ERP-I007",
+      "scope": "menu",
+      "module": "audit",
+      "page": "navigation",
+      "pageLabel": "财务管理",
+      "type": "new",
+      "title": "新增AI审单记录",
+      "selector": "[data-module=\"audit\"][data-page=\"records\"]",
+      "description": "报销付款单审批沿用原页面，增加合同审批记录查询及详情。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-opinion",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "budget",
+      "page": "contract",
+      "pageLabel": "合同审批记录",
+      "type": "new",
+      "title": "AI审批意见与核验详情",
+      "selector": ".ai-record",
+      "description": "AI审单助手带工号；展示三态建议及意见，按钮打开全部核验项，系统值／对照值并入结果。待审批与审批中不展示未生成意见。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-feedback",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "budget",
+      "page": "contract",
+      "pageLabel": "AI审单详情",
+      "type": "new",
+      "title": "审批准确性反馈与提交锁定",
+      "selector": ".opinion-detail",
+      "description": "在AI详情底部固定反馈。准确／不准确，不准确必填原因；二次确认后不可修改，刷新重开仍只读。Web详情使用抽屉。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-approval-order",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "budget",
+      "page": "contract",
+      "pageLabel": "项目合同审批表单",
+      "type": "new",
+      "title": "审批核对关联订单六项信息",
+      "selector": ".contract-linked-order",
+      "description": "展示本申请关联订单的订单号、产品名称、下单时间、总额、销售额和状态；Web表格，手机纵向字段，无关联显示空态。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-dragon-interfaces",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "budget",
+      "page": "contract",
+      "pageLabel": "龙虾接口与流程规则",
+      "type": "rule",
+      "title": "龙虾三项接口及流程变量",
+      "description": "ERP提供待审批数据、审批单详情及写入结果接口。写入须认证账号为当前有效节点实际审批人，结果作为工作流可配置变量；记录及变量一致保存，防重试、过期和跨节点串用。",
+      "delivery": "需求规则；生产接口与流程变量待实现",
+      "documents": []
+    },
+    {
+      "id": "contract-audit-tabs",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "audit",
+      "page": "records",
+      "pageLabel": "AI审单记录",
+      "type": "new",
+      "title": "增加合同审批记录页签",
+      "selector": "#contract-tab",
+      "description": "财务管理AI审单记录包含报销付款单审批／合同审批。合同记录只读展示总体建议与准确性反馈。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-audit-query",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "audit",
+      "page": "records",
+      "pageLabel": "合同审单记录查询",
+      "type": "new",
+      "title": "编号、部门人员与表头组合筛选",
+      "selector": "#contract-query",
+      "description": "单据编号与合同编号独立查询；部门和申请人弹窗选择；合同类型、AI建议、反馈结果在表头多选，重置清空全部条件。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-audit-result",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "audit",
+      "page": "records",
+      "pageLabel": "合同审单记录详情",
+      "type": "new",
+      "title": "查看核验条件、结果及原审批单",
+      "selector": ".contract-report-table",
+      "description": "审批详情弹窗展示全部核验项、条件及结果；单据编号跳转原审批详情。去掉独立待核实提示及技能版本，不提供修改反馈。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-create-order",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "sales",
+      "page": "create",
+      "pageLabel": "新增合同",
+      "type": "new",
+      "title": "选填关联客户名下订单",
+      "selector": ".order-section",
+      "description": "客户选择沿用原功能。订单单选，支持四种状态；普通新增可更换和取消，来源订单创建时锁定。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-submit-validation",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "sales",
+      "page": "create",
+      "pageLabel": "合同提交校验",
+      "type": "rule",
+      "title": "订单关联限制与疑似重复提醒",
+      "selector": ".form-footer",
+      "description": "选择确认核验归属、状态和占用；提交再核验占用及总额等于合同金额。相同甲乙方＋金额弹疑似重复确认，不得绕过订单硬性校验。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-edit-order",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "sales",
+      "page": "edit",
+      "pageLabel": "编辑合同",
+      "type": "improved",
+      "title": "关联订单只读，禁止间接清空",
+      "selector": ".order-section",
+      "description": "编辑页不允许新增关联、更换或取消；有订单时客户锁定，提交检查原关联；无订单显示空态。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-view-order",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "sales",
+      "page": "view",
+      "pageLabel": "合同详情",
+      "type": "improved",
+      "title": "关联订单展示六项基础信息",
+      "selector": ".order-table",
+      "description": "合同详情展示订单号、产品名称、下单时间、订单总额、销售额、状态；全只读，缺失显示破折号、零值显示0.00。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-order-prefill",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "orders",
+      "page": "detail",
+      "pageLabel": "订单详情创建合同",
+      "type": "improved",
+      "title": "订单总额、客户和订单带入并锁定",
+      "selector": "[data-action=\"create-contract\"]",
+      "description": "订单总额带入成交金额，不使用实付或销售额；客户及关联订单同时锁定，提交复验来源状态、占用及资料变化。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-mobile-opinion",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "project",
+      "page": "schedule",
+      "pageLabel": "手机合同审批记录",
+      "type": "new",
+      "title": "现有手机审批展示AI意见",
+      "selector": ".mca-opinion",
+      "description": "沿用办公→我审批的现有导航；审批记录增加AI意见与详情按钮，不把原列表和单据详情计为新增。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-mobile-review",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "project",
+      "page": "schedule",
+      "pageLabel": "手机AI详情与反馈",
+      "type": "new",
+      "title": "独立AI详情页与固定底部反馈",
+      "selector": ".mca-review-page",
+      "description": "手机AI详情采用独立页面、明确返回及单列明细，固定底部准确性反馈，不准确须原因，二次确认后不可修改，不照搬PC抽屉。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-entry-sales-create",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "sales",
+      "page": "contracts",
+      "pageLabel": "合同管理列表",
+      "type": "improved",
+      "title": "从新增合同体验关联订单",
+      "selector": "[data-action=\"create\"]",
+      "description": "点击新增合同，在合同支付信息下体验选填关联订单；客户选定后可单选其名下有效订单。新增合同入口为现有功能。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-entry-sales-view",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "sales",
+      "page": "contracts",
+      "pageLabel": "合同管理列表",
+      "type": "improved",
+      "title": "从查看入口查看订单基础信息",
+      "selector": ".contract-table tbody button[data-action=\"view\"]",
+      "description": "点击操作列的查看进入详情，在订单信息区查看订单号、产品名称、下单时间、订单总额、销售额、状态。查看入口为现有功能。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-entry-sales-edit",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "sales",
+      "page": "contracts",
+      "pageLabel": "合同管理列表",
+      "type": "improved",
+      "title": "从编辑入口核对订单只读限制",
+      "selector": ".contract-table tbody [data-action=\"edit\"]",
+      "description": "点击编辑，关联订单仅展示，不可新增关联、更换或取消；已关联订单时客户同时锁定。编辑入口为现有功能，操作列位于表格右侧。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-entry-sales-examples",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "sales",
+      "page": "contracts",
+      "pageLabel": "合同管理列表",
+      "type": "improved",
+      "title": "从校验示例体验合同提交校验",
+      "selector": "[data-action=\"examples\"]",
+      "description": "点击校验示例，可体验金额一致、金额不一致、订单占用及疑似重复四种场景；订单占用在选择确认和提交时校验，金额在提交时校验。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-entry-orders-detail",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "orders",
+      "page": "orders",
+      "pageLabel": "订单列表",
+      "type": "improved",
+      "title": "从订单详情体验创建合同带入",
+      "selector": ".order-list-scroll .operation [data-action=\"detail\"]",
+      "description": "点击操作列的订单详情，再点击立即创建合同；成交金额带入订单总额，客户及关联订单一并带入且不可修改。原订单列表和详情不计为新增。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-entry-approval-detail",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "budget",
+      "page": "approval",
+      "pageLabel": "审批列表",
+      "type": "improved",
+      "title": "通过示例：查看AI意见与反馈",
+      "selector": ".approval-table td:nth-child(4) [data-action=\"approval-detail\"][data-id=\"contract-feedback-pass-01\"]",
+      "description": "点击项目合同反馈示例01，切换审批记录后查看通过结果、核验详情及准确性反馈。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-entry-approval-training",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "budget",
+      "page": "approval",
+      "pageLabel": "审批列表",
+      "type": "improved",
+      "title": "培训合同示例：查看AI核验意见",
+      "selector": ".approval-table td:nth-child(4) [data-action=\"approval-detail\"][data-id=\"contract-training\"]",
+      "description": "点击培训合同上传申请，再切换审批记录查看AI建议、金额覆盖及需复核明细。原单据入口为现有功能。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-entry-approval-project",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "budget",
+      "page": "approval",
+      "pageLabel": "审批列表",
+      "type": "improved",
+      "title": "项目合同示例：查看订单及AI核验",
+      "selector": ".approval-table td:nth-child(4) [data-action=\"approval-detail\"][data-id=\"contract-project\"]",
+      "description": "点击项目合同申请单，在表单核对关联订单六字段，切换审批记录查看AI意见和不通过／需复核明细。原单据入口为现有功能。",
+      "delivery": "Demo可演示；生产接入待联调",
+      "documents": []
+    },
+    {
+      "id": "contract-entry-approval-history",
+      "version": "ERP-I007",
+      "scope": "page",
+      "module": "budget",
+      "page": "contract",
+      "pageLabel": "合同审批详情",
+      "type": "improved",
+      "title": "审批记录：查看AI审单意见及反馈",
+      "selector": "[data-action=\"contract-section\"][data-section=\"history\"]",
+      "description": "点击审批记录，可查看AI审单助手意见，再点查看详情查看全部核验结果及准确性反馈。该tab为现有入口，本期增加AI审单展示和反馈。",
+      "delivery": "Demo可演示；生产接入待联调",
       "documents": []
     }
   ]
 };
-
-for (const [key, page, pageLabel, title, selector, description] of [
-  ['reimbursement', 'application', '申请', '报销申请', '[data-application-entry="reimbursement"]', '同步普通报销和项目报销的申请表单、费用及分摊、发票与附件。'],
-  ['payment', 'application', '申请', '付款申请', '[data-application-entry="payment"]', '同步普通付款和项目付款的申请表单、收款信息、发票与附件。'],
-  ['office-approval', 'approval', '审批', '报销付款审批', '[data-action="office-approval-view"][data-view="expense"]', '在办公管理的审批页切换查看报销付款单据及审批详情。'],
-  ['todo', 'navigation', '财务管理', 'AI审单', '[data-module="autoApproval"][data-page="todo"]', '同步财务待办、AI 审批建议、逐项核验、结果反馈和文件预览。']
-]) {
-  const menu = page === 'navigation';
-  window.ERPVersionMarks.marks.push({
-    id: 'auto-approval-' + key, version: 'ERP-I001', scope: menu ? 'menu' : 'page', module: menu ? 'autoApproval' : 'budget',
-    page, pageLabel, type: 'new', title, description, selector, delivery: 'Demo 可演示', documents: []
-  });
-}
-
-window.ERPApplyAutoApprovalEntryMarks = function (element) {
-  const locations = new Map(['reimbursement','payment','office-approval'].map(key => {
-    const mark = element.defaultConfig.marks.find(item => item.id === 'auto-approval-' + key);
-    return [mark.id, {mark, previous: '[data-module="autoApproval"][data-page="' + key + '"]'}];
-  }));
-  let changed = false;
-  const marks = element.config.marks.map(current => {
-    const location = locations.get(current.id);
-    if (!location || current.scope !== 'menu' || current.selector !== location.previous) return current;
-    changed = true;
-    const {scope, module, page, pageLabel, selector} = location.mark;
-    return {...current, scope, module, page, pageLabel, selector};
-  });
-  if (changed) element.commitConfig({...element.config, marks});
-};
-
-const fixedAssetLegacyMarks = new Map(window.ERPVersionMarks.marks.filter(mark => mark.version === 'ERP-I008').map(mark => [mark.id, mark]));
-const fixedAssetPublishedMarks = [
-  ['asset-number-rule', 'FA-01 按属性和分类生成资产编码', 'rule', 'assets', 'create', '新增固定资产', '#asset-number-rule', '自有资产用 BS，租赁资产用 ZL。按属性、类型和子类型分别递增四位流水。历史编号可用于查询和导入更新。'],
-  ['lease-asset-property', 'FA-02 资产属性和更多筛选', 'new', 'assets', 'assets', '固定资产', '[data-action="advanced"]', '在同一台账维护自有和租赁资产。Web 点更多展开资产属性，与时间、类型、单位和状态组合查询。'],
-  ['asset-ledger-display', 'FA-03 台账日期和租金展示', 'improved', 'assets', 'assets', '固定资产', '.asset-table thead, .asset-cards .asset-card', '租赁资产展示起租日和当前月租金。资产名称以文本展示，分月租金可从修改页查看。'],
-  ['lease-rent-schedule', 'RL-01 生成和调整分月租金', 'improved', 'assets', 'create', '新增固定资产', '#field-property', '选择租赁资产后，填写起租日和初始月租金，按租期生成月租金。按年查看，从生效月调价，改单月通过弹窗并随资产提交。'],
-  ['lease-stop', 'RL-02 单项和批量停租', 'new', 'assets', 'assets', '固定资产', '[data-action="batch-stop-lease"]', '在操作列或批量菜单停租，确认最后计租日及每项结算租金。停租后的月份停止计租。'],
-  ['asset-excel', 'FA-04 下载模板、导入和导出', 'improved', 'assets', 'assets', '固定资产', '[data-action="download-template"]', '资产属性紧跟资产编号。导入沿用 P 列使用人工号并带出团队，租赁资产自动生成月租金。台账导出显示当前月租金。'],
-  ['lease-expenses', 'RL-03 租赁费用按年或按月查询', 'new', 'assets', 'lease-expenses', '租赁费用明细', '#lease-expense-month', '默认按年展示当年。每项资产每月一条，可按团队多选并导出筛选范围内的全部页。'],
-  ['lease-expense-sync', 'RL-04 月初生成和资产台账同步', 'rule', 'assets', 'lease-expenses', '租赁费用明细', '.expense-summary', '每月 1 日起生成当月费用。新增、删除和有效租金调整同步，付款申请中或已付款的月份锁定租金。'],
-  ['lease-payment', 'RL-05 批量申请付款和团队分摊', 'new', 'assets', 'lease-expenses', '租赁费用明细', '#lease-payment-entry', '同月份、同出租方的待付款明细可多选，按每条全额申请。先核对团队汇总，再带入原付款表单和团队负责人。'],
-  ['lease-payment-state', 'RL-06 逐条付款状态和付款单号', 'rule', 'assets', 'lease-expenses', '租赁费用明细', '#lease-expense-payment-status', '明细使用待付款、付款申请中、已付款三种状态。申请中和已付款显示关联单号，并拦截重复申请。'],
-  ['inventory-menu', 'IV-01 新增资产盘点入口', 'new', 'inventory', 'navigation', '物资管理', '[data-module="inventory"][data-page="inventory"]', '进入盘点计划列表，发起盘点并跟踪提交和复核。详情显示通知设置与盘点结果。'],
-  ['inventory-list', 'IV-01 日期筛选和计划操作', 'improved', 'inventory', 'inventory', '资产盘点', '#task-filter', '分别按开始、结束日期范围筛选。未开始可删除，满足条件可修改或延长截止日期，进行中可中止。'],
-  ['inventory-create', 'IV-02 发起计划和勾选资产', 'new', 'inventory', 'inventory-create', '发起资产盘点', '#asset-picker-heading', '按年月日设定起止日期，搜索和筛选后多选资产，跨页保留已选项。'],
-  ['inventory-notify', 'IV-03 设置发送时间和渠道', 'new', 'inventory', 'inventory-create', '发起资产盘点', '#plan-notice-heading', '默认开始日北京时间 09:00，发送时间须在当前时间之后。可多选邮箱、企微和博商管理 APP。'],
-  ['inventory-progress', 'IV-05 复核数量、复核率和计划进度', 'improved', 'inventory', 'inventory-detail', '盘点计划详情', '#task-progress-heading', '人工通过和退回计入复核数量。复核率按已提交记录数计算，自动跳过只计入分母。'],
-  ['inventory-export', 'IV-07 导出盘点结果', 'new', 'inventory', 'inventory-detail', '盘点计划详情', '[data-action="export-results"]', '按当前处理状态筛选导出本计划各资产最新一轮的盘点记录，支持 Excel。'],
-  ['inventory-review', 'IV-06 逐项复核、退回和超期处理', 'rule', 'inventory', 'inventory-line', '资产盘点记录', '.record-page > .page-heading', '退回直接在原计划按资产发复盘通知，消息打开该资产。截止后自动跳过待复核记录，超期未提交的只保留查看。'],
-  ['inventory-employee', 'IV-04 员工 H5 入口', 'new', 'inventory', 'inventory', '资产盘点', '.page-heading a[href="mobile.html"]', '员工从通知进入个人盘点，在 H5 的版本标记中可继续查看消息、清单、结果和照片的改动。'],
-  ['resignation-handover', 'EX-01 离职单逐项指定资产接收人', 'improved', 'budget', 'resignation-apply', '新增离职单', '.resignation-assets', '已有资产按类别展开，展示编码、名称、属性和资产接收人。每项须通过弹窗单选接收人。'],
-  ['resignation-extra-code', 'EX-02 补充资产编码和提交校验', 'rule', 'budget', 'resignation-apply', '新增离职单', '.resignation-extra-row', '勾选补充资产后须填写资产编码。编码和接收人随草稿保存并带入审批详情。'],
-  ['resignation-snapshot', 'EX-03 审批查看资产交接快照', 'improved', 'budget', 'resignation-detail', '离职单详情', '.resignation-assets', '审批查看送审时的已有资产、资产接收人及补充资产编码。']
-].map(([id, title, type, module, page, pageLabel, selector, description]) => ({
-  id, title, type, module, page, pageLabel, selector, description, version: 'ERP-I008',
-  scope: page === 'navigation' ? 'menu' : 'page', delivery: 'Demo 可演示', documents: id === 'inventory-employee' ?
-    [{title: '带标记的员工盘点 H5', url: '原型/物资管理/资产盘点/mobile.html?marks=1'}] : []
-}));
-const fixedAssetEntryMarks = [
-  ['fixed-assets-menu', 'FA-02 固定资产入口', 'assets', '物资管理 → 固定资产', '[data-module="assets"][data-page="assets"]', '进入固定资产台账，可筛选自有和租赁资产，并切换到租赁费用明细。'],
-  ['resignation-application-menu', 'EX-01 申请入口', 'budget', '办公管理 → 申请', '[data-module="budget"][data-page="application"]', '从申请页打开离职单，逐项选择已有资产接收人，并填写补充资产编码。'],
-  ['resignation-approval-menu', 'EX-03 审批入口', 'budget', '办公管理 → 审批', '[data-module="budget"][data-page="approval"]', '从审批列表查询离职单，查看送审时的资产、接收人和补充资产编码。']
-].map(([id, title, module, pageLabel, selector, description]) => ({
-  id, title, module, pageLabel, selector, description, version: 'ERP-I008', page: 'navigation', scope: 'menu',
-  type: 'improved', delivery: 'Demo 可演示', documents: []
-}));
-const fixedAssetPageEntryMarks = [
-  ['asset-create-entry', 'FA-01 新增固定资产入口', 'improved', 'assets', 'assets', '固定资产', '.list-toolbar [data-action="create"]', '点击新增，选择资产属性、类型和子类型，提交后按规则取号。'],
-  ['asset-batch-entry', 'FA-04 批量操作入口', 'improved', 'assets', 'assets', '固定资产', '.batch > summary', '展开批量操作，查看新版模板、导入、导出和批量停止租赁入口。'],
-  ['lease-edit-entry', 'RL-01 租赁资产修改入口', 'improved', 'assets', 'assets', '固定资产', '[data-action="edit"][data-lease-asset]', '进入租赁资产编辑页，按年查看分月租金，维护调价和改单月。'],
-  ['lease-stop-entry', 'RL-02 单项停止租赁入口', 'new', 'assets', 'assets', '固定资产', '[data-action="stop-lease"]', '从资产行发起停租，确认最后计租日和停租当月结算额。'],
-  ['lease-expenses-entry', 'RL-03 租赁费用明细入口', 'new', 'assets', 'assets', '固定资产', '.asset-view-tabs [data-key="lease-expenses"]', '从台账上方进入租赁费用明细，可按年、按月和使用团队查询。'],
-  ['lease-expenses-export-entry', 'RL-03 租赁费用导出入口', 'new', 'assets', 'lease-expenses', '租赁费用明细', '[data-action="export-expenses"]', '导出当前筛选范围内的全部明细及付款单号。'],
-  ['inventory-launch-entry', 'IV-02 发起盘点入口', 'new', 'inventory', 'inventory', '资产盘点', '.delivery-toolbar [data-action="create"]', '打开发起盘点表单，设置日期、通知时间和渠道，并选择盘点资产。'],
-  ['resignation-apply-entry', 'EX-01 离职单申请入口', 'improved', 'budget', 'application', '申请', '[data-application-entry="resignation"]', '点击离职单进入申请，按资产填写接收人和补充资产编码。'],
-  ['resignation-review-entry', 'EX-03 离职单审批详情入口', 'improved', 'budget', 'approval', '审批', 'tr[data-resignation] .approval-row-actions [data-action="approval-detail"], .resignation-approval-card footer [data-action="approval-detail"]', '从审批列表离职单记录的详情入口查看提交时的资产和交接信息。']
-].map(([id, title, type, module, page, pageLabel, selector, description]) => ({
-  id, title, type, module, page, pageLabel, selector, description, version: 'ERP-I008', scope: 'page',
-  delivery: 'Demo 可演示', documents: []
-}));
-const fixedAssetLogMark = {
-  id: 'asset-operation-log', title: 'FA-05 固定资产记录入口', type: 'improved', module: 'assets',
-  page: 'assets', pageLabel: '固定资产', selector: '[data-action="records"]', version: 'ERP-I008', scope: 'page',
-  description: '从资产行打开操作日志和审批日志。租赁新增、导入、调价、改单月、停租及付款审批等操作随资产留痕。',
-  delivery: 'Demo 可演示', documents: []
-};
-window.ERPVersionMarks.marks = window.ERPVersionMarks.marks.filter(mark => mark.version !== 'ERP-I008')
-  .concat(fixedAssetPublishedMarks, fixedAssetEntryMarks, fixedAssetPageEntryMarks, fixedAssetLogMark);
 
 window.ERPInventoryMobileMarks = {
   id: 'fixed-asset-inventory-h5', versions: [{id: 'ERP-I008', label: '固定资产优化'}],
@@ -506,51 +1125,22 @@ window.ERPInventoryMobileMarks = {
     version: 'ERP-I008', type: 'improved', documents: []}))
 };
 
-window.ERPApplyFixedAssetMarks = function (element) {
+// Apply the published snapshot once and retain the previous browser configuration.
+window.ERPApplyPublishedMarks = function (element) {
+  const configKey = element.storageKey + ':config';
+  const revisionKey = element.storageKey + ':published-revision';
+  const revision = '20261231-marks2';
   try {
-    if (!element.config.versions.some(version => version.id === 'ERP-I008')) return;
-    const scopeKey = element.storageKey + ':ERP-I008-scope-v2';
-    const entryKey = element.storageKey + ':ERP-I008-entry-v1';
-    const pageEntryKey = element.storageKey + ':ERP-I008-page-entry-v1';
-    const detailKey = element.storageKey + ':ERP-I008-remove-detail-v1';
-    const logKey = element.storageKey + ':ERP-I008-operation-log-v1';
-    const loadScope = !localStorage.getItem(scopeKey);
-    const loadEntries = !localStorage.getItem(entryKey);
-    const loadPageEntries = !localStorage.getItem(pageEntryKey);
-    const removeDetail = !localStorage.getItem(detailKey);
-    const loadLog = !localStorage.getItem(logKey);
-    if (!loadScope && !loadEntries && !loadPageEntries && !removeDetail && !loadLog) return;
-    const defaults = new Map(element.defaultConfig.marks.map(mark => [mark.id, mark]));
-    const marks = element.config.marks.filter(mark => !removeDetail || mark.version !== 'ERP-I008' || mark.id !== 'lease-detail-entry').map(current => {
-      if (removeDetail && current.version === 'ERP-I008' && current.id === 'asset-ledger-display') {
-        const revised = {...current};
-        const updated = defaults.get(current.id);
-        if (updated && current.title === 'FA-03 台账日期、租金和详情入口') revised.title = updated.title;
-        if (updated && current.description === '租赁资产展示起租日和当前月租金。资产名称以文本展示，详情从操作入口打开。') revised.description = updated.description;
-        return revised;
-      }
-      const legacy = fixedAssetLegacyMarks.get(current.id);
-      const updated = defaults.get(current.id);
-      if (!loadScope || !legacy || !updated || current.version !== legacy.version) return current;
-      const merged = {...current};
-      for (const field of ['title', 'selector', 'description', 'documents']) {
-        if (JSON.stringify(current[field]) === JSON.stringify(legacy[field])) merged[field] = updated[field];
-      }
-      return merged;
-    });
-    const ids = new Set(marks.map(mark => mark.id));
-    if (loadScope) marks.push(...fixedAssetPublishedMarks.filter(mark => defaults.has(mark.id) && !ids.has(mark.id) &&
-      !localStorage.getItem(element.storageKey + ':' + mark.id + '-v1')));
-    if (loadEntries) marks.push(...fixedAssetEntryMarks.filter(mark => defaults.has(mark.id) && !ids.has(mark.id)));
-    if (loadPageEntries) marks.push(...fixedAssetPageEntryMarks.filter(mark => defaults.has(mark.id) && !ids.has(mark.id)));
-    if (loadLog && defaults.has(fixedAssetLogMark.id) && !ids.has(fixedAssetLogMark.id)) marks.push(fixedAssetLogMark);
-    if (JSON.stringify(marks) !== JSON.stringify(element.config.marks) && !element.commitConfig({...element.config, marks})) return;
-    if (loadScope) localStorage.setItem(scopeKey, '1');
-    if (loadEntries) localStorage.setItem(entryKey, '1');
-    if (loadPageEntries) localStorage.setItem(pageEntryKey, '1');
-    if (removeDetail) localStorage.setItem(detailKey, '1');
-    if (loadLog) localStorage.setItem(logKey, '1');
+    if (localStorage.getItem(revisionKey) === revision) return;
+    const previous = localStorage.getItem(configKey);
+    const next = JSON.stringify(element.defaultConfig);
+    if (previous !== null && previous !== next) {
+      const backupKey = configKey + ':before-' + revision;
+      if (localStorage.getItem(backupKey) === null) localStorage.setItem(backupKey, previous);
+    }
+    if (previous !== next && !element.commitConfig(element.defaultConfig)) return;
+    localStorage.setItem(revisionKey, revision);
   } catch {
-    // The project defaults are still available without browser storage.
+    // A disabled storage backend still allows the project defaults to render.
   }
 };
