@@ -448,12 +448,13 @@ const fixedAssetPublishedMarks = [
   ['lease-expense-sync', 'RL-04 月初生成和资产台账同步', 'rule', 'assets', 'lease-expenses', '租赁费用明细', '.expense-summary', '每月 1 日起生成当月费用。新增、删除和有效租金调整同步，付款申请中或已付款的月份锁定租金。'],
   ['lease-payment', 'RL-05 批量申请付款和团队分摊', 'new', 'assets', 'lease-expenses', '租赁费用明细', '#lease-payment-entry', '同月份、同出租方的待付款明细可多选，按每条全额申请。先核对团队汇总，再带入原付款表单和团队负责人。'],
   ['lease-payment-state', 'RL-06 逐条付款状态和付款单号', 'rule', 'assets', 'lease-expenses', '租赁费用明细', '#lease-expense-payment-status', '明细使用待付款、付款申请中、已付款三种状态。申请中和已付款显示关联单号，并拦截重复申请。'],
-  ['inventory-menu', 'IV-01 新增资产盘点入口', 'new', 'inventory', 'navigation', '物资管理', '[data-module="inventory"][data-page="inventory"]', '进入盘点计划列表，发起盘点并跟踪通知、提交和复核。'],
+  ['inventory-menu', 'IV-01 新增资产盘点入口', 'new', 'inventory', 'navigation', '物资管理', '[data-module="inventory"][data-page="inventory"]', '进入盘点计划列表，发起盘点并跟踪提交和复核。详情显示通知设置与盘点结果。'],
   ['inventory-list', 'IV-01 日期筛选和计划操作', 'improved', 'inventory', 'inventory', '资产盘点', '#task-filter', '分别按开始、结束日期范围筛选。未开始可删除，满足条件可修改或延长截止日期，进行中可中止。'],
   ['inventory-create', 'IV-02 发起计划和勾选资产', 'new', 'inventory', 'inventory-create', '发起资产盘点', '#asset-picker-heading', '按年月日设定起止日期，搜索和筛选后多选资产，跨页保留已选项。'],
   ['inventory-notify', 'IV-03 设置发送时间和渠道', 'new', 'inventory', 'inventory-create', '发起资产盘点', '#plan-notice-heading', '默认开始日北京时间 09:00，发送时间须在当前时间之后。可多选邮箱、企微和博商管理 APP。'],
   ['inventory-progress', 'IV-05 复核数量、复核率和计划进度', 'improved', 'inventory', 'inventory-detail', '盘点计划详情', '#task-progress-heading', '人工通过和退回计入复核数量。复核率按已提交记录数计算，自动跳过只计入分母。'],
-  ['inventory-review', 'IV-06 逐项复核、退回和超期处理', 'rule', 'inventory', 'inventory-line', '资产盘点记录', '.record-page > .page-heading', '退回直接在原计划发起复盘。截止后自动跳过待复核记录，超期未提交的只保留查看。'],
+  ['inventory-export', 'IV-07 导出盘点结果', 'new', 'inventory', 'inventory-detail', '盘点计划详情', '[data-action="export-results"]', '按当前处理状态筛选导出本计划各资产最新一轮的盘点记录，支持 Excel。'],
+  ['inventory-review', 'IV-06 逐项复核、退回和超期处理', 'rule', 'inventory', 'inventory-line', '资产盘点记录', '.record-page > .page-heading', '退回直接在原计划按资产发复盘通知，消息打开该资产。截止后自动跳过待复核记录，超期未提交的只保留查看。'],
   ['inventory-employee', 'IV-04 员工 H5 入口', 'new', 'inventory', 'inventory', '资产盘点', '.page-heading a[href="mobile.html"]', '员工从通知进入个人盘点，在 H5 的版本标记中可继续查看消息、清单、结果和照片的改动。'],
   ['resignation-handover', 'EX-01 离职单逐项指定资产接收人', 'improved', 'budget', 'resignation-apply', '新增离职单', '.resignation-assets', '已有资产按类别展开，展示编码、名称、属性和资产接收人。每项须通过弹窗单选接收人。'],
   ['resignation-extra-code', 'EX-02 补充资产编码和提交校验', 'rule', 'budget', 'resignation-apply', '新增离职单', '.resignation-extra-row', '勾选补充资产后须填写资产编码。编码和接收人随草稿保存并带入审批详情。'],
@@ -498,9 +499,9 @@ window.ERPInventoryMobileMarks = {
   id: 'fixed-asset-inventory-h5', versions: [{id: 'ERP-I008', label: '固定资产优化'}],
   marks: [
     ['inventory-h5-login', '博商管理登录和通知链接', 'login', '.h5-login', '登录后进入通知指定的个人盘点任务。'],
-    ['inventory-h5-inbox', '盘点消息与计划状态', 'inbox', '.h5-inbox-header', '分开显示计划进度与资产处理状态，消息按通知时间倒序。'],
-    ['inventory-h5-list', '个人资产清单和统一提交', 'plan', '.h5-assets', '显示计划日期和全部资产。多项盘点材料齐全后从底部统一提交。'],
-    ['inventory-h5-details', '盘点详情、结果和照片', 'asset', '.h5-asset-detail', '选择盘点结果后填写资产和标签状态。照片按类分行，支持示例、多图和大图预览。']
+    ['inventory-h5-inbox', '盘点消息与提交进度', 'inbox', '.h5-inbox-header', '每条消息显示计划状态、盘点日期、已提交项数和各资产处理状态数量。'],
+    ['inventory-h5-list', '个人资产清单与处理状态', 'plan', '.h5-assets', '逐项显示处理状态。点击资产进入详情，可分别填写和提交。'],
+    ['inventory-h5-details', '单项盘点和提交', 'asset', '.h5-asset-detail', '填写本项结果后直接提交，可继续盘点下一项。照片按类分行，支持示例、多图和大图预览。']
   ].map(([id, title, page, selector, description]) => ({id, title: 'IV-04 ' + title, page, selector, description,
     version: 'ERP-I008', type: 'improved', documents: []}))
 };

@@ -78,12 +78,41 @@
   function notificationBoundaries(task, notice) {
     if (task.stoppedAt) return {};
     const {startsAt, endsAt} = noticeWindow(task, notice);
-    return {startsAt, endsAt, notifyAt: notificationAt(task, notice)};
+    const notifyAt = notificationAt(task, notice);
+    const retryAt = notice.deliveryFailures && notifyAt ? new Date(Date.parse(notifyAt) + 60_000).toISOString() : '';
+    return {startsAt, endsAt, notifyAt, retryAt};
+  }
+
+  function notificationDelivery(task, notice, now = Date.now()) {
+    const scheduled = notificationAt(task, notice);
+    const scheduledAt = scheduled ? Date.parse(scheduled) : -Infinity;
+    const cutoff = Date.parse(noticeWindow(task, notice).endsAt) || Infinity;
+    const clock = statusTime(task, now);
+    return deliveryChannels(task, notice).map(channel => {
+      // Demo delivery outcomes can simulate a transient or repeated provider failure.
+      const failures = notice.deliveryFailures?.[channel] || 0;
+      const slots = failures ? [scheduledAt, scheduledAt + 60_000, ...(notice.deliveryRetries || []).map(Date.parse)] : [scheduledAt];
+      const attempts = slots
+        .filter(time => time <= clock && time < cutoff && (!task.stoppedAt || time < Date.parse(task.stoppedAt)));
+      return {channel, sent: attempts.length > failures, failed: attempts.length > 0 && attempts.length <= failures};
+    });
   }
 
   function notificationReady(task, notice, now = Date.now()) {
-    const delivery = notificationAt(task, notice);
-    return !delivery || statusTime(task, now) >= Date.parse(delivery);
+    return notificationDelivery(task, notice, now).some(channel => channel.sent);
+  }
+
+  function canRetryNotification(task, notice, now = Date.now()) {
+    if (task.stoppedAt || windowStatus(noticeWindow(task, notice), now) === '已结束') return false;
+    const {retryAt} = notificationBoundaries(task, notice);
+    if (!retryAt || Date.parse(retryAt) > now) return false;
+    return notificationDelivery(task, notice, now).every(channel => channel.failed);
+  }
+
+  function retryNotifications(tasks, taskId, now = new Date()) {
+    return tasks.map(task => task.id !== taskId ? task : {...task, recipients: task.recipients.map(notice =>
+      canRetryNotification(task, notice, now.getTime()) ? {...notice,
+        deliveryRetries: [...(notice.deliveryRetries || []), now.toISOString()]} : notice)});
   }
 
   function notificationOpened(task, notice) {
@@ -94,7 +123,8 @@
 
   function refreshAtBoundary(windows, refresh) {
     const now = Date.now();
-    const boundaries = windows.flatMap(window => [window.startsAt, window.endsAt, window.notifyAt]).map(Date.parse).filter(time => time > now);
+    const boundaries = windows.flatMap(window => [window.startsAt, window.endsAt, window.notifyAt, window.retryAt])
+      .map(Date.parse).filter(time => time > now);
     if (boundaries.length) return setTimeout(refresh, Math.min(Math.min(...boundaries) - now, 2147483647));
   }
 
@@ -145,7 +175,8 @@
 
   function canEditPlan(task, now = Date.now()) {
     return !task.stoppedAt && windowStatus(noticeWindow(task), now) === '未开始' &&
-      task.recipients.every(notice => !notice.submittedAt && !(notice.round > 1) && !notificationReady(task, notice, now));
+      task.recipients.every(notice => !notice.assets.some(asset => submissionTime({notice, asset})) &&
+        !(notice.round > 1) && !notificationReady(task, notice, now));
   }
 
   function editPlan(tasks, taskId, revision, assets, values, selection, now = new Date()) {
@@ -177,14 +208,8 @@
     const {start, end: currentEnd} = dates(noticeWindow(task, notice));
     const window = validWindow({start, end}, now);
     if (end <= currentEnd) throw new Error('新结束日期须晚于当前结束日期');
-    const recipients = task.recipients.map(item => {
-      if (notice ? item !== notice : hasIndependentWindow(item)) return item;
-      const affected = notice ? {...item, ...window} : item;
-      if (item.submittedAt) return affected;
-      const sentAt = notificationReady(task, item, now.getTime()) ? now.toISOString() : notificationAt(task, item);
-      return {...affected, extensionNotices: [...(item.extensionNotices || []), {sentAt, endDate: end}]};
-    });
-    const revised = {...task, ...(notice ? {} : window), recipients};
+    const revised = notice ? {...task, recipients: task.recipients.map(item => item === notice ? {...item, ...window} : item)} :
+      {...task, ...window};
     return tasks.map(item => item === task ? revised : item);
   }
 
@@ -226,10 +251,13 @@
     return task.stoppedAt ? Math.min(now, Date.parse(task.stoppedAt)) : now;
   }
 
+  // Older notices stored one submission timestamp for the whole asset list.
+  const submissionTime = ({asset, notice}) => asset.submittedAt ?? notice.submittedAt ?? '';
+
   function reviewRecord(task, {asset, notice}, now = Date.now()) {
     if (asset.review) return asset.review;
     const {endsAt} = noticeWindow(task, notice);
-    if (!notice.submittedAt || windowStatus({endsAt}, statusTime(task, now)) !== '已结束') return null;
+    if (!submissionTime({asset, notice}) || windowStatus({endsAt}, statusTime(task, now)) !== '已结束') return null;
     return {decision: 'skipped', reason: '本轮盘点截止时尚未复核，系统自动跳过。', by: '系统', at: endsAt};
   }
 
@@ -238,7 +266,7 @@
     if (review?.decision === 'approved') return '已通过';
     if (review?.decision === 'returned') return task.stoppedAt ? '已中止' : '复盘待提交';
     if (review?.decision === 'skipped') return '已跳过复核';
-    if (notice.submittedAt) return task.stoppedAt ? '已中止' : '待复核';
+    if (submissionTime({asset, notice})) return task.stoppedAt ? '已中止' : '待复核';
     const status = windowStatus(noticeWindow(task, notice), statusTime(task, now));
     if (status === '已结束') return '已超期';
     if (task.stoppedAt) return '已中止';
@@ -249,12 +277,12 @@
   function progress(task, now = Date.now()) {
     const lines = currentLines(task);
     const statuses = lines.map(line => lineStatus(task, line, now));
-    const done = lines.filter(({notice}) => notice.submittedAt).length;
+    const done = lines.filter(submissionTime).length;
     const passed = statuses.filter(value => value === '已通过').length;
     const skipped = statuses.filter(value => value === '已跳过复核').length;
-    const issues = lines.filter(({notice, asset}) => notice.submittedAt && asset.result !== 'matched').length;
+    const issues = lines.filter(line => submissionTime(line) && line.asset.result !== 'matched').length;
     const people = new Set(lines.map(({notice}) => notice.userId));
-    const pending = new Set(lines.filter(({notice}) => !notice.submittedAt).map(({notice}) => notice.userId));
+    const pending = new Set(lines.filter(line => !submissionTime(line)).map(({notice}) => notice.userId));
     const inProgress = lines.some((line, index) => ['待提交', '待复核'].includes(statuses[index]) ||
       statuses[index] === '复盘待提交' && !line.asset.review);
     const status = task.stoppedAt ? '已结束' : inProgress ? '进行中' : statuses.includes('未开始') ? '未开始' : '已结束';
@@ -267,9 +295,9 @@
     let submitted = 0;
     let reviewed = 0;
     for (const notice of task.recipients) {
-      if (!notice.submittedAt) continue;
-      submitted += notice.assets.length;
-      reviewed += notice.assets.filter(({review}) => review?.decision === 'approved' || review?.decision === 'returned').length;
+      const assets = notice.assets.filter(asset => submissionTime({notice, asset}));
+      submitted += assets.length;
+      reviewed += assets.filter(({review}) => review?.decision === 'approved' || review?.decision === 'returned').length;
     }
     return {submitted, reviewed};
   }
@@ -316,20 +344,28 @@
     const item = noticeFor(tasks, noticeId, userId);
     if (!item) throw new Error('当前账号无权提交此盘点');
     if (item.task.stoppedAt) throw new Error('盘点已中止，无法提交');
-    if (item.notice.submittedAt) return tasks;
+    const {task, notice} = item;
+    if (!notice.assets.some(asset => answers.has(asset.id))) throw new Error('找不到要提交的盘点资产');
+    const pending = notice.assets.filter(asset => answers.has(asset.id) && !submissionTime({notice, asset}));
+    if (!pending.length) return tasks;
     const now = Date.now();
     const status = windowStatus(noticeWindow(item.task, item.notice), now);
     if (status !== '盘点中') throw new Error('盘点' + status + '，当前无法提交');
-    const assets = item.notice.assets.map(asset => ({...asset, ...validateAnswer(asset, answers.get(asset.id))}));
     const date = new Date(now).toISOString();
-    return updateNotice(tasks, item, {assets, submittedAt: date, openedAt: item.notice.openedAt || date});
+    const latest = new Map(currentLines(task).map(line => [line.asset.id, line.notice.id]));
+    const submitted = new Map(pending.map(asset => {
+      if (latest.get(asset.id) !== notice.id) throw new Error('该资产的盘点轮次已更新，请重新打开');
+      return [asset.id, {...asset, ...validateAnswer(asset, answers.get(asset.id)), submittedAt: date}];
+    }));
+    const assets = notice.assets.map(asset => submitted.get(asset.id) || asset);
+    return updateNotice(tasks, item, {assets, openedAt: notice.openedAt || date});
   }
 
   function review(tasks, taskId, noticeId, assetId, decision, reason) {
     const task = tasks.find(item => item.id === taskId);
     if (task?.stoppedAt) throw new Error('盘点已中止，无法复核');
     const line = task && currentLines(task).find(item => item.asset.id === assetId && item.notice.id === noticeId);
-    if (!line?.notice.submittedAt || line.asset.review) throw new Error('这条盘点记录已更新，请重新打开');
+    if (!line || !submissionTime(line) || line.asset.review) throw new Error('这条盘点记录已更新，请重新打开');
     const now = Date.now();
     if (lineStatus(task, line, now) === '已跳过复核') throw new Error('本轮盘点已截止，系统已跳过复核');
     if (!['approved', 'returned'].includes(decision)) throw new Error('请选择复核结果');
@@ -356,10 +392,10 @@
     const task = returned.find(item => item.id === taskId);
     const line = currentLines(task).find(item => item.asset.id === assetId);
     const now = new Date(line.asset.review.at);
-    const activePlan = windowStatus(noticeWindow(task), now.getTime()) === '盘点中';
-    const settings = activePlan ? {notifyAt: task.notifyAt} : {
-      ...noticeWindow(task, line.notice), notifyAt: line.notice.notifyAt, channels: deliveryChannels(task, line.notice)
-    };
+    const window = hasIndependentWindow(line.notice) ? noticeWindow(task, line.notice) : {};
+    const scheduled = notificationAt(task, line.notice);
+    const settings = {...window, notifyAt: Date.parse(scheduled) > now.getTime() ? scheduled : now.toISOString(),
+      channels: deliveryChannels(task, line.notice)};
     return appendReissue(returned, task, line, settings, now);
   }
 
@@ -374,13 +410,14 @@
     return start === end ? start : start + ' 至 ' + end;
   }
   const link = noticeId => 'mobile.html?notice=' + encodeURIComponent(noticeId);
-  const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char =>
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
 
   window.AssetInventory = {storageKey, results, conditions, scopeAssets, createTask, read, change, progress, reviewProgress, chinaDateInput, windowStatus, refreshAtBoundary,
-    noticeWindow, notificationAt, notificationReady, notificationOpened, notificationBoundaries, notificationChannels, deliveryChannels,
+    noticeWindow, notificationAt, notificationDelivery, notificationReady, canRetryNotification, retryNotifications,
+    notificationOpened, notificationBoundaries, notificationChannels, deliveryChannels,
     defaultNotificationTime, earliestNotificationTime, chinaDateTimeInput, currentLines, lineStatus, lineStatuses, taskStatuses,
-    noticeFor, openNotice, submit, validateAnswer, review, reviewRecord,
+    noticeFor, openNotice, submissionTime, submit, validateAnswer, review, reviewRecord,
     returnAndReissue, canEditPlan, editPlan, canExtendRound, extendRound, deletePlan, stopPlan,
-    photoKinds, moment, dates, period, link, escape};
+    photoKinds, moment, dates, period, link, escape: escapeHtml};
 })();

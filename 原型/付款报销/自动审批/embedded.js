@@ -69,7 +69,52 @@
       window.fillLeasePayment(draft);
       if (application) application.closest('.toolbar').querySelector('.draft-state')?.setAttribute('hidden', '');
       notice.remove();
+      const accounts = draft.accounts || [];
+      const selector = document.createElement('select');
+      selector.setAttribute('aria-label', '收款账户');
+      selector.className = application ? 'input' : 'form-control';
+      selector.required = true;
+      selector.add(new Option('请选择收款账户', ''));
+      for (const account of accounts) {
+        selector.add(new Option(account.bank + ' · 尾号 ' + account.account.slice(-4), account.id));
+      }
+      const accountField = document.getElementById(application ? 'bankAccount' : 'recipientAccount');
+      const payee = document.querySelector('[aria-label="收款单位"]');
+      const bank = document.getElementById(application ? 'bankName' : 'recipientBank');
+      const bankDisplay = document.getElementById(application ? 'bankNameSearch' : 'recipientBankPickerTrigger');
+      const label = document.createElement('label');
+      label.className = application ? 'field' : 'form-row';
+      const caption = document.createElement('span');
+      caption.textContent = '收款账户';
+      label.append(caption, selector);
+      accountField.closest(application ? '.field' : '.form-row').before(label);
+      payee.readOnly = accountField.readOnly = true;
+      if (application) {
+        bankDisplay.readOnly = true;
+        document.getElementById('bankNameSearchHint').textContent = '开户行随所选收款账户带出。';
+      } else bankDisplay.disabled = true;
+      function fillAccount() {
+        const account = accounts.find(item => item.id === selector.value);
+        payee.value = account?.payee || draft.lessor;
+        bank.value = account?.bank || '';
+        accountField.value = account?.account || '';
+        if (application) bankDisplay.value = bank.value;
+        else bankDisplay.textContent = bank.value || '随收款账户带出';
+        accountField.dispatchEvent(new Event('input', {bubbles: true}));
+      }
+      selector.addEventListener('change', fillAccount);
+      if (accounts.length === 1) selector.value = accounts[0].id;
+      fillAccount();
+      if (!accounts.length) {
+        selector.disabled = true;
+        label.after(notice);
+        notice.textContent = '该出租方没有可用的收款账户，请在现有收款资料模块维护后重新发起。';
+      }
       window.submitLeasePayment = () => new Promise((resolve, reject) => {
+        if (!selector.value) {
+          reject(new Error(accounts.length ? '请选择出租方收款账户' : '该出租方没有可用的收款账户'));
+          return;
+        }
         function receiveResult(result) {
           if (result.source !== source || result.data?.type !== 'lease-payment-result' || result.data.id !== draft.id) return;
           window.removeEventListener('message', receiveResult);
@@ -86,6 +131,7 @@
         const value = id => document.getElementById(id)?.value.trim() || '';
         const account = (value('bankAccount') || value('recipientAccount')).replace(/\s/g, '');
         const info = {
+          accountId: selector.value,
           title: document.querySelector('[aria-label="标题"]')?.value.trim(),
           company: company?.value || company?.textContent.trim(),
           remark: document.querySelector('[aria-label="备注"]')?.value.trim(),
@@ -97,8 +143,8 @@
         };
         source.postMessage({type: 'submit-lease-payment', id: draft.id, application: info}, '*');
       });
-      if (submit) submit.disabled = false;
-      if (next) next.disabled = false;
+      if (submit) submit.disabled = !accounts.length;
+      if (next) next.disabled = !accounts.length;
     });
     source?.postMessage({type: 'lease-payment-ready'}, '*');
   }

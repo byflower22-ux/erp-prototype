@@ -116,6 +116,7 @@
     const original = current ? {...M.blank(), ...current, ...M.classification(current)} : M.blank();
     const asset = {...original};
     const errors = [];
+    const removedMonths = new Set();
     for (const [key, label] of textFields) if (get(label)) asset[key] = get(label);
 
     const rental = M.assetProperties[1];
@@ -131,7 +132,9 @@
 
     const [typeKey, subKey] = category(get(type) || asset.type, get(subtype) || asset.subtype);
     if (!typeKey) errors.push('资产类型或子类型无匹配编码，请参照模板的「原型资产分类」');
-    else [asset.type, asset.subtype] = [typeKey, subKey];
+    else if (current && (original.type !== typeKey || original.subtype !== subKey)) {
+      errors.push('已编号资产的类型和子类型不可修改');
+    } else [asset.type, asset.subtype] = [typeKey, subKey];
 
     asset.quantity = get(quantity) || asset.quantity;
     if (!/^\d+$/.test(asset.quantity) || !Number.isSafeInteger(Number(asset.quantity)) || Number(asset.quantity) < 1) {
@@ -170,20 +173,25 @@
       const range = /^\d+$/.test(lease.term) && M.leaseRange(lease);
       if (!range) errors.push('租期须为有效的正整数月');
       if (M.amountCents(lease.monthlyRent) === null) errors.push('初始月租金须为非负数字，最多两位小数');
-      if (lease.stop && lease.startDate > lease.stop.lastDate) errors.push('租赁起租日不可晚于最后计租日');
+      if (lease.stop && !M.validStopDate(lease, lease.stop.lastDate)) errors.push('已有最后计租日须在新租期内');
       if (M.leaseRange(original.lease || {}) && M.amountCents(original.lease.monthlyRent) !== null &&
           M.amountCents(lease.monthlyRent) !== M.amountCents(original.lease.monthlyRent)) {
         errors.push('已有租金计划请在资产页面登记调价');
       }
-      if (range && !lease.stop && lease.rates.some(rate => {
-        const index = M.monthNumber(rate.period);
-        return index === null || index < range.start || index > range.end;
-      })) errors.push('已有调价生效月份不在新租期内');
+      if (range) {
+        const withinTerm = item => {
+          if (!M.outsideLeasePeriod(lease, item)) return true;
+          removedMonths.add(item.period || item.year + '-' + item.month);
+          return false;
+        };
+        lease.rates = lease.rates.filter(withinTerm);
+        lease.charges = lease.charges.filter(withinTerm);
+      }
       asset.lease = lease;
     }
     const issue = current && M.rentChangeIssue(current, asset);
     if (issue) errors.push(issue);
-    return {asset, errors};
+    return {asset, errors, removedMonths: [...removedMonths].sort()};
   }
 
   async function readImport(file) {
@@ -232,7 +240,7 @@
       if (existing) used.add(existing.id);
       const result = applyRow(values, existing, input.date1904);
       if (result.errors.length) errors.push({line, message: result.errors.join('；')});
-      else entries.push({line, asset: result.asset, existing});
+      else entries.push({line, asset: result.asset, existing, removedMonths: result.removedMonths});
     }
     return {entries, errors};
   }
@@ -378,6 +386,17 @@
     download(new Blob([buffer], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), filename);
   }
 
+  async function exportTable({title, columns, rows, filename}) {
+    const ExcelJS = await loadExcel();
+    const book = new ExcelJS.Workbook();
+    const sheet = book.addWorksheet(title, {views: [{state: 'frozen', ySplit: 1}]});
+    sheet.columns = columns;
+    sheet.addRows(rows);
+    sheet.autoFilter = {from: {row: 1, column: 1}, to: {row: rows.length + 1, column: columns.length}};
+    formatHeader(sheet);
+    await downloadWorkbook(book, filename);
+  }
+
   function download(blob, filename) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -389,5 +408,5 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  window.FixedAssetsExcel = {readImport, previewImport, exportFile, exportLeaseExpenses, downloadTemplate, templateColumns};
+  window.FixedAssetsExcel = {readImport, previewImport, exportFile, exportLeaseExpenses, downloadTemplate, templateColumns, exportTable};
 })();

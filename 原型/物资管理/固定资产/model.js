@@ -33,7 +33,8 @@
     ['D00057', '陈思远', '项目顾问', '博商深圳', '深圳三部', '深圳三部'],
     ['D00062', '李禾', '运营专员', '博商广州', '运营部', '运营组'],
     ['D00078', '许宁', '行政专员', '博商东莞', '综合部', '行政组'],
-    ['D00081', '方云', '行政专员', '博商集团', '行政部', '综合支持组']
+    ['D00081', '方云', '行政专员', '博商集团', '行政部', '综合支持组'],
+    ['DEMO-ASSET-ADMIN', '行政部资产管理员', '资产管理员', '博商集团', '行政部', '行政服务部']
   ].map(([id, name, title, company, department, team]) => ({
     id, name, title, company, department: company + '/' + department, team
   }));
@@ -60,10 +61,24 @@
   ].map(([team, name, department]) => [team, {name, department}]));
   const admin = 'B00000';
   const assetProperties = ['自有资产', '租赁资产'];
-  const leaseExpenseColumns = ['费用月份', '资产名称', '资产编码', '租赁日期', '出租方', '当前使用团队', '当前使用人', '当月应计租金（元）'];
+  const leaseExpenseColumns = ['费用月份', '资产名称', '资产编码', '租赁日期', '出租方', '使用团队', '使用人', '当月应计租金（元）'];
   const leasePaymentColumns = ['已付金额（元）', '未付金额（元）', '付款状态', '付款单号'];
   const leasePaymentStatuses = ['待付款', '付款申请中', '已付款'];
-  const leaseOrderStatuses = {submitted: '待审批', approved: '待支付', paid: '已付款', rejected: '已驳回'};
+  const leaseOrderStatuses = {submitted: '待审批', approved: '待支付', paid: '已付款', rejected: '已驳回',
+    cancelled: '已撤回', voided: '已作废', reversed: '已冲正'};
+  const activeLeaseOrder = status => status === 'submitted' || status === 'approved';
+  const releasedLeaseOrder = status => ['rejected', 'cancelled', 'voided', 'reversed'].includes(status);
+  const demoLessors = ['小熊U租', '示例会务设备服务商', '示例设备服务商', '示例办公设备服务商', '示例设备租赁商（批量）'];
+  function leasePayeeAccounts(lessor) {
+    const index = demoLessors.indexOf(lessor);
+    if (index < 0) return [];
+    const count = index === 4 ? 2 : 1;
+    return Array.from({length: count}, (_, offset) => ({
+      id: 'demo-' + index + '-' + offset, payee: lessor,
+      bank: offset ? '演示开户行（备用）' : '演示开户行',
+      account: String(1000 + index * 10 + offset).padStart(16, '0')
+    }));
+  }
   const leaseOrderNumber = id => 'ZLFK-' + id.slice(0, 12).toUpperCase();
   const assetProperty = asset => asset.property || assetProperties[0];
   const isLeased = asset => assetProperty(asset) === assetProperties[1];
@@ -139,6 +154,21 @@
     return {start, end: start + term - 1};
   }
 
+  function validStopDate(lease, date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const day = new Date(date + 'T00:00:00Z');
+    if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== date) return false;
+    const month = monthNumber(date.slice(0, 7));
+    const range = leaseRange(lease);
+    return month !== null && date >= (lease.startDate || '') && (!range || month <= range.end);
+  }
+
+  function outsideLeasePeriod(lease, item) {
+    const range = leaseRange(lease);
+    const month = monthNumber(item.period || item.year + '-' + item.month);
+    return Boolean(range && month !== null && (month < range.start || month > range.end));
+  }
+
   function rentRates(rates, range) {
     const prices = new Map();
     const duplicatePrices = new Set();
@@ -178,7 +208,7 @@
     }
     const extra = charges.filter(item => {
       const index = monthNumber(item.year + '-' + item.month);
-      return index === null || index < range.start || index > end;
+      return index === null || item.settled && (index < range.start || index > end);
     });
     return {months, extra};
   }
@@ -189,9 +219,10 @@
     const [year, month] = period.split('-');
     const stopMonth = lease.stop?.lastDate.slice(0, 7);
     if (stopMonth && period >= stopMonth) return period === stopMonth ? lease.stop.amount : '';
+    const range = leaseRange(lease);
+    if (range && (index < range.start || index > range.end)) return '';
     const manual = lease.charges.find(item => item.year === year && item.month === month && amountCents(item.amount) !== null);
     if (manual) return manual.amount;
-    const range = leaseRange(lease);
     if (!range || index < range.start || index > range.end || amountCents(lease.monthlyRent) === null) return '';
     let latest = range.start - 1;
     let amount = lease.monthlyRent;
@@ -216,6 +247,8 @@
     return (request.receipts || []).reduce((sum, receipt) => sum + (amountCents(receipt.amount) ?? 0n), 0n);
   }
 
+  const effectiveReceived = request => request.status === 'reversed' ? 0n : receivedRent(request);
+
   function leaseOrderLineStatus(request) {
     if (request.status) return request.status;
     if (receivedRent(request) >= amountCents(request.amount)) return 'paid';
@@ -224,12 +257,12 @@
 
   function leasePaymentState(asset, period, due) {
     const requests = (asset.leasePayments || []).filter(item => item.period === period);
-    const paid = requests.reduce((sum, request) => sum + receivedRent(request), 0n);
+    const paid = requests.reduce((sum, request) => sum + effectiveReceived(request), 0n);
     const unpaid = due > paid ? due - paid : 0n;
-    const active = requests.some(request => ['submitted', 'approved'].includes(leaseOrderLineStatus(request)));
+    const active = requests.some(request => activeLeaseOrder(leaseOrderLineStatus(request)));
     const status = active || paid > 0n && unpaid > 0n ? '付款申请中' : paid > 0n ? '已付款' : '待付款';
-    const orderIds = [...new Set(requests.filter(request => receivedRent(request) > 0n ||
-      leaseOrderLineStatus(request) !== 'rejected').map(request => request.id))];
+    const orderIds = [...new Set(requests.filter(request => effectiveReceived(request) > 0n ||
+      !releasedLeaseOrder(leaseOrderLineStatus(request))).map(request => request.id))];
     return {paid: formatCents(paid), unpaid: formatCents(unpaid), canApply: status === '待付款' && unpaid > 0n, status, orderIds, requests};
   }
 
@@ -241,12 +274,35 @@
 
   function rentChangeIssue(before, after) {
     if (!before.leasePayments?.length || after.deleted) return '';
-    const periods = new Set(before.leasePayments.map(item => item.period));
+    const oldLease = isLeased(before) ? before.lease : null;
+    const newLease = isLeased(after) ? after.lease : null;
+    const oldRange = oldLease && leaseRange(oldLease);
+    const newRange = newLease && leaseRange(newLease);
+    const oldStart = oldLease?.startDate;
+    const newStart = newLease?.startDate;
+    const oldStartMonth = monthNumber(oldStart?.slice(0, 7) || '');
+    const newStartMonth = monthNumber(newStart?.slice(0, 7) || '');
+    const lastDelayedMonth = oldStartMonth !== null && newStartMonth !== null && newStart > oldStart ?
+      newStartMonth - Number(newStart.endsWith('-01')) : null;
+    const shortened = oldRange && newLease && Number(newLease.term) < Number(oldLease.term);
+    const periods = [...new Set(before.leasePayments.map(item => item.period))].sort();
     for (const period of periods) {
-      const previous = isLeased(before) && before.lease ? amountCents(rentForMonth(before.lease, period)) : null;
-      const next = isLeased(after) && after.lease ? amountCents(rentForMonth(after.lease, period)) : null;
-      if (previous === next) continue;
-      const {status} = leasePaymentState(before, period, previous ?? 0n);
+      const previous = oldLease ? amountCents(rentForMonth(oldLease, period)) : null;
+      const next = newLease ? amountCents(rentForMonth(newLease, period)) : null;
+      const {status, requests} = leasePaymentState(before, period, previous ?? 0n);
+      if (status === '已付款' || requests.some(item => leaseOrderLineStatus(item) === 'paid')) {
+        const month = monthNumber(period);
+        if (month !== null && lastDelayedMonth !== null && month >= oldStartMonth && month <= lastDelayedMonth) {
+          return period + ' 租金已付款，不能推迟租赁起租日';
+        }
+        if (month !== null && shortened && month >= oldRange.start && month <= oldRange.end &&
+            (!newRange || month > newRange.end)) {
+          return period + ' 租金已付款，不能缩短租期';
+        }
+      }
+      const locked = requests.findLast(item =>
+        (activeLeaseOrder(leaseOrderLineStatus(item)) || effectiveReceived(item) > 0n));
+      if ((previous ?? (locked ? amountCents(locked.amount) : null)) === next) continue;
       if (rentIsLocked(status)) return period + ' 租金' + (status === '付款申请中' ? '正在申请付款' : status) + '，不能修改';
     }
     return '';
@@ -258,12 +314,19 @@
     const leased = assets.filter(asset => (!asset.deleted && isLeased(asset) && asset.lease) || asset.leasePayments?.length);
     for (const period of generatedExpensePeriods(periods, date)) {
       for (const asset of leased) {
-        const cents = isLeased(asset) && asset.lease ? amountCents(rentForMonth(asset.lease, period)) : null;
+        let cents = isLeased(asset) && asset.lease ? amountCents(rentForMonth(asset.lease, period)) : null;
+        const snapshot = [...(asset.leasePayments || [])].reverse().find(item => item.period === period &&
+          (activeLeaseOrder(leaseOrderLineStatus(item)) || effectiveReceived(item) > 0n));
+        if (snapshot && (snapshot.userName !== undefined || cents === null)) cents = amountCents(snapshot.amount);
         const payment = leasePaymentState(asset, period, cents ?? 0n);
         if ((asset.deleted || cents === null) && !payment.requests.length) continue;
         if (asset.deleted) payment.canApply = false;
-        entries.push({asset, period, amount: formatCents(cents ?? 0n), payment,
-          settled: asset.lease?.stop?.lastDate.slice(0, 7) === period});
+        const {name: userName, team} = assignment(asset);
+        const display = snapshot ? {...asset, name: snapshot.name ?? asset.name, number: snapshot.number ?? asset.number,
+          userName: snapshot.userName ?? userName, useTeam: snapshot.team ?? team,
+          lease: {...asset.lease, lessor: snapshot.lessor, startDate: snapshot.startDate ?? asset.lease?.startDate}} : asset;
+        entries.push({asset: display, period, amount: formatCents(cents ?? 0n), payment,
+          settled: snapshot?.settled ?? asset.lease?.stop?.lastDate.slice(0, 7) === period});
         total += cents ?? 0n;
       }
     }
@@ -308,6 +371,8 @@
       throw new LeasePaymentError('所选明细的付款状态、租金或分摊团队已变化，请返回固定资产重新选择');
     }
     if (current.missingLeaders.length) throw new LeasePaymentError('团队未配置负责人：' + current.missingLeaders.join('、'));
+    const account = leasePayeeAccounts(draft.lessor).find(item => item.id === draft.application?.accountId);
+    if (!account) throw new LeasePaymentError('请选择出租方已维护的收款账户');
     const lines = new Map(current.lines.map(line => [line.id, line]));
     const leaders = new Map(current.allocations.map(({team, leader}) => [team, leader]));
     return assets.map(asset => {
@@ -315,8 +380,11 @@
       if (!line) return asset;
       const request = {id: draft.id, period: draft.period, lessor: draft.lessor, team: line.team,
         name: asset.name, number: asset.number, leader: leaders.get(line.team), amount: line.amount,
+        userName: assignment(asset).name, startDate: asset.lease.startDate,
+        settled: asset.lease.stop?.lastDate.slice(0, 7) === draft.period,
         submittedAt: businessDate(), status: 'submitted', receipts: []};
-      if (line.id === current.lines[0].id) request.application = draft.application;
+      if (line.id === current.lines[0].id) request.application = {...draft.application,
+        payee: account.payee, bank: account.bank, account: account.account, accountTail: account.account.slice(-4)};
       return recordAsset(asset, {leasePayments: [...(asset.leasePayments || []), request]}, '租赁付款申请',
         '提交租赁付款申请 ' + leaseOrderNumber(draft.id), [draft.period + ' 应付租金 ' + line.amount + ' 元', '申请状态 待审批']);
     });
@@ -336,6 +404,7 @@
         }
         if (request.application) order.application = request.application;
         if (request.updatedAt) order.updatedAt = request.updatedAt;
+        if (request.paymentFailed) order.paymentFailed = true;
         const rent = asset.lease ? amountCents(rentForMonth(asset.lease, request.period)) : null;
         order.cents += amountCents(request.amount) ?? 0n;
         order.lines.push({name: request.name || asset.name, number: request.number || asset.number, team: request.team,
@@ -345,7 +414,7 @@
     }
     return [...orders.values()].map(({cents, ...order}) => {
       const states = order.lines.map(line => line.status);
-      const status = ['submitted', 'approved', 'paid', 'rejected'].find(state => states.includes(state));
+      const status = Object.keys(leaseOrderStatuses).find(state => states.includes(state));
       const needsReview = order.lines.some(line => line.legacy && (!line.fullAmount || line.status !== 'paid' && line.hasReceipts));
       return {...order, status, needsReview, total: formatCents(cents)};
     });
@@ -353,21 +422,25 @@
 
   function updateLeasePaymentOrder(assets, id, action) {
     const order = leasePaymentOrders(assets).find(item => item.id === id);
-    const allowed = {approve: ['submitted', 'approved'], reject: ['submitted', 'rejected'], pay: ['approved', 'paid']};
-    const transition = allowed[action];
-    if (!order || !transition || order.status !== transition[0]) throw new LeasePaymentError('付款单状态已变化，请重新核对');
-    if (order.needsReview && action !== 'reject') throw new LeasePaymentError('历史付款金额需先对账');
-    const status = transition[1];
+    const allowed = {approve: ['submitted'], reject: ['submitted'], cancel: ['submitted'], void: ['submitted', 'approved'],
+      fail: ['approved'], pay: ['approved']};
+    if (!order || !allowed[action]?.includes(order.status)) throw new LeasePaymentError('付款单状态已变化，请重新核对');
+    if (['reject', 'cancel', 'void'].includes(action) && order.lines.some(line => line.hasReceipts) ||
+        order.needsReview && ['approve', 'pay'].includes(action)) throw new LeasePaymentError('历史付款金额需先对账');
+    const status = {approve: 'approved', reject: 'rejected', cancel: 'cancelled', void: 'voided',
+      fail: 'approved', pay: 'paid'}[action];
+    if (action === 'fail' && order.paymentFailed) return assets;
     const date = businessDate();
-    const operation = {approve: '租赁付款审批通过', reject: '租赁付款申请驳回', pay: '租赁确认付款'}[action];
+    const operation = {approve: '租赁付款审批通过', reject: '租赁付款申请驳回', cancel: '撤回租赁付款申请',
+      void: '作废租赁付款申请', fail: '租赁付款失败', pay: '租赁确认付款'}[action];
     return assets.map(asset => {
-      const pending = item => item.id === id && ['submitted', 'approved'].includes(leaseOrderLineStatus(item));
+      const pending = item => item.id === id && allowed[action].includes(leaseOrderLineStatus(item));
       const request = asset.leasePayments?.find(pending);
       if (!request) return asset;
       const leasePayments = asset.leasePayments.map(item => {
         if (!pending(item)) return item;
         const receipts = action === 'pay' ? [{date, amount: item.amount}] : item.receipts || [];
-        return {...item, status, updatedAt: date, receipts};
+        return {...item, status, updatedAt: date, receipts, paymentFailed: action === 'fail'};
       });
       return recordAsset(asset, {leasePayments}, operation, operation + ' ' + order.number,
         [request.period + ' 租金 ' + request.amount + ' 元', '申请状态 ' + leaseOrderStatuses[leaseOrderLineStatus(request)] + ' → ' + leaseOrderStatuses[status]]);
@@ -624,9 +697,9 @@
   window.FixedAssetsModel = {
     storageKey, categories, statuses, units, channels, organizations, people, person,
     assetProperties, assetProperty, isLeased, blankLease, assignment, amountCents, formatCents, periodLabel,
-    businessDate, leaseStatus, monthNumber, leaseRange, rentSchedule, rentForMonth, currentRent, leaseExpenses, leaseExpenseColumns,
+    businessDate, leaseStatus, monthNumber, leaseRange, validStopDate, outsideLeasePeriod, rentSchedule, rentForMonth, currentRent, leaseExpenses, leaseExpenseColumns,
     generatedExpensePeriods, nextExpenseMonthStarts, rentPaymentStatus, rentIsLocked, rentChangeIssue,
-    leasePayment, leasePaymentState, leasePaymentColumns, leasePaymentStatuses, submitLeasePayment, LeasePaymentError,
+    leasePayment, leasePaymentState, leasePaymentColumns, leasePaymentStatuses, leasePayeeAccounts, submitLeasePayment, LeasePaymentError,
     leaseOrderStatuses, leaseOrderNumber, leaseOrderLineStatus, leasePaymentOrders, updateLeasePaymentOrder, recordAsset,
     blank, seed, read, write, classification, filter, numberLead, numberPrefix, nextNumber, numberForProperty, assetNumbers, AssetNumberError
   };

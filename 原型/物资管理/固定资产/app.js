@@ -100,7 +100,7 @@
     const id = {'data-id': asset.id};
     const leased = M.isLeased(asset);
     const actions = [['调拨', 'transfer'], ['修改', 'edit'], ['删除', 'delete'], ['记录', 'records']];
-    if (leased && !asset.lease?.stop) actions.push(['停止租赁', 'stop-lease']);
+    if (leased) actions.push([asset.lease?.stop ? '更正停租' : '停止租赁', 'stop-lease']);
     return actions.map(([label, action]) => button(label, action, leased && action === 'edit' ?
       {...id, 'data-lease-asset': ''} : id, 'row-button')).join('');
   }
@@ -364,7 +364,7 @@
         '</strong></div><div class="expense-amount"><small>当月应计租金</small>' +
         '<strong>' + money(amount) + '</strong>' + settlement + '</div></header><dl>' +
         fieldValues([['费用月份', periodLabel], ['资产编码', asset.number], ['租赁日期', startDate], ['出租方', lessor],
-          ['当前使用团队', team], ['当前使用人', name], ['已付金额', money(payment.paid)], ['未付金额', money(payment.unpaid)],
+          ['使用团队', team], ['使用人', name], ['已付金额', money(payment.paid)], ['未付金额', money(payment.unpaid)],
           ['付款状态', payment.status]]) + '<div><dt>付款单号</dt><dd>' + orders + '</dd></div></dl></article>';
     }
     const fields = [periodLabel, asset.name, asset.number, startDate, lessor, team, name];
@@ -458,10 +458,14 @@
     const dated = [...schedule.months, ...schedule.extra.filter(item =>
       M.monthNumber(item.year + '-' + item.month) !== null && M.amountCents(item.amount) !== null)];
     const range = M.leaseRange(lease);
-    const periods = lease.rates.map(rate => M.monthNumber(rate.period));
+    const oldRates = new Set(saved?.lease?.rates?.map(rate => rate.period));
+    const removed = [...lease.rates.filter(rate => oldRates.has(rate.period)), ...lease.charges]
+      .filter(item => M.outsideLeasePeriod(lease, item)).map(item => item.period || item.year + '-' + item.month);
+    const pending = lease.rates.filter(rate => !(oldRates.has(rate.period) && M.outsideLeasePeriod(lease, rate)));
+    const periods = pending.map(rate => M.monthNumber(rate.period));
     const pendingRates = periods.length > 0 && (!range || new Set(periods).size !== periods.length ||
       periods.some(month => month === null || month < range.start || month > range.end) ||
-      lease.rates.some(rate => M.amountCents(rate.amount) === null));
+      pending.some(rate => M.amountCents(rate.amount) === null));
     let html = '';
     if (dated.length) {
       dated.sort((a, b) => (a.year + a.month).localeCompare(b.year + b.month));
@@ -494,6 +498,8 @@
       html = '<p class="rent-hint">' + escape(message) + '</p>';
     }
     if (pendingRates) html += '<p class="rent-hint rent-warning">请补齐或修正调价。尚未生效的调价行未计入预览。</p>';
+    if (removed.length) html += '<p class="rent-hint rent-warning">提交后将移除新租期外的租金设定：' +
+      escape([...new Set(removed)].sort().join('、')) + '。</p>';
     const issue = saved && M.rentChangeIssue(saved, tab.draft);
     if (issue) html += '<p class="rent-hint rent-warning">' + escape(issue) + '</p>';
     const current = M.businessDate().slice(0, 7);
@@ -526,7 +532,8 @@
       (creating ? '请输入备注,限制字数100' : '请输入备注') + '">' + escape(draft.remark) + '</textarea>';
     const numberHelp = creating ? '<p id="asset-number-rule" class="number-rule">资产编号提交后生成：<span>' +
       escape(numberPattern(draft)) + '</span></p>' : '';
-    const property = field('资产属性', 'property', true, select('property', M.assetProperties, '', {required: ''}));
+    const classificationControl = creating ? {required: ''} : {disabled: ''};
+    const property = field('资产属性', 'property', true, select('property', M.assetProperties, '', classificationControl));
     const status = field('使用状态', 'status', true, select('status', M.statuses, '', {required: ''}));
     const originalNumber = creating ? field('原资产编号', 'originalNumber', !leased,
       input('originalNumber', leased ? {} : {required: ''})) : field('资产编号', 'number', false, input('number', {readonly: ''}));
@@ -566,9 +573,9 @@
       property + '<div class="property-spacer"></div>' +
       field('资产名称', 'name', true, input('name', {required: ''})) +
       field('规格', 'spec', false, input('spec')) +
-      field('资产类型', 'type', true, select('type', Object.keys(M.categories), '资产类型', {required: '', class: 'plain-select'})) +
+      field('资产类型', 'type', true, select('type', Object.keys(M.categories), '资产类型', {...classificationControl, class: 'plain-select'})) +
       field('资产子类型', 'subtype', true, select('subtype', M.categories[draft.type] || [], '资产子类型',
-        {required: '', class: 'plain-select', ...(creating ? {'aria-describedby': 'asset-number-rule'} : {})}) + numberHelp) +
+        {...classificationControl, class: 'plain-select', ...(creating ? {'aria-describedby': 'asset-number-rule'} : {})}) + numberHelp) +
       (leased ? '' : field('配置项', 'config', false, button(escape(draft.config || '请点击'), 'pick-config',
         {id: 'field-config', 'aria-haspopup': 'dialog'}, 'config-control'))) +
       field('资产单位', 'unit', true, select('unit', M.units, '请选择...', {required: ''})) +
@@ -858,7 +865,8 @@
       }
       if (!reviewing) return showReview(fresh);
       const {count, total, allocations, lines} = fresh;
-      const draft = {id: crypto.randomUUID(), period: period.value, lessor: lessor.value, total, count, allocations, lines};
+      const draft = {id: crypto.randomUUID(), period: period.value, lessor: lessor.value, total, count, allocations, lines,
+        accounts: M.leasePayeeAccounts(lessor.value)};
       if (ERPClient.hosted) {
         parent.postMessage({protocol: 'erp-workspace-v1', type: 'open-lease-payment', draft}, '*');
       } else {
@@ -1105,6 +1113,12 @@
           preview.entries.slice(0, 8).map(({line, asset}) => '<li>第 ' + line + ' 行：' + escape(asset.name) +
             (M.isLeased(asset) ? '，生成 ' + M.rentSchedule(asset.lease).months.length + ' 个计租月份' : '') +
             '</li>').join('') + '</ul>';
+        const cleanup = preview.entries.filter(entry => entry.removedMonths.length);
+        if (cleanup.length) {
+          summary.insertAdjacentHTML('beforeend', '<details open><summary>' + cleanup.length +
+            ' 项租赁资产将移除租期外的租金设置</summary><ul>' + cleanup.map(entry => '<li>第 ' + entry.line + ' 行：' +
+            escape(entry.removedMonths.join('、')) + '</li>').join('') + '</ul></details>');
+        }
         accept.disabled = !preview.entries.length;
       } catch (error) {
         if (version === request && overlay === currentOverlay) summary.textContent = error.message;
@@ -1131,8 +1145,8 @@
     if (lease.startDate.length !== 10 || M.monthNumber(lease.startDate.slice(0, 7)) === null) {
       return invalid(form.elements.startDate, '请选择有效的租赁起租日');
     }
-    if (lease.stop && lease.startDate > lease.stop.lastDate) {
-      return invalid(form.elements.startDate, '租赁起租日不可晚于最后计租日');
+    if (lease.stop && !M.validStopDate(lease, lease.stop.lastDate)) {
+      return invalid(form.elements.startDate, '已有最后计租日须在新租期内，请先更正停租日期');
     }
     const range = M.leaseRange(lease);
     const rates = lease.stop ? [] : lease.rates;
@@ -1140,9 +1154,15 @@
       return invalid(form.elements.term, '请填写有效租期，结束月份须在四位年份范围内');
     }
     const effectiveMonths = new Set();
+    const savedPeriods = new Set(rowFor(currentTab().id)?.lease?.rates?.map(rate => rate.period));
+    const discarded = new Set();
     for (const [index, rate] of rates.entries()) {
       const control = key => form.querySelector('[data-rate-index="' + index + '"][data-rate-key="' + key + '"]');
       const month = M.monthNumber(rate.period);
+      if (month !== null && savedPeriods.has(rate.period) && M.outsideLeasePeriod(lease, rate)) {
+        discarded.add(rate);
+        continue;
+      }
       if (month === null || month < range.start || month > range.end) {
         return invalid(control('period'), '调价生效月份须在租期内');
       }
@@ -1151,7 +1171,9 @@
       if (M.amountCents(rate.amount) === null) return invalid(control('amount'), '请输入非负金额，最多保留两位小数');
       effectiveMonths.add(month);
     }
-    rates.sort((first, second) => first.period.localeCompare(second.period));
+    lease.rates = lease.rates.filter(rate => !discarded.has(rate) && !(lease.stop && M.outsideLeasePeriod(lease, rate)))
+      .sort((first, second) => first.period.localeCompare(second.period));
+    lease.charges = lease.charges.filter(item => !M.outsideLeasePeriod(lease, item));
     draft.lease = lease;
     draft.userName = draft.userName?.trim();
     draft.useTeam = draft.useTeam?.trim();
@@ -1180,7 +1202,7 @@
       if (draft[key]) continue;
       return invalid(form.elements[key], '请输入有效内容');
     }
-    if (!M.numberPrefix(draft)) {
+    if (!tab.id && !M.numberPrefix(draft)) {
       return invalid(form.elements.subtype, '请选择有效的资产类型和资产子类型');
     }
     const saved = () => {
@@ -1197,11 +1219,10 @@
       notify(leased ? '固定资产和租金已保存' : tab.id ? '固定资产已修改' : '固定资产已新增');
     };
     if (tab.id) {
-      changeAssets([tab.id], (row, current) => {
+      changeAssets([tab.id], row => {
         if (row.revision !== draft.revision) throw new AssetConflict('此资产已更新，请关闭编辑页签并重新打开');
         const {id, number, revision, records, ...changes} = draft;
-        const updated = leaseRecord(row, '修改固定资产', changes);
-        return M.assetProperty(row) === M.assetProperty(updated) ? updated : M.numberForProperty(updated, current);
+        return leaseRecord(row, '修改固定资产', changes);
       }, saved);
     } else {
       commit(current => {
@@ -1340,15 +1361,20 @@
   function stopLeases(ids, batch = false) {
     if (!ids.length) return notify('请先勾选需要停租的资产');
     const selected = ids.map(rowFor).filter(Boolean);
-    const eligible = selected.filter(asset => M.isLeased(asset) && !asset.lease?.stop);
+    const eligible = selected.filter(asset => M.isLeased(asset) && (!batch || !asset.lease?.stop));
     if (!eligible.length) return notify('所选资产中没有可停租的租赁资产');
     const eligibleIds = new Set(eligible.map(asset => asset.id));
     const skipped = selected.filter(asset => !eligibleIds.has(asset.id));
-    const lastDate = M.businessDate();
+    const correcting = !batch && Boolean(eligible[0].lease?.stop);
+    const lastDate = correcting ? eligible[0].lease.stop.lastDate : M.businessDate();
     let period = lastDate.slice(0, 7);
     const earliest = eligible.map(asset => asset.lease?.startDate || '').sort().at(-1);
+    const settlementAt = (asset, month) => {
+      const lease = asset.lease || M.blankLease();
+      return M.rentForMonth(lease.stop?.lastDate.slice(0, 7) === month ? lease : {...lease, stop: undefined}, month);
+    };
     const items = eligible.map((asset, index) => {
-      const amount = M.rentForMonth(asset.lease || M.blankLease(), period);
+      const amount = settlementAt(asset, period);
       const locked = M.rentIsLocked(M.rentPaymentStatus(asset, period));
       return '<li><div><strong>' + escape(asset.name) + '</strong><small>' + escape(asset.number) +
         '</small></div><label>最后一个月结算租金（元）<input' +
@@ -1362,7 +1388,8 @@
       attributes({type: 'date', name: 'lastDate', value: lastDate, min: earliest, required: ''}) +
       '></label><p class="rent-hint">停租当月按结算金额记录，次月起停止计租。租金已锁定时沿用原金额。</p>' + skipNote +
       '<p>本次处理 ' + eligible.length + ' 项租赁资产</p><ul class="stop-items">' + items + '</ul></form>';
-    openOverlay(batch ? '批量停止租赁' : '停止租赁', body, () => form.requestSubmit(), '确认停租', null, '取消', batch);
+    openOverlay(batch ? '批量停止租赁' : correcting ? '更正停租' : '停止租赁', body, () => form.requestSubmit(),
+      correcting ? '保存更正' : '确认停租', null, '取消', batch);
     const form = overlay.root.querySelector('#stop-lease-form');
     const dateInput = form.elements.lastDate;
     const inputs = eligible.map((_, index) => form.elements['settlement-' + index]);
@@ -1373,7 +1400,7 @@
       period = month;
       inputs.forEach((input, index) => {
         const asset = eligible[index];
-        input.value = M.rentForMonth(asset.lease || M.blankLease(), month);
+        input.value = settlementAt(asset, month);
         input.readOnly = M.rentIsLocked(M.rentPaymentStatus(asset, month));
         input.setCustomValidity('');
       });
@@ -1385,21 +1412,31 @@
       if (date.length !== 10 || M.monthNumber(date.slice(0, 7)) === null) return invalid(dateInput, '请选择有效日期');
       const stops = new Map();
       for (const [index, input] of inputs.entries()) {
+        const asset = eligible[index];
+        if (!M.validStopDate(asset.lease || M.blankLease(), date)) {
+          return invalid(dateInput, asset.name + '：最后计租日须在起租日至租期最后一月的月末之间');
+        }
         const amount = input.value.trim();
         if (M.amountCents(amount) === null) return invalid(input, '请输入非负金额，最多保留两位小数');
-        stops.set(eligible[index].id, {lastDate: date, amount, revision: eligible[index].revision});
+        stops.set(asset.id, {lastDate: date, amount, revision: asset.revision});
       }
       changeAssets([...stops.keys()], asset => {
         const {lastDate, amount, revision} = stops.get(asset.id);
-        if (asset.revision !== revision || !M.isLeased(asset) || asset.lease?.stop || lastDate < (asset.lease?.startDate || '')) {
+        if (asset.revision !== revision || !M.isLeased(asset) || Boolean(asset.lease?.stop) !== correcting ||
+            !M.validStopDate(asset.lease || M.blankLease(), lastDate)) {
           throw new AssetConflict('所选资产已更新，请关闭弹窗后重新选择');
         }
+        const previous = asset.lease?.stop;
+        if (previous?.lastDate === lastDate && M.amountCents(previous.amount) === M.amountCents(amount)) return asset;
+        const operation = correcting ? '更正停租' : batch ? '批量停止租赁' : '停止租赁';
+        const fields = previous ? ['原最后计租日 ' + previous.lastDate, '原结算租金 ' + money(previous.amount)] : [];
         return M.recordAsset(asset, {
           lease: {...(asset.lease || M.blankLease()), stop: {lastDate, amount}}
-        }, batch ? '批量停止租赁' : '停止租赁', '停止租赁：最后计租日 ' + lastDate + '，结算租金 ' + money(amount));
+        }, operation, operation + '：最后计租日 ' + lastDate + '，结算租金 ' + money(amount), fields);
       }, () => {
         eligibleIds.forEach(id => list.selected.delete(id));
-        completedList('已登记 ' + stops.size + ' 项停租' + (skipped.length ? '，跳过 ' + skipped.length + ' 项' : ''));
+        completedList(correcting ? '停租信息已保存' :
+          '已登记 ' + stops.size + ' 项停租' + (skipped.length ? '，跳过 ' + skipped.length + ' 项' : ''));
       });
     });
   }

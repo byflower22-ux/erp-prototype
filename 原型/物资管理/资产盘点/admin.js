@@ -19,7 +19,6 @@
   let taskId = '';
   let filters = {};
   let status = '';
-  let tab = 'results';
   let lineFilter = '';
   let assetId = '';
   let sending = false;
@@ -47,6 +46,11 @@
     '<tr>' + row.map(value => '<td>' + value + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   const countText = number => '共 ' + number + ' 条';
   const percent = new Intl.NumberFormat('zh-CN', {style: 'percent', maximumFractionDigits: 1});
+  const resultColumns = [
+    {header: '资产名称', width: 36}, {header: '资产编号', width: 24, style: {numFmt: '@'}},
+    {header: '使用人', width: 20}, {header: '轮次', width: 10},
+    {header: '员工结论', width: 16}, {header: '处理状态', width: 18}
+  ];
   const filterRanges = [
     {key: 'start', label: '盘点开始日期'},
     {key: 'end', label: '盘点结束日期'}
@@ -249,12 +253,19 @@
     form.querySelector('[type="submit"]').disabled = !selected.size || sending;
   }
 
+  function resultLines(task, filter) {
+    const now = Date.now();
+    return I.currentLines(task).map(line => ({...line, status: I.lineStatus(task, line, now)}))
+      .filter(line => !filter || line.status === filter);
+  }
+
   function resultDetails(task) {
-    const lines = I.currentLines(task).map(line => ({...line, status: I.lineStatus(task, line)}));
+    const visible = resultLines(task, lineFilter);
     const filters = '<div class="result-filter"><label>处理状态<select id="line-filter"><option value="">全部</option>' +
       [...I.lineStatuses, ...(task.stoppedAt ? ['已中止'] : [])].map(value =>
-        '<option' + (lineFilter === value ? ' selected' : '') + '>' + value + '</option>').join('') + '</select></label></div>';
-    const visible = lines.filter(line => !lineFilter || line.status === lineFilter);
+        '<option' + (lineFilter === value ? ' selected' : '') + '>' + value + '</option>').join('') + '</select></label>' +
+      '<button type="button" data-action="export-results"' + (visible.length ? '' : ' disabled') + '>导出</button></div>' +
+      '<p class="form-error" data-export-error role="alert" hidden></p>';
     if (!visible.length) return filters + '<p class="empty">没有符合条件的资产记录</p>';
     const open = line => '<button type="button" class="link" data-line="' + e(line.asset.id) + '">' +
       (line.status === '待复核' ? '查看并复核' : '查看记录') + '</button>';
@@ -263,8 +274,32 @@
     const cards = visible.map(line => '<article class="entry-card"><header><strong>' + e(line.asset.name) +
       '</strong>' + taskBadge(line.status) + '</header>' + fields([['资产编号', line.asset.number], ['使用人', line.notice.name],
         ['盘点轮次', line.notice.round || 1], ['员工结论', I.results[line.asset.result]]]) + '<footer>' + open(line) + '</footer></article>').join('');
-    return filters + table('盘点结果', ['资产名称', '资产编号', '使用人', '轮次', '员工结论', '处理状态', '操作'], rows) +
+    return filters + table('盘点结果', [...resultColumns.map(column => column.header), '操作'], rows) +
       '<div class="cards">' + cards + '</div><p class="row-count">' + countText(visible.length) + '</p>';
+  }
+
+  async function exportResults(button) {
+    const error = button.closest('.detail-results').querySelector('[data-export-error]');
+    error.hidden = true;
+    button.disabled = true;
+    try {
+      const task = I.read().find(row => row.id === taskId);
+      const lines = task ? resultLines(task, lineFilter) : [];
+      if (!lines.length) throw new Error('当前筛选没有可导出的盘点记录');
+      const rows = lines.map(({asset, notice, status}) => [
+        asset.name, String(asset.number ?? ''), notice.name, notice.round || 1, I.results[asset.result] || '', status
+      ]);
+      const name = task.title.replace(/[<>:"/\\|?*\p{Cc}]/gu, '-').trim();
+      await FixedAssetsExcel.exportTable({
+        title: '盘点结果', columns: resultColumns, rows,
+        filename: '盘点结果-' + name + '-' + I.chinaDateInput(new Date()) + '.xlsx'
+      });
+    } catch (failure) {
+      error.textContent = failure.message || '盘点结果导出失败，请重试';
+      error.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function resultBadge(asset) {
@@ -276,12 +311,13 @@
     const photos = E.gallery(asset.photos, asset.result);
     const window = I.noticeWindow(task, notice);
     const status = I.lineStatus(task, {notice, asset});
-    const photoNote = notice.submittedAt ? '本轮提交未附照片' :
+    const submittedAt = I.submissionTime({notice, asset});
+    const photoNote = submittedAt ? '本轮提交未附照片' :
       status === '已超期' ? '本轮截止前未提交盘点结果' : '等待使用人提交';
     return '<div class="round-record">' + fields([['提交人', notice.name + '（' + notice.userId + '）'],
-      ['提交时间', moment(notice.submittedAt)], ['本轮结束日期', I.dates(window).end],
+      ['提交时间', moment(submittedAt)], ['本轮结束日期', I.dates(window).end],
       ['员工结论', I.results[asset.result]],
-      ...(notice.submittedAt ? [['资产状态', I.conditions[asset.assetCondition] || '未记录'],
+      ...(submittedAt ? [['资产状态', I.conditions[asset.assetCondition] || '未记录'],
         ['标签状态', I.conditions[asset.labelCondition] || '未记录']] : []),
       ['实盘地点 / 查找地点', asset.location],
       ['实盘数量', asset.countedQuantity === undefined ? '' : [asset.countedQuantity, asset.unit].filter(Boolean).join(' ')]]) +
@@ -321,39 +357,12 @@
       '<section class="panel"><h2>资产台账</h2>' + fields([['资产编号', asset.number], ['资产属性', asset.property],
         ['规格', asset.spec], ['台账数量', [asset.quantity, asset.unit].filter(Boolean).join(' ')], ['使用人', notice.name], ['使用团队', asset.team]]) +
       '</section><section class="panel"><h2>第 ' + (notice.round || 1) + ' 轮盘点</h2>' + roundDetails(task, line) +
-      (notice.round > 1 ? '<div class="record-note">' + notificationStatus(task, notice) + ' <span class="muted">' +
-        e(moment(I.notificationAt(task, notice))) + ' · ' + e(channelText(task, notice)) +
-        '</span></div>' : '') + '</section>' +
+      '</section>' +
       (status === '待复核' ? reviewForm(line) : '') +
       (history.length ? '<section class="panel"><h2>历史轮次</h2>' + history.map(item =>
         '<details class="history"><summary>第 ' + (item.notice.round || 1) + ' 轮 · ' +
         e(item.asset.review?.decision === 'returned' ? '已退回' : I.lineStatus(task, item)) +
         '</summary>' + roundDetails(task, item) + '</details>').join('') + '</section>' : '') + '</section>';
-  }
-
-  function notificationStatus(task, person) {
-    return I.notificationReady(task, person) ? badge('已发送', 'blue') : badge('待发送', 'amber');
-  }
-
-  function extensionNotice(task, person) {
-    const reminder = person.extensionNotices?.at(-1);
-    const cutoff = task.stoppedAt ? Date.parse(task.stoppedAt) : Date.now();
-    return reminder ? '<p class="muted">延期提醒' + (Date.parse(reminder.sentAt) > cutoff ? '待发送' : '已发送') +
-      ' · ' + e(moment(reminder.sentAt)) + '</p>' : '';
-  }
-
-  function noticeDetails(task) {
-    const delivery = person => moment(I.notificationAt(task, person));
-    const notices = [...task.recipients].reverse();
-    const rows = notices.map(person => [e(person.name), e(person.userId), person.round || 1, person.assets.length,
-      e(delivery(person)), e(channelText(task, person)), e(I.period(I.noticeWindow(task, person))),
-      notificationStatus(task, person) + extensionNotice(task, person)]);
-    const cards = notices.map(person => '<article class="entry-card"><header><strong>' + e(person.name) + '</strong>' +
-      notificationStatus(task, person) + '</header>' + fields([['工号', person.userId], ['轮次', person.round || 1], ['资产数', person.assets.length],
-        ['发送时间（北京时间）', delivery(person)], ['发送方式', channelText(task, person)], ['本轮盘点时段', I.period(I.noticeWindow(task, person))]]) +
-      extensionNotice(task, person) + '</article>').join('');
-    return table('盘点通知', ['使用人', '工号', '轮次', '资产数', '发送时间（北京时间）', '发送方式', '本轮盘点日期', '通知状态'], rows) +
-      '<div class="cards">' + cards + '</div>';
   }
 
   function detailPage() {
@@ -363,6 +372,7 @@
     const {reviewed, submitted} = I.reviewProgress(task);
     const window = I.noticeWindow(task);
     const firstNotice = task.recipients.find(notice => !(notice.round > 1));
+    const canRetry = task.recipients.some(notice => I.canRetryNotification(task, notice));
     const locked = !I.canEditPlan(task) && !I.canExtendRound(task);
     const lockReason = task.stoppedAt ? '已于 ' + moment(task.stoppedAt) + ' 中止盘点。' :
       status === '已结束' && overdue ? '有 ' + overdue + ' 项资产超期未提交。' :
@@ -381,10 +391,12 @@
       (task.unassigned ? '<p class="warning">' + task.unassigned + ' 项资产因未匹配使用人未纳入盘点。</p>' : '') + '</div></section>' +
       '<section class="panel inventory-section" aria-labelledby="task-notice-heading">' + sectionHeading('task-notice-heading', '通知设置') +
       '<div class="inventory-section-body">' + fields([['发送通知时间（北京时间）', moment(task.notifyAt || I.notificationAt(task, firstNotice))],
-        ['发送方式', channelText(task, firstNotice)]]) + '</div></section>' +
-      '<div class="tabs" role="group" aria-label="盘点详情">' + Object.entries({results: '盘点结果', messages: '通知记录'}).map(([value, label]) =>
-        '<button type="button" data-tab="' + value + '" aria-pressed="' + (tab === value) + '">' + label + '</button>').join('') +
-      '</div><div class="detail-results">' + (tab === 'messages' ? noticeDetails(task) : resultDetails(task)) + '</div></section>';
+        ['发送方式', channelText(task, firstNotice)]]) +
+      (canRetry ? '<p class="warning">部分通知所有渠道均发送失败。<button type="button" class="link" data-action="retry-notices">重试通知</button></p>' : '') +
+      '</div></section>' +
+      '<section class="panel inventory-section" aria-labelledby="task-results-heading">' +
+      sectionHeading('task-results-heading', '盘点结果') +
+      '<div class="inventory-section-body detail-results">' + resultDetails(task) + '</div></section></section>';
   }
 
   function render() {
@@ -435,15 +447,14 @@
   }
   function close() { extendDialog.close(); planDialog.close(); active = null; screen = 'list'; banner = ''; render(); }
 
-  root.addEventListener('click', ({target}) => {
+  root.addEventListener('click', async ({target}) => {
     const button = target.closest('button');
     if (!button) return;
-    const {action, task, status: step, tab: detailTab, assetPage: targetPage, line} = button.dataset;
+    const {action, task, status: step, assetPage: targetPage, line} = button.dataset;
     if (button.hasAttribute('data-view-photo')) return;
     banner = '';
     if (screen === 'list' && task) {
       taskId = task;
-      tab = 'results';
       lineFilter = '';
     }
     if (action === 'create' || action === 'edit') {
@@ -459,7 +470,20 @@
       openExtendDialog(taskId);
     } else if (action === 'delete-plan' || action === 'stop-plan') {
       openPlanDialog(action);
-    } else if (action === 'list') show(action);
+    } else if (action === 'retry-notices') {
+      if (sending) return;
+      sending = button.disabled = true;
+      try {
+        await I.change(tasks => I.retryNotifications(tasks, taskId));
+        banner = '已重试未送达的通知。';
+      } catch (error) {
+        banner = error.message || '通知重试失败';
+      } finally {
+        sending = false;
+        render();
+      }
+    } else if (action === 'export-results') await exportResults(button);
+    else if (action === 'list') show(action);
     else if (action === 'task-detail') show('detail');
     else if (action === 'clear-assets') { selected.clear(); syncSelection(button.form); }
     else if (targetPage) {
@@ -475,7 +499,7 @@
       status = step;
       root.querySelectorAll('[data-status]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       root.querySelector('#task-results').innerHTML = listResults();
-    } else if (detailTab) { tab = detailTab; render(); }
+    }
   });
 
   root.addEventListener('focusin', ({target}) => {
@@ -565,7 +589,7 @@
           return I.review(tasks, targetTask, notice, targetAsset, values.decision, values.reason);
         });
         if (form.isConnected) {
-          banner = returning ? '已退回，使用人可在本计划内重新盘点。' : '本项资产已通过复核。';
+          banner = returning ? '已退回，系统将单独通知使用人重新盘点这项资产。' : '本项资产已通过复核。';
           show('line');
         }
       } catch (err) {
@@ -596,7 +620,6 @@
             taskId = created.id;
             lineFilter = '';
           }
-          tab = 'messages';
           banner = created ? '盘点已发起，已为 ' + created.recipients.length +
             ' 位使用人安排通知。' : '盘点计划已保存，通知已按新计划安排。';
           show('detail');
@@ -730,7 +753,6 @@
         return;
       }
       taskId = task.id;
-      tab = 'results';
       lineFilter = '';
       if (page === 'inventory-line') {
         const lines = I.currentLines(task);

@@ -8,8 +8,8 @@
     customer: '客户资料交接人', companyCustomer: '企业客户交接人', work: '工作资料交接人'
   };
   const supplemental = ['台式机', '笔记本电脑', '显示器', '手机', '手机卡', '短视频账号', '其他（如系统账号等）'];
-  const demoAssetAdmin = {id: 'DEMO-ASSET-ADMIN', name: '行政部资产管理员', title: '资产管理员', department: '博商集团/行政部'};
-  const handoverPeople = [demoAssetAdmin, ...assetsModel.people];
+  const handoverPeople = [...assetsModel.people].sort((first, second) =>
+    Number(second.id === 'DEMO-ASSET-ADMIN') - Number(first.id === 'DEMO-ASSET-ADMIN'));
   const recipientFor = id => handoverPeople.find(person => person.id === id);
   const assetColumns = ['资产编码', '资产名称', '资产属性', '资产接收人'];
   const dateTime = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium'});
@@ -21,7 +21,7 @@
     D00318: ['2020-03-23', '主管'], D00062: ['2022-06-13', '专员']
   };
   const blank = () => ({employeeId: applicantId, lastDay: '', email: '', customer: '', companyCustomer: '', work: '',
-    remark: '', attachments: [], assetRecipients: {}, extra: {}, extraCodes: {}, other: ''});
+    remark: '', attachments: [], assetRecipients: {}, assetScope: null, extra: {}, extraCodes: {}, other: ''});
 
   function profile(id, date = today()) {
     const person = assetsModel.person(id);
@@ -235,6 +235,7 @@
 
     function handover(form, readOnly) {
       const assets = readOnly ? historicalAssets(form.assets || []) : assignedAssets(profile(form.employeeId));
+      if (!readOnly) form.assetScope ??= assets.map(asset => asset.id);
       const recipients = Object.entries(handovers).map(([name, label]) => field(label, readOnly ?
         `<span>${esc(form[name])}</span>` : `<select name="${name}" aria-label="${label}" required>${options(form[name])}</select>`, {mandatory: true})).join('');
       return `<section class="resignation-section" aria-labelledby="resignation-handover"><h2 id="resignation-handover">资产交接情况清点</h2>
@@ -266,7 +267,9 @@
         <div class="resignation-paper">${history ? `<section class="resignation-section"><h2>审批记录</h2>
           <ol class="resignation-history">${historyItems.map(item => `<li><span>${esc(item.text)}</span><time>${esc(item.time)}</time></li>`).join('')}
           ${['待审批', '审批中'].includes(record.status) ? `<li><span>待审批</span><span>${esc(record.approver)}</span></li>` : ''}</ol></section>` :
-          basics(form, true) + handover(form, true)}</div></article>`;
+          basics(form, true) + (record.status === '已同意' ?
+            '<p class="resignation-asset-note">请行政资产管理员按下方交接清单办理固定资产调拨，移交结果以台账调拨记录为准。</p>' : '') +
+          handover(form, true)}</div></article>`;
     }
 
     function save() {
@@ -280,7 +283,19 @@
       const form = current();
       const applicant = profile(applicantId);
       const employee = profile(form.employeeId);
-      const assets = assignedAssets(employee).map(asset => {
+      const ledger = assetsModel.read() || assetsModel.seed();
+      const assigned = assignedAssets(employee, ledger);
+      const assignedIds = new Set(assigned.map(asset => asset.id));
+      if (form.assetScope && (form.assetScope.length !== assignedIds.size || form.assetScope.some(id => !assignedIds.has(id)))) {
+        form.assetScope = [...assignedIds];
+        form.assetRecipients = Object.fromEntries(Object.entries(form.assetRecipients).filter(([id]) => assignedIds.has(id)));
+        missingAsset = assigned.find(asset => !form.assetRecipients[asset.id])?.id || '';
+        dirty(true);
+        render();
+        if (missingAsset) focusRecipient(missingAsset);
+        return notify('名下资产已更新，请核对交接清单后重新提交。');
+      }
+      const assets = assigned.map(asset => {
         const recipient = recipientFor(form.assetRecipients[asset.id]);
         return {...asset, recipient: recipient && recipient.id !== employee.id ? {id: recipient.id, name: recipient.name} : null};
       });
@@ -291,13 +306,33 @@
         focusRecipient(missingAsset);
         return;
       }
+      const codes = new Set(ledger.filter(asset => assignedIds.has(asset.id)).flatMap(asset =>
+        [asset.number, ...(asset.previousNumbers || [])].filter(Boolean).map(value => value.trim().toUpperCase())));
+      const extraCodes = {};
+      for (const index of Object.keys(form.extra)) {
+        const value = (form.extraCodes[index] || '').trim();
+        const key = value.toUpperCase();
+        if (!key || codes.has(key)) {
+          document.querySelector(`[data-extra-code="${index}"]`)?.focus();
+          return notify(key ? '补充资产编码重复，请核对后重新提交。' : '请填写补充资产编码。');
+        }
+        codes.add(key);
+        const existing = ledger.find(asset => [asset.number, ...(asset.previousNumbers || [])]
+          .some(number => number?.trim().toUpperCase() === key));
+        const identity = existing?.number?.toUpperCase() || key;
+        if (identity !== key && codes.has(identity)) {
+          document.querySelector(`[data-extra-code="${index}"]`)?.focus();
+          return notify('补充资产编码与已有资产或另一项补充资产重复。');
+        }
+        codes.add(identity);
+        extraCodes[index] = value;
+      }
       const date = now();
       const state = read();
       let number;
       do { number = date.replace(/\D/g, '') + String(crypto.getRandomValues(new Uint32Array(1))[0] % 100000).padStart(5, '0'); }
       while (state.records.some(record => record.number === number));
       const recipients = Object.fromEntries(Object.keys(handovers).map(key => [key, assetsModel.person(form[key]).name]));
-      const extraCodes = Object.fromEntries(Object.keys(form.extra).map(index => [index, form.extraCodes[index].trim()]));
       const record = {id: 'resignation-' + crypto.randomUUID(), number,
         title: `${employee.department.replaceAll('/', '-')}-${employee.name}-离职申请`, person: applicant.name,
         employeeNo: applicant.id, department: applicant.department, created: date, date, documentType: '离职单', status: '待审批',
@@ -359,6 +394,7 @@
           if (!id) return notify('请选择离职人');
           if (current().employeeId !== id) {
             current().assetRecipients = {};
+            current().assetScope = null;
             missingAsset = '';
           }
           current().employeeId = id;

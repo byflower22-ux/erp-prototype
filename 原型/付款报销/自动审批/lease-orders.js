@@ -32,6 +32,9 @@
     const actions = {
       approve: ['审批通过', '确认通过后，付款单将流转至待支付。'],
       reject: ['驳回申请', '驳回后，符合条件的费用明细将恢复为待付款。'],
+      cancel: ['撤回申请', '确认尚未实付后撤回，关联费用明细恢复待付款。'],
+      void: ['作废付款单', '确认此单未实付后作废，关联费用明细恢复待付款。'],
+      fail: ['登记付款失败', '关联明细继续锁定，请在原单重试，或在确认未实付后作废。'],
       pay: ['确认付款', '确认后，付款单内的整笔金额及关联明细将标记为已付款。']
     };
     let pendingAction;
@@ -43,17 +46,23 @@
         return;
       }
       const {company, remark, payee, bank, accountTail, invoice} = order.application || {};
-      const available = !approval ? [] : order.status === 'submitted' ? order.needsReview ? ['reject'] : ['approve', 'reject'] :
-        order.status === 'approved' && !order.needsReview ? ['pay'] : [];
+      const canRelease = order.lines.every(line => !line.hasReceipts);
+      const candidates = {
+        submitted: ['approve', 'reject', 'cancel', 'void'],
+        approved: order.paymentFailed ? ['pay', 'void'] : ['pay', 'fail', 'void']
+      }[order.status] || [];
+      const available = approval ? candidates.filter(action =>
+        !(order.needsReview && ['approve', 'pay'].includes(action)) &&
+        !(!canRelease && ['reject', 'cancel', 'void'].includes(action))) : [];
       const controls = available.map(action => '<button type="button" data-order-action="' + action + '"' +
-        (action === 'reject' ? '' : ' class="order-primary"') + '>' + actions[action][0] + '</button>').join('');
+        (['approve', 'pay'].includes(action) ? ' class="order-primary"' : '') + '>' + actions[action][0] + '</button>').join('');
       const table = order.lines.map(line => '<tr>' + [line.name, line.number, line.team, line.leader?.name || '—', line.amount]
         .map(value => '<td>' + escape(value) + '</td>').join('') + '</tr>').join('');
       const cards = order.lines.map(line => '<li><strong>' + escape(line.name) + '</strong>' + fields([
         ['资产编码', line.number], ['使用团队', line.team], ['分摊人', line.leader?.name], ['申请金额', line.amount + ' 元']
       ]) + '</li>').join('');
       detail.innerHTML = '<section><div class="order-head"><h1>' + escape(title(order)) + '</h1><span class="order-status">' +
-        M.leaseOrderStatuses[order.status] + '</span></div>' + fields([
+        (order.paymentFailed ? '付款失败 · 待支付' : M.leaseOrderStatuses[order.status]) + '</span></div>' + fields([
         ['付款单号', order.number], ['费用月份', order.period], ['申请金额', order.total + ' 元'],
         ['出租方', order.lessor], ['申请日期', order.submittedAt], ['状态日期', order.updatedAt || order.submittedAt],
         ['付款主体', company], ['收款户名', payee], ['开户行', bank], ['银行账号', accountTail && '尾号 ' + accountTail],

@@ -159,15 +159,13 @@
 .h5-list-icon.asset-icon { color: #566477; background: #f2f4f7; }
 .h5-list-icon.asset-icon::before { width: 16px; height: 13px; }
 .h5-list-icon.asset-icon::after { inset-block-start: 14px; width: 13px; box-shadow: none; }
-.h5-message-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 5px 8px; min-width: 0; }
-.h5-message-main strong { display: block; font-size: 14px; font-weight: 700; line-height: 1.55; }
-.h5-message-details { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 11.5px; line-height: 1.6; overflow-wrap: anywhere; }
-.h5-message-date, .h5-extension-note { flex-basis: 100%; }
-.h5-message-date { font-size: 11px; }
+.h5-message-main { display: grid; gap: 6px; min-width: 0; }
+.h5-message-main > strong { font-size: 14px; font-weight: 700; line-height: 1.55; overflow-wrap: anywhere; }
+.h5-message-details { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; font-size: 11.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.h5-message-date { flex-basis: 100%; font-size: 11px; }
 .h5-plan-status { color: var(--muted); white-space: nowrap; }
 .h5-message-details .h5-plan-status::after { content: "·"; margin-inline-start: 8px; }
 .h5-message-date, .h5-task .h5-round-time { font-variant-numeric: tabular-nums; }
-.inventory-mobile .h5-inbox .h5-status-summary { justify-content: flex-end; gap: 3px 4px; max-width: 106px; margin: 0; }
 .h5-message-link::after { content: ""; align-self: center; color: #736d7b; transform: rotate(-45deg); }
 .inventory-mobile :is(.h5-message-link, .h5-asset-row a):hover { background: #faf9fa; }
 .inventory-mobile :is(.h5-message-link, .h5-asset-row a):active { background: var(--surface); }
@@ -181,7 +179,10 @@
 .h5-asset-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 5px; color: var(--muted); font-size: 11.5px; }
 .h5-asset-summary strong { color: var(--ink); }
 .h5-asset-summary .asset-number { margin: 0; font-variant-numeric: tabular-nums; letter-spacing: .015em; overflow-wrap: anywhere; }
-.inventory-mobile .h5-status-summary { gap: 4px 12px; margin-top: 6px; }
+.h5-progress { display: grid; gap: 6px; min-width: 0; }
+.h5-progress-count { margin: 0; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.h5-progress-count strong { color: var(--ink); }
+.inventory-mobile .h5-progress .h5-status-summary { display: flex; flex-wrap: wrap; gap: 5px 6px; margin: 0; }
 .inventory-mobile .badge { padding: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; }
 .inventory-mobile .badge.green { color: #35634f; }
 .inventory-mobile .badge.amber { color: #795626; }
@@ -199,7 +200,7 @@
 .h5-task .h5-round-time { display: flex; align-items: center; gap: 7px; margin-top: 6px; color: var(--muted); font-size: 11.5px; }
 .h5-calendar-icon { position: relative; flex: none; width: 13px; height: 12px; border: 1px solid currentColor; border-radius: 2px; }
 .h5-calendar-icon::before { content: ""; position: absolute; inset: 3px 0 auto; border-top: 1px solid currentColor; }
-.inventory-mobile .h5-plan .h5-status-summary { gap: 4px 6px; margin-top: 8px; }
+.h5-plan .h5-progress { margin-top: 9px; }
 .inventory-mobile :is(.h5-inbox, .h5-plan-page, .h5-detail-page) .badge {
   display: inline-flex;
   align-items: center;
@@ -234,6 +235,10 @@
 /* Asset details and submitted records */
 .h5-asset-detail > header { align-items: start; color: var(--muted); }
 .h5-asset-detail > header p { margin-top: 1px; font-weight: 600; }
+.h5-detail-progress { display: grid; gap: 6px; margin-top: 7px; font-size: 11.5px; }
+.h5-detail-progress:has(.h5-progress) { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.h5-next-asset { display: flex; min-height: 44px; align-items: center; justify-content: center; margin-block: 12px; border: 1px solid var(--red); border-radius: 6px; color: var(--red); font-size: 13px; font-weight: 650; text-decoration: none; }
+.h5-next-asset:active { background: var(--red-light); }
 .h5-detail-message { padding: 10px 0; }
 .h5-detail-message:empty { display: none; }
 .inventory-mobile .h5-review-reason { margin-bottom: 12px; padding: 0 0 0 10px; border: 0; border-left: 2px solid var(--red); background: none; }
@@ -291,7 +296,7 @@
 .inventory-mobile .photo-remove { width: 44px; height: 44px; right: -5px; top: -24px; padding: 19px 3px 0; }
 .inventory-mobile .photo-remove span { width: 19px; height: 19px; font-size: 14px; }
 .inventory-mobile .photo-gallery { gap: 9px; }
-.inventory-mobile .h5-body:has(> :is(#asset-response, #batch-response):last-child) { padding-bottom: 0; }
+.inventory-mobile .h5-body:has(> #asset-response:last-child) { padding-bottom: 0; }
 .inventory-mobile .h5-submit {
   z-index: 1;
   gap: 10px;
@@ -300,18 +305,14 @@
   border-top: 1px solid var(--line);
   background: #fff;
 }
-.h5-submit span { font-size: 12px; color: var(--muted); }
-.h5-submit span b { color: var(--ink); }
-.inventory-mobile .h5-submit button { border-radius: 6px; font-size: 13px; }
+.inventory-mobile .h5-submit button { width: 100%; min-height: 44px; border-radius: 6px; font-size: 13px; }
 .inventory-mobile .h5-submit button:disabled { border-color: var(--surface); background: var(--surface); color: var(--muted); opacity: 1; }
-html:has(:is(#asset-response, #batch-response)) { scroll-padding-block-end: calc(65px + env(safe-area-inset-bottom)); }
-.inventory-mobile :is(.inventory-h5, .h5-body):has(:is(#batch-response, #asset-response:last-child)),
+html:has(#asset-response) { scroll-padding-block-end: calc(65px + env(safe-area-inset-bottom)); }
+.inventory-mobile :is(.inventory-h5, .h5-body):has(#asset-response:last-child),
 .inventory-mobile #asset-response:last-child { display: flex; flex-direction: column; }
-.inventory-mobile .h5-body:has(> :is(#batch-response, #asset-response:last-child)),
+.inventory-mobile .h5-body:has(> #asset-response:last-child),
 .inventory-mobile #asset-response:last-child { flex: 1; }
 .inventory-mobile #asset-response:last-child .h5-submit { margin-top: auto; }
-.inventory-mobile #batch-response { position: sticky; bottom: 0; z-index: 1; margin-top: auto; background: #fff; }
-.inventory-mobile #batch-response .h5-submit { position: static; }
 .inventory-mobile .form-error { margin: 8px 0; padding: 8px 10px; border-radius: 8px; color: #9d2531; background: var(--red-light); }
 
 .inventory-mobile .h5-sheet { width: min(100%, 480px); border-radius: 20px 20px 0 0; color: var(--ink); }

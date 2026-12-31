@@ -32,7 +32,8 @@
   const round = notice => '第 ' + (notice.round || 1) + ' 轮';
   const assetLink = (noticeId, assetId) => I.link(noticeId) + '&asset=' + encodeURIComponent(assetId);
   const draftKey = (notice, asset) => notice.id + '/' + asset.id;
-  const canAnswer = (task, notice) => !task.stoppedAt && !notice.submittedAt && I.windowStatus(I.noticeWindow(task, notice)) === '盘点中';
+  const canAnswer = (task, line) => !task.stoppedAt && !I.submissionTime(line) &&
+    I.windowStatus(I.noticeWindow(task, line.notice)) === '盘点中';
   const conditionNames = ['assetCondition', 'labelCondition'];
 
   function header(title, back) {
@@ -88,16 +89,21 @@
   }
 
   function latestLines(task, notice) {
-    const records = task.stoppedAt ? {...task, recipients: task.recipients.filter(item => item.submittedAt)} : task;
+    const records = task.stoppedAt ? {...task, recipients: task.recipients.map(item => ({
+      ...item, assets: item.assets.filter(asset => I.submissionTime({notice: item, asset}))
+    }))} : task;
     const latest = new Map(I.currentLines(records).filter(line => line.notice.userId === employee.id).map(line => [line.asset.id, line]));
     return notice.assets.map(asset => latest.get(asset.id)).filter(Boolean)
       .map(line => ({...line, status: I.lineStatus(task, line)}));
   }
 
-  function statusSummary(lines) {
+  function statusSummary(lines, total) {
     const counts = new Map();
     for (const line of lines) counts.set(line.status, (counts.get(line.status) || 0) + 1);
-    return '<div class="h5-status-summary">' + priority.filter(status => counts.has(status)).map(status => badge(status, counts.get(status))).join('') + '</div>';
+    const submitted = lines.filter(I.submissionTime).length;
+    return '<div class="h5-progress"><p class="h5-progress-count">已提交 <strong>' + submitted + ' / ' +
+      total + '</strong> 项</p><div class="h5-status-summary" aria-label="资产处理状态">' +
+      priority.filter(status => counts.has(status)).map(status => badge(status, counts.get(status))).join('') + '</div></div>';
   }
 
   function planStatusLabel(status) {
@@ -119,22 +125,21 @@
       const planStatus = I.progress(task).status;
       return recipients.flatMap(notice => {
         const lines = latestLines(task, notice);
-        if (task.stoppedAt && (!notice.submittedAt || !lines.length)) return [];
-        const item = {task, notice, lines, planStatus};
-        const extensions = task.stoppedAt ? [] : notice.extensionNotices || [];
-        return [...extensions.map(extension => ({...item, extension, sentAt: extension.sentAt})),
-          {...item, sentAt: I.notificationAt(task, notice)}];
+        if (!lines.length) return [];
+        return [{task, notice, lines, planStatus, sentAt: I.notificationAt(task, notice)}];
       });
     }).sort((a, b) => Date.parse(b.sentAt) - Date.parse(a.sentAt));
-    return header('盘点消息') + '<section class="h5-body h5-inbox" aria-label="个人盘点消息">' + (notices.length ? notices.map(({task, notice, lines, planStatus, extension}) => {
-      return '<article class="message"><a class="h5-message-link" data-route href="' + I.link(notice.id) + '">' +
+    return header('盘点消息') + '<section class="h5-body h5-inbox" aria-label="个人盘点消息">' + (notices.length ? notices.map(({task, notice, lines, planStatus}) => {
+      const href = notice.round > 1 && notice.assets.length === 1 ? assetLink(notice.id, notice.assets[0].id) : I.link(notice.id);
+      return '<article class="message"><a class="h5-message-link" data-route href="' + e(href) + '">' +
         '<span class="h5-list-icon notice-icon" aria-hidden="true"></span>' +
         '<div class="h5-message-main"><strong>' +
-        e(task.title) + (extension ? ' · 盘点延期' : '') + '</strong>' + statusSummary(lines) +
+        e(task.title) + (notice.round > 1 && notice.assets.length === 1 ?
+          ' · ' + e(notice.assets[0].name) : '') + '</strong>' +
         '<div class="muted h5-message-details">' + planStatusLabel(planStatus) + '<span>' + round(notice) +
-        (notice.round > 1 ? '复盘' : '盘点') + ' · ' + lines.length + ' 项资产</span>' +
-        '<span class="h5-message-date">盘点时间 <span>' + e(inventoryDates(task, notice)) + '</span></span>' +
-        (extension ? '<span class="h5-extension-note">结束日期延至 ' + e(extension.endDate) + '</span>' : '') + '</div></div></a></article>';
+        (notice.round > 1 ? '复盘' : '盘点') + '</span>' +
+        '<span class="h5-message-date">盘点时间 <span>' + e(inventoryDates(task, notice)) + '</span></span></div>' +
+        statusSummary(lines, notice.assets.length) + '</div></a></article>';
     }).join('') : '<p class="empty h5-inbox-empty"><span class="h5-list-icon notice-icon" aria-hidden="true"></span>当前账号暂无盘点通知</p>') + '</section>';
   }
 
@@ -156,19 +161,14 @@
 
   function listPage() {
     const {task, notice, lines} = page;
-    const editable = notice.assets.length > 1 && canAnswer(task, notice);
-    const ready = editable ? notice.assets.filter(asset => draftComplete(notice, asset)).length : 0;
     return header('个人资产盘点', {href: 'mobile.html', label: '盘点消息'}) + '<div class="h5-body h5-plan-page">' +
       '<section class="h5-task h5-plan"><header><p class="h5-plan-round">' + round(notice) + (notice.round > 1 ? '复盘' : '盘点') + '</p>' +
       planStatusLabel(I.progress(task).status) + '</header><h2>' + e(task.title) + '</h2>' +
       '<p class="h5-round-time"><span class="h5-calendar-icon" aria-hidden="true"></span><span>盘点时间 ' +
       e(inventoryDates(task, notice)) + '</span></p>' +
-      statusSummary(lines) + '</section>' +
+      statusSummary(lines, notice.assets.length) + '</section>' +
       '<section class="h5-assets" aria-labelledby="asset-list-title"><div class="h5-list-heading"><h2 id="asset-list-title">资产清单</h2>' +
-      '<span class="muted">共 ' + lines.length + ' 项</span></div>' + assetRows() + '</section>' +
-      (editable ? '<form id="batch-response">' + errorField() + '<footer class="h5-submit"><span>材料齐全 <b>' + ready + ' / ' + notice.assets.length +
-        '</b></span><button type="submit" class="primary"' + (ready !== notice.assets.length ? ' disabled' : '') +
-        '>提交盘点结果</button></footer></form>' : '') + '</div>';
+      '</div>' + assetRows() + '</section></div>';
   }
 
   function assetRows() {
@@ -176,14 +176,14 @@
     const rows = items.map(line => {
       const {asset, notice, status} = line;
       const draft = drafts.get(draftKey(notice, asset));
-      const progress = canAnswer(page.task, notice) && draft?.result ? draftComplete(notice, asset) ? '材料齐全' : '填写中' : '';
+      const progress = canAnswer(page.task, line) && draft?.result ? draftComplete(notice, asset) ? '待提交' : '填写中' : '';
       const reason = reasonFor(page.task, line);
       return '<li class="h5-asset-row"><a data-route data-asset-row href="' + e(assetLink(page.notice.id, asset.id)) + '">' +
         '<span class="h5-list-icon asset-icon" aria-hidden="true"></span><div class="h5-asset-row-content">' +
         '<div class="h5-row-main"><strong>' + e(asset.name) + '</strong>' + badge(status) + '</div>' +
         '<div class="h5-row-meta muted"><span class="h5-row-code">' + e(asset.number) + '</span><span>' + round(notice) + '</span>' +
         (asset.result ? '<span>' + e(I.results[asset.result]) + '</span>' : '') +
-        (progress ? '<span class="h5-draft-state">' + progress + '</span>' : '') + '</div>' +
+        (progress === '填写中' ? '<span class="h5-draft-state">' + progress + '</span>' : '') + '</div>' +
         (reason?.text ? '<p class="h5-row-reason"><strong>' + reason.label + '</strong> ' + e(reason.text) + '</p>' : '') +
         '</div></a></li>';
     }).join('');
@@ -196,6 +196,7 @@
 
   function submissionRecord(task, line) {
     const {notice, asset} = line;
+    const submittedAt = I.submissionTime(line);
     const review = I.reviewRecord(task, line);
     const result = I.results[asset.result];
     const resultIcon = {matched: '✓', mismatch: '!', missing: '?'}[asset.result];
@@ -205,12 +206,12 @@
       [asset.result === 'missing' ? '查找地点' : '实盘地点', asset.location || '—'], ['实盘数量', count]
     ];
     const photos = E.gallery(asset.photos, asset.result);
-    return '<div class="h5-record">' + (result || notice.submittedAt ? '<div class="h5-record-heading">' +
+    return '<div class="h5-record">' + (result || submittedAt ? '<div class="h5-record-heading">' +
       (result ? '<p class="h5-record-result" data-result="' + e(asset.result) + '"><span aria-hidden="true">' +
         resultIcon + '</span><strong>' + e(result) + '</strong></p>' : '') +
-      (notice.submittedAt ? '<p class="h5-record-time">已提交 · <time datetime="' + e(notice.submittedAt) + '">' +
-        e(moment(notice.submittedAt)) + '</time></p>' : '') + '</div>' : '') +
-      (notice.submittedAt ? '<dl class="h5-record-fields">' + fields.map(([label, value]) =>
+      (submittedAt ? '<p class="h5-record-time">已提交 · <time datetime="' + e(submittedAt) + '">' +
+        e(moment(submittedAt)) + '</time></p>' : '') + '</div>' : '') +
+      (submittedAt ? '<dl class="h5-record-fields">' + fields.map(([label, value]) =>
         '<div><dt>' + e(label) + '</dt><dd>' + e(value) + '</dd></div>').join('') + '</dl>' : '') +
       (asset.remark ? '<p class="remark h5-record-note"><strong>备注：</strong>' + e(asset.remark) + '</p>' : '') +
       (photos ? '<section class="h5-record-photos"><h3>盘点照片</h3>' + photos + '</section>' : '') +
@@ -219,9 +220,10 @@
   }
 
   function detailPage() {
-    const {task, notice: entry, line} = page;
+    const {task, notice: entry, line, lines} = page;
     const {asset, notice, status} = line;
-    const editable = canAnswer(task, notice);
+    const editable = canAnswer(task, line);
+    const next = I.submissionTime(line) && lines.find(item => item.asset.id !== asset.id && canAnswer(task, item));
     const windowStatus = I.windowStatus(I.noticeWindow(task, notice));
     const previous = task.recipients.slice(0, task.recipients.indexOf(notice)).reverse().filter(item => item.userId === employee.id).flatMap(item =>
       item.assets.filter(record => record.id === asset.id).map(record => ({notice: item, asset: record})));
@@ -230,15 +232,21 @@
       '<h2>' + e(asset.name) + '</h2><div class="h5-asset-summary"><span class="asset-number">' + e(asset.number) +
       '</span><span>台账数量 <strong data-ledger-quantity>' + e([asset.quantity, asset.unit].filter(Boolean).join(' ') || '—') +
       '</strong></span><span>' + round(notice) + '</span></div><p class="h5-round-time"><span class="h5-calendar-icon" aria-hidden="true"></span>' +
-      '<span>盘点时间 <span data-round-time>' + e(inventoryDates(task, notice)) + '</span></span></p></section>' +
+      '<span>盘点时间 <span data-round-time>' + e(inventoryDates(task, notice)) + '</span></span></p>' +
+      '<div class="h5-detail-progress" data-detail-progress>' + detailProgress(task, lines, entry.assets.length) + '</div></section>' +
       reasonCard(reasonFor(task, line)) +
-      (editable ? editor(notice.assets.length === 1) : notice.submittedAt ? '<section class="asset-entry h5-record-section"><h2>本轮盘点结果</h2>' +
+      (editable ? editor() : I.submissionTime(line) ? '<section class="asset-entry h5-record-section"><h2>本轮盘点结果</h2>' +
         submissionRecord(task, line) + '</section>' : '<p class="muted h5-detail-message">' +
         ({'未开始': '本轮尚未开始，到开始日期后可提交。', '已结束': '本轮已截止，未提交盘点结果。'}[windowStatus] || '') + '</p>') +
+      (next ? '<a class="h5-next-asset" data-route href="' + e(assetLink(entry.id, next.asset.id)) + '">盘点下一项</a>' : '') +
       (previous.length ? '<section class="h5-history"><h2>历史盘点记录</h2>' + previous.map(item =>
         '<details class="history"><summary>' + round(item.notice) + ' · ' +
         (item.asset.review?.decision === 'returned' ? '已退回' : I.lineStatus(task, item)) + '</summary>' +
         submissionRecord(task, item) + '</details>').join('') + '</section>' : '') + '</div>';
+  }
+
+  function detailProgress(task, lines, total) {
+    return planStatusLabel(I.progress(task).status) + (total > 1 ? statusSummary(lines, total) : '');
   }
 
   function errorField() {
@@ -252,7 +260,7 @@
       '</div></fieldset>';
   }
 
-  function editor(single) {
+  function editor() {
     return '<form id="asset-response"><div class="asset-entry">' + radioGroup('result', '盘点结果', I.results) +
       '<div class="evidence-fields" hidden>' + radioGroup('assetCondition', '资产状态', I.conditions, true) +
       radioGroup('labelCondition', '标签状态', I.conditions, true) +
@@ -265,7 +273,7 @@
         '" hidden><h4>' + label + '</h4><div class="photo-row"><button type="button" class="photo-tile photo-add" data-add-photo aria-label="添加' + label +
         '"><span aria-hidden="true">+</span></button></div><p role="status" data-photo-status></p></div>').join('') +
       '</div></div></div></div>' + errorField() + '<footer class="h5-submit"><button type="submit" class="primary" disabled>' +
-      (single ? '提交盘点结果' : '完成本项') + '</button></footer></form>';
+      '提交盘点结果</button></footer></form>';
   }
 
   function updateFields(form, result) {
@@ -345,7 +353,7 @@
       const lines = match && latestLines(match.task, match.notice);
       const assetId = params.get('asset');
       const line = assetId && lines?.find(item => item.asset.id === assetId);
-      const cancelled = match?.task.stoppedAt && (!match.notice.submittedAt || !lines.length || (assetId && !line));
+      const cancelled = match?.task.stoppedAt && (!lines.length || (assetId && !line));
       if (!match || cancelled || assetId && !line) {
         root.innerHTML = header('个人资产盘点', {href: 'mobile.html', label: '盘点消息'}) +
           '<div class="h5-body"><p class="empty" role="status">' +
@@ -370,10 +378,12 @@
     if (saving || !employee) return;
     if (editing && page?.line) {
       const updated = I.noticeFor(I.read(), page.notice.id, employee.id);
-      const line = updated && latestLines(updated.task, updated.notice).find(item => item.asset.id === page.line.asset.id);
-      if (line?.notice.id === page.line.notice.id && canAnswer(updated.task, line.notice)) {
-        page = {...page, ...updated, line};
+      const lines = updated && latestLines(updated.task, updated.notice);
+      const line = lines?.find(item => item.asset.id === page.line.asset.id);
+      if (line?.notice.id === page.line.notice.id && canAnswer(updated.task, line)) {
+        page = {...page, ...updated, lines, line};
         root.querySelector('[data-round-time]').textContent = inventoryDates(updated.task, line.notice);
+        root.querySelector('[data-detail-progress]').innerHTML = detailProgress(updated.task, lines, updated.notice.assets.length);
         clearTimeout(boundaryTimer);
         boundaryTimer = I.refreshAtBoundary([I.noticeWindow(updated.task, line.notice)], refresh);
         return;
@@ -537,13 +547,12 @@
     if (name === 'result') updateFields(form, value);
   });
 
-  async function sendNotice(form, notice) {
+  async function sendAsset(form, {notice, asset}) {
     const employeeId = employee.id;
-    const answers = new Map(notice.assets.map(asset => [asset.id, answer(drafts.get(draftKey(notice, asset)))]));
-    const evidence = notice.assets.flatMap(asset => {
-      const draft = drafts.get(draftKey(notice, asset));
-      return draft ? draft.photos.filter(photo => I.photoKinds(draft.result).includes(photo.kind)) : [];
-    });
+    const key = draftKey(notice, asset);
+    const draft = drafts.get(key);
+    const answers = new Map([[asset.id, answer(draft)]]);
+    const evidence = draft.photos.filter(photo => I.photoKinds(draft.result).includes(photo.kind));
     const button = form.querySelector('button[type="submit"]');
     let written = false;
     saving = true;
@@ -557,7 +566,7 @@
         }
         return next;
       });
-      for (const asset of notice.assets) drafts.delete(draftKey(notice, asset));
+      drafts.delete(key);
       if (form.isConnected) loadRoute();
     } catch (error) {
       if (written) await E.write(evidence, true).catch(() => {});
@@ -595,9 +604,8 @@
       const {asset, notice} = page.line;
       try { I.validateAnswer(asset, answer(editing)); }
       catch (error) { showError(form, error.message); return; }
-      if (notice.assets.length === 1) sendNotice(form, notice);
-      else navigate(I.link(page.notice.id), true);
-    } else if (form.id === 'batch-response') sendNotice(form, page.notice);
+      sendAsset(form, {asset, notice});
+    }
   });
 
   window.addEventListener('storage', event => { if (event.key === I.storageKey) refresh(); });
@@ -623,7 +631,7 @@
     });
     function available(task, notice) {
       return notice.userId === employee.id && I.notificationReady(task, notice) &&
-        (!task.stoppedAt || notice.submittedAt) && latestLines(task, notice).length > 0;
+        latestLines(task, notice).length > 0;
     }
   }
 })();

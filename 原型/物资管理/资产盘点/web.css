@@ -11,6 +11,23 @@
   background: #fff;
 }
 
+.inventory-admin .result-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.inventory-admin .result-filter label {
+  width: 220px;
+  max-width: 100%;
+}
+
+.inventory-admin .result-filter button {
+  margin-inline-start: auto;
+}
+
 .inventory-admin h1 {
   color: var(--ink);
   font-size: 18px;

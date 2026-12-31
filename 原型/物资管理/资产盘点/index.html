@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>资产盘点 · ERP</title>
-  <link rel="stylesheet" href="styles.css?v=20261230-release1">
+  <link rel="stylesheet" href="styles.css?v=20261231-release1">
   <link rel="stylesheet" href="../../项目管理/项目管理优化/delivery.css">
-  <link rel="stylesheet" href="web.css?v=20261230-release1">
+  <link rel="stylesheet" href="web.css?v=20261231-release1">
 </head>
 <body class="inventory-web">
   <erp-iteration-marks></erp-iteration-marks>
@@ -16,7 +16,7 @@
     <form id="extend-round">
       <div id="extend-context"></div>
       <label>新结束日期<input type="date" name="end" required autofocus></label>
-      <p class="muted time-note">新结束日期须晚于当前结束日期。原 H5 链接会同步更新，并提醒本轮尚未提交的使用人。</p>
+      <p class="muted time-note">新结束日期须晚于当前结束日期。原 H5 链接会同步更新。</p>
       <p class="form-error" role="alert" tabindex="-1" hidden></p>
       <div class="review-actions">
         <button type="button" id="cancel-extension">取消</button>
@@ -36,14 +36,15 @@
     </form>
   </dialog>
   <dialog id="photo-preview" aria-labelledby="photo-title"><form method="dialog"><header><h2 id="photo-title">照片</h2><button>关闭</button></header><p role="status"></p><img alt="" hidden></form></dialog>
-  <script src="../../公共/client.js?v=20261230-release1"></script>
-  <script src="../../公共/iteration-marks.js?v=20261230-release1"></script>
-  <script src="../../公共/version-marks-config.js?v=20261230-release1"></script>
-  <script src="../../公共/iteration-marks-bridge.js?v=20261230-release1"></script>
-  <script src="../固定资产/model.js?v=20261230-release1"></script>
-  <script src="model.js?v=20261230-release1"></script>
-  <script src="evidence.js?v=20261230-release1"></script>
-  <script src="review-examples.js?v=20261230-release1"></script>
-  <script src="admin.js?v=20261230-release1"></script>
+  <script src="../../公共/client.js?v=20261231-release1"></script>
+  <script src="../../公共/iteration-marks.js?v=20261231-release1"></script>
+  <script src="../../公共/version-marks-config.js?v=20261231-release1"></script>
+  <script src="../../公共/iteration-marks-bridge.js?v=20261231-release1"></script>
+  <script src="../固定资产/model.js?v=20261231-release1"></script>
+  <script src="../固定资产/excel-io.js?v=20261231-release1"></script>
+  <script src="model.js?v=20261231-release1"></script>
+  <script src="evidence.js?v=20261231-release1"></script>
+  <script src="review-examples.js?v=20261231-release1"></script>
+  <script src="admin.js?v=20261231-release1"></script>
 </body>
 </html>
