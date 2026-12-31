@@ -95,6 +95,20 @@
     return task.id === decemberTaskId || /^12月(?:固定)?资产盘点(?:计划)?$/.test(task.title.replace(/\s+/g, ''));
   }
 
+  function shareDecemberPlanWindow(task) {
+    const plan = I.noticeWindow(task);
+    if (task.stoppedAt || !plan.startsAt || !plan.endsAt) return task;
+    let changed = false;
+    const recipients = task.recipients.map(notice => {
+      const {startsAt, endsAt, startDate, endDate, ...shared} = notice;
+      if (startsAt !== plan.startsAt || endsAt !== plan.endsAt || !notice.assets.length ||
+          !notice.assets.every(asset => asset.id.startsWith(decemberAssetPrefix))) return notice;
+      changed = true;
+      return shared;
+    });
+    return changed ? {...task, recipients} : task;
+  }
+
   async function decemberExamples(task, selected, files, now) {
     const day = offset => I.chinaDateInput(new Date(now.getTime() + offset * 86400000));
     const dayStamp = date => new Date(date + 'T00:00:00+08:00').getTime();
@@ -149,7 +163,7 @@
       }
     }
     const base = task || {id: decemberTaskId, title: '12月资产盘点', ...active, sentAt: active.startsAt, recipients: []};
-    return {...base, recipients: [...base.recipients, ...recipients]};
+    return shareDecemberPlanWindow({...base, recipients: [...base.recipients, ...recipients]});
   }
 
   async function install() {
@@ -159,16 +173,21 @@
     try {
       await I.change(async tasks => {
         const hasReviewExamples = tasks.some(task => task.id === reviewTaskId);
-        const december = tasks.find(isDecemberPlan);
+        const originalDecember = tasks.find(isDecemberPlan);
+        const december = originalDecember && shareDecemberPlanWindow(originalDecember);
         const hasDecemberExamples = december?.stoppedAt || december?.recipients.some(notice =>
           notice.assets.some(asset => asset.id.startsWith(decemberAssetPrefix)));
-        if (hasReviewExamples && hasDecemberExamples) return tasks;
+        let next = tasks;
+        if (december !== originalDecember) {
+          next = tasks.map(task => task === originalDecember ? december : task);
+          added = true;
+        }
+        if (hasReviewExamples && hasDecemberExamples) return next;
         const assets = FixedAssetsModel.seed();
         const byNumber = new Map(examples.map(example => [example.number, example]));
         const selected = I.scopeAssets(assets).filter(asset => byNumber.has(asset.number) && asset.holder);
         if (selected.length !== examples.length) throw new Error('找不到盘点演示资产');
         const now = new Date();
-        let next = tasks;
         if (!hasReviewExamples) {
           const created = new Date(now.getTime() - 5 * 60 * 1000);
           const task = I.createTask(assets, {

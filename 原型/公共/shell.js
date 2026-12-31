@@ -12,7 +12,7 @@
     receipt:'原型/付款报销/回单对接/index.html?erp=1',
     audit:'原型/财务管理/AI审单记录/index.html?erp=1&v=20261231-marks2',
     assets:'原型/物资管理/固定资产/index.html?erp=1&v=20261231-marks2',
-    inventory:'原型/物资管理/资产盘点/index.html?erp=1&v=20261231-marks2',
+    inventory:'原型/物资管理/资产盘点/index.html?erp=1&v=20261231-inventory-extension',
     autoApproval:'原型/付款报销/自动审批/index.html?erp=1&v=20261231-release1',
     project:'原型/项目管理/项目管理优化/index.html?erp=1&v=20261231-marks2'+(performance.getEntriesByType('navigation')[0]?.type==='reload'?'&reload=1':'')
   };
